@@ -105,12 +105,63 @@ public class InventoryManager : MonoBehaviour
         return amount;
     }
 
-    
-    public void SwapItems(int fromIndex, int toIndex)
+
+    private List<InventoryItem> GetList(InventorySlotType type)
     {
-        InventoryItem temp = inventory[fromIndex];
-        inventory[fromIndex] = inventory[toIndex];
-        inventory[toIndex] = temp;
+        if (type == InventorySlotType.Weapon)
+        {
+            return weaponSlots;
+        }
+        else
+        {
+            return inventory;
+        }
+    }
+
+    public bool CanPlaceInSlot(InventoryItem item, InventorySlotType slotType)
+    {
+        if (item == null) return true;
+
+        if (slotType == InventorySlotType.Weapon)
+            return item.itemData is WeaponData;
+
+        return true;
+    }
+
+    public void TryMoveItem(InventorySlotType fromType, int fromIndex, InventorySlotType toType, int toIndex)
+    {
+        List<InventoryItem> fromList = GetList(fromType);
+        List<InventoryItem> toList = GetList(toType);
+
+        if (fromIndex >= fromList.Count) return;
+        if (toIndex >= toList.Count) return;
+
+        InventoryItem fromItem = fromList[fromIndex];
+
+        InventoryItem toItem;
+
+        if (toIndex < toList.Count)
+        {
+            toItem = toList[toIndex];
+        }
+        else
+        {
+            toItem = null;
+        }
+
+        if (!CanPlaceInSlot(fromItem, toType)) return;
+        if (!CanPlaceInSlot(toItem, fromType)) return;
+
+        if (toItem == null)
+        {
+           fromList.RemoveAt(fromIndex);
+            toList.Add(fromItem);
+        }
+        else
+        {
+           fromList[fromIndex] = toItem;
+            toList[toIndex] = fromItem;
+        }
 
         OnInventoryChange?.Invoke();
     }

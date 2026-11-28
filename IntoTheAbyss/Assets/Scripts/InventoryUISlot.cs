@@ -128,17 +128,15 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public void OnDrop(PointerEventData eventData)
     {
-        Debug.Log("Drop");
-
         InventoryUISlot otherSlot = eventData.pointerDrag.GetComponent<InventoryUISlot>();
-        if (otherSlot == null || otherSlot == this) return;
+        if (otherSlot == null || otherSlot == this || this == null) return;
 
-        _inventoryManager.SwapItems(otherSlot.slotIndex, this.slotIndex);
+        _inventoryManager.TryMoveItem(otherSlot.slotType, otherSlot.slotIndex, this.slotType, this.slotIndex);
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        throw new System.NotImplementedException();
+
     }
 
     public void OnSelect(BaseEventData eventData)

@@ -49,9 +49,6 @@ public class Weapon : MonoBehaviour
         _range = _weaponData.range;
         _spread = _weaponData.spread;
         _ammoType = _weaponData.ammoType;
-        
-
-        _currentAmmo = _magazineSize;
     }
 
     private void OnEnable()

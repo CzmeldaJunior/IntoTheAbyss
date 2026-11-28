@@ -4,28 +4,56 @@ using UnityEngine;
 
 public class WeaponController : MonoBehaviour
 {
-    public List<Weapon> _weapons;
+    [SerializeField]
+    private InventoryManager _inventoryManager;
+
+    public List<Weapon> weapons;
+
+    [SerializeField]
+    private List<InventoryItem> slots;
     public Weapon currentWeapon;
+
+    private int _selected = 0;
+
+    private void OnEnable()
+    {
+        _inventoryManager.OnInventoryChange += RefreshWeapons;
+
+        RefreshWeapons();
+    }
+    private void OnDisable()
+    {
+        _inventoryManager.OnInventoryChange -= RefreshWeapons;
+    }
+
+    private void RefreshWeapons()
+    {
+
+    }
 
     public void Fire()
     {
+        if (currentWeapon == null) return;
+
         currentWeapon.Shoot();
     }
 
     public void Reload()
     {
+        if (currentWeapon == null) return;
+
         currentWeapon.Reload();
     }
     public void SwitchWeapon()
     {
-        int index = _weapons.IndexOf(currentWeapon);
+        int index = weapons.IndexOf(currentWeapon);
         index = 1 - index;
         SelectWeapon(index);
     }
 
     private void Awake()
     {
-        _weapons = GetComponentsInChildren<Weapon>(true).ToList();
+        weapons = GetComponentsInChildren<Weapon>(true).ToList();
     }
 
     private void Start()
@@ -40,7 +68,7 @@ public class WeaponController : MonoBehaviour
             currentWeapon.gameObject.SetActive(false);
         }
 
-        currentWeapon = _weapons[index];
+        currentWeapon = weapons[index];
         currentWeapon.gameObject.SetActive(true);
     }
 }
