@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 public class HotbarUISlot : MonoBehaviour
 {
-
     public int quantity;
     public Sprite icon;
 

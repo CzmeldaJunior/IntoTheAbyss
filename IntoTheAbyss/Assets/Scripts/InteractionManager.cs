@@ -29,6 +29,8 @@ public class InteractionManager : MonoBehaviour
 
         if (amountLeft <= 0)
         {
+            Debug.LogWarning("Znicit item");
+
             Destroy(_target.gameObject);
         }
         else

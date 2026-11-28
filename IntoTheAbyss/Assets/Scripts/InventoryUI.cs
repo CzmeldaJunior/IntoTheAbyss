@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.Design.Serialization;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
@@ -15,10 +16,16 @@ public class InventoryUI : MonoBehaviour
     private GameObject _UISlotContainer;
 
     [SerializeField]
+    private GameObject _UIweaponSlotContainer;
+
+    [SerializeField]
     private InventoryManager _inventoryManager;
 
     [SerializeField]
     private List<InventoryUISlot> _inventoryUIslots = new List<InventoryUISlot>();
+
+    [SerializeField]
+    private List<InventoryUISlot> _weaponUIslots = new List<InventoryUISlot>();
 
     private void Awake()
     {
@@ -40,12 +47,22 @@ public class InventoryUI : MonoBehaviour
     private void InitializateSlots()
     {
         _inventoryUIslots.Clear();
+        _weaponUIslots.Clear();
 
         for (int i = 0; i < _inventoryManager.inventorySize; i++)
         {
             InventoryUISlot createdSlot = Instantiate(_UIslot, _UISlotContainer.transform);
             createdSlot.slotIndex = i;
+            createdSlot.slotType = InventorySlotType.Normal;
             _inventoryUIslots.Add(createdSlot);
+        }
+
+        for (int i = 0; i < _inventoryManager.weaponSlotsSize; i++)
+        {
+            InventoryUISlot createdSlot = Instantiate(_UIslot, _UIweaponSlotContainer.transform);
+            createdSlot.slotIndex = i;
+            createdSlot.slotType = InventorySlotType.Weapon;
+            _weaponUIslots.Add(createdSlot);
         }
     }
 
@@ -63,10 +80,23 @@ public class InventoryUI : MonoBehaviour
             }
             
         }
+
+        for (int i = 0; i < _weaponUIslots.Count; i++)
+        {
+            if (i < _inventoryManager.weaponSlots.Count)
+            {
+                _weaponUIslots[i].SetSlot(_inventoryManager.weaponSlots[i]);
+            }
+            else
+            {
+                _weaponUIslots[i].ClearSlot();
+            }
+
+        }
     }
 
     public void ToggleInventory(bool isOpened)
     {
-        _Backpack.SetActive(isOpened);
+        this.gameObject.SetActive(isOpened);
     }
 }

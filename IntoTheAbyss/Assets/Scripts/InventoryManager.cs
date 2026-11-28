@@ -6,7 +6,11 @@ public class InventoryManager : MonoBehaviour
 {
     public List<InventoryItem> inventory = new List<InventoryItem>();
 
+    public List<InventoryItem> weaponSlots = new List<InventoryItem>();
+
     public int inventorySize = 5;
+
+    public int weaponSlotsSize = 2;
 
     public event Action OnInventoryChange;
 
@@ -49,9 +53,21 @@ public class InventoryManager : MonoBehaviour
     }
     public int AddToInventory(ItemData itemData, int amount, int currentAmmo)
     {
-        if (inventory.Count >= inventorySize) return amount;
-
-        inventory.Add(new InventoryItem(itemData, 1, currentAmmo));
+        if (weaponSlots.Count >= weaponSlotsSize)
+        {
+            if (inventory.Count >= inventorySize)
+            {
+                return amount;
+            }
+            else
+            {
+                inventory.Add(new InventoryItem(itemData, 1, currentAmmo));
+            }
+        }
+        else
+        {
+            weaponSlots.Add(new InventoryItem(itemData, 1, currentAmmo));
+        }
 
         OnInventoryChange?.Invoke();
         return 0;
@@ -89,6 +105,7 @@ public class InventoryManager : MonoBehaviour
         return amount;
     }
 
+    
     public void SwapItems(int fromIndex, int toIndex)
     {
         InventoryItem temp = inventory[fromIndex];

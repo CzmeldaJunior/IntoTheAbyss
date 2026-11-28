@@ -5,6 +5,12 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+public enum InventorySlotType
+{
+    Normal,
+    Weapon
+}
+
 public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, ISelectHandler
 {
 
@@ -33,6 +39,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     private Transform originalParent;
 
     public int slotIndex;
+
+    public InventorySlotType slotType;
 
     private void Awake()
     {
@@ -125,7 +133,7 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         InventoryUISlot otherSlot = eventData.pointerDrag.GetComponent<InventoryUISlot>();
         if (otherSlot == null || otherSlot == this) return;
 
-        _inventoryManager.SwapItems(this.slotIndex, otherSlot.slotIndex);
+        _inventoryManager.SwapItems(otherSlot.slotIndex, this.slotIndex);
     }
 
     public void OnPointerClick(PointerEventData eventData)

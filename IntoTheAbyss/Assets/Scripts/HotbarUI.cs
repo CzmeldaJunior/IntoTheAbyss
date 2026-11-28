@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class HotbarUI : MonoBehaviour
@@ -31,25 +32,42 @@ public class HotbarUI : MonoBehaviour
         _consumables.Clear();
         _trowable.Clear();
 
-        foreach(var slot in _inventoryManager.inventory)
+        foreach (var slot in _inventoryManager.inventory)
         {
             if (slot == null || slot.itemData == null || slot.amount <= 0) continue;
 
             if (slot.itemData.itemType == ItemType.Consumable)
             {
-                _consumables.Add(slot);
+                AddExisting(_consumables, slot);
             }
             else if (slot.itemData.itemType == ItemType.Trowable)
             {
-                _trowable.Add(slot);
+                AddExisting(_trowable, slot);
             }
+        }
+    }
+    private void AddExisting(List<InventoryItem> targetList, InventoryItem slot)
+    {
+        InventoryItem existing = targetList.Find(item => item != null && item.itemData == slot.itemData);
+
+        if (existing != null)
+        {
+            existing.amount += slot.amount;
+        }
+        else
+        {
+            targetList.Add(new InventoryItem(slot.itemData, slot.amount));
         }
     }
 
     public void UpdateUI()
     {
-        _consumableSlot.SetSlot(_consumables[1]);
+        if(_consumables.Any())
+        {
+            _consumableSlot.SetSlot(_consumables[0]);
+        }
+        
 
-        _trowableSlot.SetSlot(_trowable[1]);
+        //_trowableSlot.SetSlot(_trowable[1]);
     }
 }

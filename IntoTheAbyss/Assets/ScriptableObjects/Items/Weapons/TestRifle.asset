@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: TestRifle
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   itemId: 
-  itemName: 
+  itemName: testRifle
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: -4204846510771658817, guid: fcf3f7e6ecd8e31489fc81ffd54f6556, type: 3}
   prefab: {fileID: 6461497790381830641, guid: 30b9096ebea47bb4da18792a992da658, type: 3}
   stackSize: 1
   itemType: 2
