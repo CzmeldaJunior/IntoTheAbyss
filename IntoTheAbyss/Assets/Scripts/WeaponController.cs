@@ -6,29 +6,84 @@ public class WeaponController : MonoBehaviour
 {
     [SerializeField]
     private InventoryManager _inventoryManager;
-
-    public List<Weapon> weapons;
+    private List<InventoryItem> _inventoryWeapons = new List<InventoryItem>();
 
     [SerializeField]
-    private List<InventoryItem> slots;
+    private Dictionary<InventoryItem, Weapon> _spawnedWeapons = new Dictionary<InventoryItem, Weapon>();
     public Weapon currentWeapon;
 
     private int _selected = 0;
 
     private void OnEnable()
     {
-        _inventoryManager.OnInventoryChange += RefreshWeapons;
+        _inventoryManager.OnInventoryChange += RefreshInventoryWeapons;
 
-        RefreshWeapons();
+        RefreshInventoryWeapons();
     }
     private void OnDisable()
     {
-        _inventoryManager.OnInventoryChange -= RefreshWeapons;
+        _inventoryManager.OnInventoryChange -= RefreshInventoryWeapons;
     }
 
-    private void RefreshWeapons()
+    private void RefreshInventoryWeapons()
+    {
+        _inventoryWeapons.Clear();
+
+        foreach (InventoryItem item in _inventoryManager.weaponSlots)
+        {
+            _inventoryWeapons.Add(item);
+        }
+
+        RemoveOldWeapons();
+        SpawnWeapons();
+        SelectWeapon(_selected);
+    }
+
+    private void RemoveOldWeapons()
+    {
+        List<InventoryItem> toRemove = new List<InventoryItem>();
+
+        //Pro kazdy item v dictionary
+        foreach (InventoryItem item in _spawnedWeapons.Keys)
+        {
+            //pokud neni zbran v inventari pro zbrane tak se da do listu toRemove na odstraneni
+            if (!_inventoryWeapons.Contains(item))
+            {
+                toRemove.Add(item);
+            }
+        }
+
+        //odstraneni vsech gameobjektu a zapisu v dictionary (uz nejsou v inventari pro zbrane)
+        foreach (InventoryItem item in toRemove)
+        {
+            //currentAmmo itemu se nastavi na currentAmmo fyzicke zbrane
+            //predtim nez se znici aby se neztratili naboje ve chvili kdy hrac ma zbran s x naboji a da ji do inventare/ zahodi ji
+            item.currentAmmo = _spawnedWeapons[item].currentAmmo;
+
+            Destroy(_spawnedWeapons[item].gameObject);
+            _spawnedWeapons.Remove(item);
+        }
+        
+    }
+
+    private void SpawnWeapons()
     {
 
+        foreach (InventoryItem item in _inventoryWeapons)
+        {
+            // pokud uz je zbran spawnuta tak ji preskocime
+            if (_spawnedWeapons.ContainsKey(item)) continue;
+
+            GameObject created = Instantiate(item.itemData.prefab, transform);
+
+            created.layer = 0;
+
+            Weapon weapon = created.GetComponent<Weapon>();
+
+            weapon.currentAmmo = item.currentAmmo;
+
+            _spawnedWeapons.Add(item, weapon);
+        }
     }
 
     public void Fire()
@@ -46,29 +101,41 @@ public class WeaponController : MonoBehaviour
     }
     public void SwitchWeapon()
     {
-        int index = weapons.IndexOf(currentWeapon);
-        index = 1 - index;
-        SelectWeapon(index);
-    }
+        if (_selected == 0)
+        {
+            _selected = 1;
+        }
+        else if (_selected == 1)
+        {
+            _selected = 0;
+        }
 
-    private void Awake()
-    {
-        weapons = GetComponentsInChildren<Weapon>(true).ToList();
-    }
-
-    private void Start()
-    {
-        SelectWeapon(0);
+        SelectWeapon(_selected);
     }
 
     private void SelectWeapon(int index)
     {
-        if (currentWeapon != null)
+        currentWeapon = null;
+
+        if (_inventoryWeapons.Count == 0) return;
+
+        //pokud se index dostane pres pocet zbrani v inventari pro zbrane -> nastavit na 0
+        if (index >= _inventoryWeapons.Count)
         {
-            currentWeapon.gameObject.SetActive(false);
+            index = 0;
         }
 
-        currentWeapon = weapons[index];
-        currentWeapon.gameObject.SetActive(true);
+        //vybrany item zbrane podle '_selected' indexu
+        InventoryItem selectedItem = _inventoryWeapons[_selected];
+
+        //pro kazdy gameobject paru v dictionary rozhodnou zda bude visible podle toho jestli je jeho key (Inventory item) selected nebo ne
+        foreach (KeyValuePair<InventoryItem, Weapon> pair in _spawnedWeapons)
+        {
+            pair.Value.gameObject.SetActive(pair.Key == selectedItem);
+        }
+
+        currentWeapon = _spawnedWeapons[selectedItem];
+        
     }
+
 }

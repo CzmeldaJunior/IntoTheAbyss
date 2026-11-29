@@ -28,12 +28,7 @@ public class Weapon : MonoBehaviour
 
     private AmmoType _ammoType;
 
-    [SerializeField]
-    int _currentAmmo;
-    public int GetCurrentAmmo()
-    {
-        return _currentAmmo;
-    }
+    public int currentAmmo;
     bool _isReloading;
     float _fireTime;
 
@@ -63,36 +58,36 @@ public class Weapon : MonoBehaviour
 
     public void Shoot()
     {
-        if (_currentAmmo <= 0 || _isReloading || Time.time < _fireTime) return;
+        if (currentAmmo <= 0 || _isReloading || Time.time < _fireTime) return;
 
         _fireTime = Time.time + _fireRate;
 
         ShootingLogic();
 
-        _currentAmmo--;
+        currentAmmo--;
     }
 
     public void Reload()
     {
-        if (_isReloading || _currentAmmo == _magazineSize) return;
+        if (_isReloading || currentAmmo == _magazineSize) return;
 
         StartCoroutine(ReloadRoutine());
     }
 
     private IEnumerator ReloadRoutine()
     {
-        if (_isReloading || _currentAmmo >= _magazineSize)
+        if (_isReloading || currentAmmo >= _magazineSize)
             yield break;
 
         _isReloading = true;
 
         yield return new WaitForSeconds(_reloadTime);
 
-        int neededAmmo = _magazineSize - _currentAmmo;
+        int neededAmmo = _magazineSize - currentAmmo;
 
         int ammoRemoved = _ammoManager.RemoveAmmo(_ammoType, neededAmmo);
 
-        _currentAmmo += ammoRemoved;
+        currentAmmo += ammoRemoved;
 
         _isReloading = false;
 
