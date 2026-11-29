@@ -36,8 +36,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 387.58997}
-  m_SizeDelta: {x: 0, y: -775.17}
+  m_AnchoredPosition: {x: 0, y: 334.05}
+  m_SizeDelta: {x: 0, y: -668.09}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &1205579023224957988
 Canvas:
@@ -1282,8 +1282,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 600, y: 920.42}
+  m_AnchoredPosition: {x: 0, y: -0.00000089263}
+  m_SizeDelta: {x: 600, y: 813.34}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &7595609785513557405
 CanvasRenderer:
@@ -1337,6 +1337,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventoryUI
   _Backpack: {fileID: 5178238287872497988}
   _UIslot: {fileID: 5415528839032101363, guid: e555cb8a10dc1ee43872fcb643ca4306, type: 3}
+  _UIWeaponSlot: {fileID: 5415528839032101363, guid: ddf51fb06842d0b4d966e58cf64bdd1c, type: 3}
   _UISlotContainer: {fileID: 5178238287872497988}
   _UIweaponSlotContainer: {fileID: 671900110470922689}
   _inventoryManager: {fileID: 2192700865772896083}

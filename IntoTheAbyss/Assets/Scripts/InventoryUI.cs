@@ -11,6 +11,8 @@ public class InventoryUI : MonoBehaviour
 
     [SerializeField]
     private InventoryUISlot _UIslot;
+    [SerializeField]
+    private InventoryUISlot _UIWeaponSlot;
 
     [SerializeField]
     private GameObject _UISlotContainer;
@@ -59,7 +61,7 @@ public class InventoryUI : MonoBehaviour
 
         for (int i = 0; i < _inventoryManager.weaponSlotsSize; i++)
         {
-            InventoryUISlot createdSlot = Instantiate(_UIslot, _UIweaponSlotContainer.transform);
+            InventoryUISlot createdSlot = Instantiate(_UIWeaponSlot, _UIweaponSlotContainer.transform);
             createdSlot.slotIndex = i;
             createdSlot.slotType = InventorySlotType.Weapon;
             _weaponUIslots.Add(createdSlot);

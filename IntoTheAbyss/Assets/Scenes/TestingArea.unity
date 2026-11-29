@@ -1443,7 +1443,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   _playerPrefab1: {fileID: 2857579407730572089, guid: 44728a7a2c9427547933eddf2d6387d1, type: 3}
-  _playerPrefab2: {fileID: 2857579407730572089, guid: 20a0543107c0df24f991bbb7677e7e53, type: 3}
+  _playerPrefab2: {fileID: 2857579407730572089, guid: 51daa70f8a642bd49842da5e93949ac6, type: 3}
   _spawnPoints:
   - {fileID: 1286125593}
   - {fileID: 659779265}
