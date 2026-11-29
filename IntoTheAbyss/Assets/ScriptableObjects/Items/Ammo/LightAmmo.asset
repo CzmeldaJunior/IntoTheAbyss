@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: LightAmmo
   m_EditorClassIdentifier: Assembly-CSharp::AmmoData
   itemId: 10
-  itemName: Light_Ammo
+  itemName: light_Ammo
   description: small caliber
-  icon: {fileID: -3460486773749606568, guid: 75d3269acb07bf7438b226d4b6eab384, type: 3}
-  prefab: {fileID: 4405318639661441881, guid: ed2f2b9664544964c912c2de3e5582ca, type: 3}
+  icon: {fileID: 7767139591320213813, guid: 9f1f67204bf4f4b4cbdd8414e17687e4, type: 3}
+  prefab: {fileID: 3802355763337137867, guid: 2f0a76aafa2b5cc448e6bdebaa92d348, type: 3}
   stackSize: 50
   itemType: 4
   canSpawnMultiple: 1

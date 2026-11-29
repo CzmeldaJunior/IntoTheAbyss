@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: HeavyAmmo
   m_EditorClassIdentifier: Assembly-CSharp::AmmoData
   itemId: 
-  itemName: 
+  itemName: heavy_ammo
   description: 
-  icon: {fileID: 0}
-  prefab: {fileID: 0}
+  icon: {fileID: 4889034223520158334, guid: 25e48db2e23a96942b868dfc97d0ec46, type: 3}
+  prefab: {fileID: 6802623544445043658, guid: 26ae25467b0fdec47a08a8fe5e78643e, type: 3}
   stackSize: 20
   itemType: 4
   canSpawnMultiple: 1

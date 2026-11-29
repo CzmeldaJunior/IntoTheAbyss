@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Chemicals
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemId: 1
-  itemName: Chemicals
+  itemName: chemical
   description: Some chemicals
-  icon: {fileID: -7984470120255965844, guid: 3c7c79e288fc70d4083ace21bbce3346, type: 3}
-  prefab: {fileID: 3116501637110520767, guid: 0bb214dfc6cd05b4981b4e247a75c0fa, type: 3}
+  icon: {fileID: -318911390704657791, guid: 8398f76f4524f924c9bcecb88d86ad0c, type: 3}
+  prefab: {fileID: 5298895857060681272, guid: 40e5121cdee2358408bc6e02c57bd377, type: 3}
   stackSize: 20
   itemType: 3
   canSpawnMultiple: 1

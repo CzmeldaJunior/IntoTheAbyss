@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Cloth
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemId: 
-  itemName: 
+  itemName: cloth
   description: 
   icon: {fileID: 0}
-  prefab: {fileID: 0}
+  prefab: {fileID: 3095941144846666865, guid: e164e698c39c63f4fb76a20dd4a91cc9, type: 3}
   stackSize: 20
   itemType: 3
   canSpawnMultiple: 1

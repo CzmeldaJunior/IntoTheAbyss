@@ -15,15 +15,15 @@ MonoBehaviour:
   itemId: 
   itemName: ak12
   description: 
-  icon: {fileID: 0}
-  prefab: {fileID: 0}
+  icon: {fileID: -5263747580873257424, guid: 31c4f47b43f60e144bd09567a2008878, type: 3}
+  prefab: {fileID: 4518215125925843019, guid: 7ea8ffc3620a6c24d80b5d2d841ee20c, type: 3}
   stackSize: 1
   itemType: 2
   canSpawnMultiple: 0
   ammoType: 1
-  damage: 20
-  reloadTime: 5
-  fireRate: 3
+  damage: 40
+  reloadTime: 2
+  fireRate: 0.1
   magazineSize: 35
   range: 50
   spread: 0.02
