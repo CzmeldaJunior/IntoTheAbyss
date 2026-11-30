@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: cloth
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 5038190661312554970, guid: 9239cc1e4ed41b441be010963ecc0482, type: 3}
   prefab: {fileID: 3095941144846666865, guid: e164e698c39c63f4fb76a20dd4a91cc9, type: 3}
   stackSize: 20
   itemType: 3
