@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: benelli_m4
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: 7955650638276095081, guid: 5d5acf9148a855a479b777f1bad335d2, type: 3}
   prefab: {fileID: 6637866117983333930, guid: b862b483eb34233498e964918256b81c, type: 3}
   stackSize: 1
   itemType: 2

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: mp7
   description: 
-  icon: {fileID: 0}
+  icon: {fileID: -9136739609867057008, guid: 47ef69b0ddf8ad94baaafac85fefeea4, type: 3}
   prefab: {fileID: 5392623688867522827, guid: 13075d3b44c1fbb47bbc76a001118177, type: 3}
   stackSize: 1
   itemType: 2

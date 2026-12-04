@@ -12,6 +12,8 @@ public class InventoryManager : MonoBehaviour
 
     public int weaponSlotsSize = 2;
 
+    private InventoryUISlot _fromSlot;
+
     public event Action OnInventoryChange;
 
     public void NotifyInventoryChanged()
@@ -164,5 +166,32 @@ public class InventoryManager : MonoBehaviour
         }
 
         OnInventoryChange?.Invoke();
+    }
+
+    public void PickSlot(InventoryUISlot slot)
+    {
+        if (_fromSlot == null)
+        {
+            if (slot.quantity > 0)
+            {
+                _fromSlot = slot;
+                _fromSlot.SetPicked(true);
+            }
+
+            return;
+        }
+
+        if (_fromSlot != slot)
+        {
+            TryMoveItem(_fromSlot.slotType, _fromSlot.slotIndex, slot.slotType, slot.slotIndex);
+        }
+
+        CancelPick();
+    }
+
+    public void CancelPick()
+    {
+        _fromSlot.SetPicked(false);
+        _fromSlot = null;
     }
 }

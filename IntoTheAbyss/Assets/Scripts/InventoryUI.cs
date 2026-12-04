@@ -4,9 +4,13 @@ using System.ComponentModel.Design.Serialization;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 public class InventoryUI : MonoBehaviour
 {
+    [SerializeField]
+    private MultiplayerEventSystem _eventSystem;
+
     [SerializeField]
     private GameObject _Backpack;
 
@@ -43,12 +47,14 @@ public class InventoryUI : MonoBehaviour
 
         _inventoryManager.OnInventoryChange += UpdateUI;
 
-        EventSystem.current.SetSelectedGameObject(_firstSlot);
+        _eventSystem.SetSelectedGameObject(_firstSlot);
     }
 
     private void OnDisable()
     {
         _inventoryManager.OnInventoryChange -= UpdateUI;
+
+        _inventoryManager.CancelPick();
     }
 
     private void InitializateSlots()

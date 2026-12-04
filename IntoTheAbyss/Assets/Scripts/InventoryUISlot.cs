@@ -9,13 +9,8 @@ public enum InventorySlotType
     Weapon
 }
 
-public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, ISelectHandler, IDeselectHandler
+public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, ISelectHandler, IDeselectHandler, ISubmitHandler
 {
-
-    /// <summary>
-    /// TODO:
-    /// NASTAVIT ABY SI HRACI NEMOHLI HRABAT V INVENTARI NAVZAJEM
-    /// </summary>
 
     public string itemName;
     public int quantity;
@@ -28,6 +23,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public GameObject selectedPanel;
 
+    public GameObject pickedPanel;
+
     [SerializeField]
     private InventoryManager _inventoryManager;
 
@@ -37,6 +34,10 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     public RectTransform visualRoot;
 
     private Transform originalParent;
+
+    private InventoryUISlot _fromSlot;
+    private InventoryUISlot _toSlot;
+
 
     public int slotIndex;
 
@@ -99,9 +100,18 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         }
     }
 
+    public void SetPicked(bool picked)
+    {
+        pickedPanel.SetActive(picked);
+    }
+
+    public void SetSelected(bool selected)
+    {
+        selectedPanel.SetActive(selected);
+    }
+
     public void OnBeginDrag(PointerEventData eventData)
     {
-        Debug.Log("beginDrag");
 
         originalParent = visualRoot.parent;
 
@@ -111,13 +121,11 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public void OnDrag(PointerEventData eventData)
     {
-        Debug.Log("Drag");
         visualRoot.position = eventData.position;
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        Debug.Log("DragEnd");
         visualRoot.SetParent(this.transform);
 
         visualRoot.localPosition = Vector3.zero;
@@ -141,11 +149,16 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public void OnSelect(BaseEventData eventData)
     {
-        selectedPanel.SetActive(true);
+        SetSelected(true);
     }
 
     public void OnDeselect(BaseEventData eventData)
     {
-        selectedPanel.SetActive(false);
+        SetSelected(false);
+    }
+
+    public void OnSubmit(BaseEventData eventData)
+    {
+        _inventoryManager.PickSlot(this);
     }
 }

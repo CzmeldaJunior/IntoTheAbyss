@@ -358,6 +358,86 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &2381786410992031962
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6362316288797544504}
+  - component: {fileID: 9076690674545206770}
+  - component: {fileID: 330531907780745588}
+  m_Layer: 0
+  m_Name: PlayerEventSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6362316288797544504
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2381786410992031962}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 604659750656396575}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9076690674545206770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2381786410992031962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b16c6f78230fa4964a222622d8aae332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.MultiplayerEventSystem
+  m_FirstSelected: {fileID: 0}
+  m_sendNavigationEvents: 1
+  m_DragThreshold: 10
+  m_PlayerRoot: {fileID: 6912001395359929479}
+--- !u!114 &330531907780745588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2381786410992031962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
+  m_SendPointerHoverToParent: 1
+  m_MoveRepeatDelay: 0.5
+  m_MoveRepeatRate: 0.1
+  m_XRTrackingOrigin: {fileID: 0}
+  m_ActionsAsset: {fileID: -944628639613478452, guid: 23eacfe7c34073445ba539f854f47084, type: 3}
+  m_PointAction: {fileID: 1054132383583890850, guid: 23eacfe7c34073445ba539f854f47084, type: 3}
+  m_MoveAction: {fileID: 3710738434707379630, guid: 23eacfe7c34073445ba539f854f47084, type: 3}
+  m_SubmitAction: {fileID: 0}
+  m_CancelAction: {fileID: 0}
+  m_LeftClickAction: {fileID: 0}
+  m_MiddleClickAction: {fileID: 3279352641294131588, guid: 23eacfe7c34073445ba539f854f47084, type: 3}
+  m_RightClickAction: {fileID: 3837173908680883260, guid: 23eacfe7c34073445ba539f854f47084, type: 3}
+  m_ScrollWheelAction: {fileID: 4502412055082496612, guid: 23eacfe7c34073445ba539f854f47084, type: 3}
+  m_TrackedDevicePositionAction: {fileID: 0}
+  m_TrackedDeviceOrientationAction: {fileID: 0}
+  m_DeselectOnBackgroundClick: 1
+  m_PointerBehavior: 0
+  m_CursorLockBehavior: 0
+  m_ScrollDeltaPerTick: 6
 --- !u!1 &2458346279485599229
 GameObject:
   m_ObjectHideFlags: 0
@@ -513,6 +593,7 @@ Transform:
   - {fileID: 5220548473955194937}
   - {fileID: 5781392982632432766}
   - {fileID: 7184710265769461244}
+  - {fileID: 6362316288797544504}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &674901373754310808
@@ -748,6 +829,26 @@ MonoBehaviour:
         m_CallState: 2
     m_ActionId: 91487dee-fcd7-4c50-bcc7-10014c1988d3
     m_ActionName: 'UI/ToggleInventory[/Keyboard/tab]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 2d6b701a-e942-4da6-a59b-0df28cc86979
+    m_ActionName: 'UI/Point[/Mouse/position]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 4e43ec12-aeac-4120-8d2a-c0bc25cf4eb7
+    m_ActionName: 'UI/MiddleClick[/Mouse/middleButton]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: f5400210-2be9-47fa-9796-d49f41c955e0
+    m_ActionName: 'UI/RightClick[/Mouse/rightButton]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 5e20aa6e-b11a-475a-a340-1a40ea6b3979
+    m_ActionName: 'UI/ScrollWheel[/Mouse/scroll]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: b20e6564-aa67-46fc-8457-b356c44e52f3
+    m_ActionName: 'UI/Navigate[/XInputControllerWindows/leftStick/up,/XInputControllerWindows1/leftStick/up,/XInputControllerWindows/leftStick/down,/XInputControllerWindows1/leftStick/down,/XInputControllerWindows/leftStick/left,/XInputControllerWindows1/leftStick/left,/XInputControllerWindows/leftStick/right,/XInputControllerWindows1/leftStick/right,/Keyboard/w,/Keyboard/s,/Keyboard/a,/Keyboard/d]'
   m_NeverAutoSwitchControlSchemes: 1
   m_DefaultControlScheme: 
   m_DefaultActionMap: Gameplay
@@ -1335,8 +1436,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43c37a0a1c710d54e9315c39676adf08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryUI
+  _eventSystem: {fileID: 9076690674545206770}
   _Backpack: {fileID: 5178238287872497988}
   _UIslot: {fileID: 5415528839032101363, guid: e555cb8a10dc1ee43872fcb643ca4306, type: 3}
+  _firstSlot: {fileID: 0}
   _UIWeaponSlot: {fileID: 5415528839032101363, guid: ddf51fb06842d0b4d966e58cf64bdd1c, type: 3}
   _UISlotContainer: {fileID: 5178238287872497988}
   _UIweaponSlotContainer: {fileID: 671900110470922689}
