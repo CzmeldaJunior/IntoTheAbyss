@@ -1,8 +1,6 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public enum InventorySlotType
@@ -11,7 +9,7 @@ public enum InventorySlotType
     Weapon
 }
 
-public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, ISelectHandler
+public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, ISelectHandler, IDeselectHandler
 {
 
     /// <summary>
@@ -27,6 +25,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     private TMP_Text quantityText;
     [SerializeField]
     private Image itemIcon;
+
+    public GameObject selectedPanel;
 
     [SerializeField]
     private InventoryManager _inventoryManager;
@@ -141,6 +141,11 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public void OnSelect(BaseEventData eventData)
     {
-        
+        selectedPanel.SetActive(true);
+    }
+
+    public void OnDeselect(BaseEventData eventData)
+    {
+        selectedPanel.SetActive(false);
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.Design.Serialization;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class InventoryUI : MonoBehaviour
 {
@@ -11,6 +12,8 @@ public class InventoryUI : MonoBehaviour
 
     [SerializeField]
     private InventoryUISlot _UIslot;
+    [SerializeField]
+    private GameObject _firstSlot;
     [SerializeField]
     private InventoryUISlot _UIWeaponSlot;
 
@@ -39,6 +42,8 @@ public class InventoryUI : MonoBehaviour
         UpdateUI();
 
         _inventoryManager.OnInventoryChange += UpdateUI;
+
+        EventSystem.current.SetSelectedGameObject(_firstSlot);
     }
 
     private void OnDisable()
@@ -57,6 +62,11 @@ public class InventoryUI : MonoBehaviour
             createdSlot.slotIndex = i;
             createdSlot.slotType = InventorySlotType.Normal;
             _inventoryUIslots.Add(createdSlot);
+
+            if (i == 0)
+            {
+                _firstSlot = createdSlot.gameObject;
+            }
         }
 
         for (int i = 0; i < _inventoryManager.weaponSlotsSize; i++)

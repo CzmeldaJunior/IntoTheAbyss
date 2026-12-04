@@ -19,49 +19,61 @@ public class InputManager : MonoBehaviour
 
     private List<Gamepad> _joinedGamepads = new List<Gamepad>();
 
-    private int connectedPlayers = 0;
+    private int _maxPlayers = 2;
+    private int _connectedPlayers = 0;
 
     private void Update()
     {
-        if (Keyboard.current == null) return;
+        if (_connectedPlayers >= _maxPlayers) return;
 
-        if(!_wasdConn && connectedPlayers < 2 && Keyboard.current.spaceKey.wasPressedThisFrame)
+        if(!_wasdConn && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            var player = UnityEngine.InputSystem.PlayerInput.Instantiate(_playerPrefab1, controlScheme: "WASD", pairWithDevice: Keyboard.current);
-
-            if(_spawnPoints.Length > 0)
+            var prefab = _playerPrefab1;
+            if (_connectedPlayers == 0)
             {
-                player.transform.position = _spawnPoints[0].position;
+                prefab = _playerPrefab1;
+            }
+            else
+            {
+                prefab = _playerPrefab2;
+            }
+
+            var player = UnityEngine.InputSystem.PlayerInput.Instantiate(prefab, controlScheme: "WASD", pairWithDevice: Keyboard.current);
+
+            if(_spawnPoints.Length > _connectedPlayers)
+            {
+                player.transform.position = _spawnPoints[_connectedPlayers].position;
             }
 
             _wasdConn = true;
-            connectedPlayers++;
+            _connectedPlayers++;
 
         }
 
-        //if (!_arrowsConn && connectedPlayers < 2 && Keyboard.current.rightShiftKey.wasPressedThisFrame)
-        //{
-        //    var player = UnityEngine.InputSystem.PlayerInput.Instantiate(_playerPrefab, controlScheme: "Arrows", pairWithDevice: Keyboard.current);
-
-        //    if (_spawnPoints.Length > 1)
-        //    {
-        //        player.transform.position = _spawnPoints[1].position;
-        //    }
-
-        //    _arrowsConn = true;
-        //    connectedPlayers++;
-
-        //}
-
-
         foreach (var gamepad in Gamepad.all)
         {
-            if (!_joinedGamepads.Contains(gamepad) && connectedPlayers < 2 && gamepad.buttonSouth.wasPressedThisFrame)
+
+            var prefab = _playerPrefab1;
+            if (_connectedPlayers == 0)
             {
-                UnityEngine.InputSystem.PlayerInput.Instantiate(_playerPrefab2, controlScheme: "Gamepad",pairWithDevice: gamepad);
+                prefab = _playerPrefab1;
+            }
+            else
+            {
+                prefab = _playerPrefab2;
+            }
+
+            if (!_joinedGamepads.Contains(gamepad) && _connectedPlayers < 2 && gamepad.buttonSouth.wasPressedThisFrame)
+            {
+                var player = UnityEngine.InputSystem.PlayerInput.Instantiate(prefab, controlScheme: "Gamepad",pairWithDevice: gamepad);
+
+                if (_spawnPoints.Length > _connectedPlayers)
+                {
+                    player.transform.position = _spawnPoints[_connectedPlayers].position;
+                }
 
                 _joinedGamepads.Add(gamepad);
-                connectedPlayers++;
+                _connectedPlayers++;
             }
         }
     }
