@@ -6479,14 +6479,6 @@ PrefabInstance:
       value: M45A1
       objectReference: {fileID: 0}
     - target: {fileID: 8308775823101598075, guid: 030febc43adc8344599d93c3792bad62, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 2.4999998
-      objectReference: {fileID: 0}
-    - target: {fileID: 8308775823101598075, guid: 030febc43adc8344599d93c3792bad62, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 2.4999998
-      objectReference: {fileID: 0}
-    - target: {fileID: 8308775823101598075, guid: 030febc43adc8344599d93c3792bad62, type: 3}
       propertyPath: m_LocalPosition.x
       value: 8.917
       objectReference: {fileID: 0}

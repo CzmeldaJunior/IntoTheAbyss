@@ -153,7 +153,7 @@ public class Weapon : MonoBehaviour
 
         if (hit.collider != null)
         {
-            GameObject impactBulletHole = Instantiate(bulletHole, hit.point - new Vector3(0, 0, 0.01f), Quaternion.LookRotation(hit.normal));
+            GameObject impactBulletHole = Instantiate(bulletHole, hit.point + hit.normal * 0.01f, Quaternion.LookRotation(hit.normal));
 
             ParticleSystem impactParticles = Instantiate(impactParticle, hit.point - new Vector3(0, 0, 0.01f), Quaternion.LookRotation(hit.normal));
 
