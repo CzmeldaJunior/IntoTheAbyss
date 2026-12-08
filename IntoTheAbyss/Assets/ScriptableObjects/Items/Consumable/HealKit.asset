@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd1a999c11e7b8845a6991b02e232996, type: 3}
+  m_Name: HealKit
+  m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
+  itemId: 
+  itemName: basic_medKit
+  description: 
+  icon: {fileID: -8418488814099607730, guid: 021a70c2e17531d429d52f3536a1610f, type: 3}
+  prefab: {fileID: 3117475395946458744, guid: bddc9d95a68773a47bb030721a11b6d7, type: 3}
+  stackSize: 6
+  itemType: 0
+  canSpawnMultiple: 1
+  healthAdd: 25
+  staminaAdd: 0

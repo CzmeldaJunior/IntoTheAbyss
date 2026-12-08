@@ -1,2 +1,17 @@
 fileFormatVersion: 2
 guid: 7c40d4eaab87998449f47a4ed2d9771d
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - _weaponData: {instanceID: 0}
+  - _ammoManager: {instanceID: 0}
+  - firePoint: {instanceID: 0}
+  - bulletHole: {fileID: 8840946938282213463, guid: 1d3f8d366fb95b2438ac80b2a0732c47, type: 3}
+  - bulletTrail: {fileID: 6868110719294785860, guid: 33cff1ea5c9b36d4bb87ef99a60c39f9, type: 3}
+  - impactParticle: {fileID: 6795510549477875, guid: 30c6ef8950b293c49a9d456ae3e17b55, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

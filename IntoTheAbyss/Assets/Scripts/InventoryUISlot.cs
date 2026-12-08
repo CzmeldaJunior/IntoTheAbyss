@@ -1,3 +1,4 @@
+using NUnit;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -144,7 +145,12 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        switch (eventData.button)
+        {
+            case PointerEventData.InputButton.Left:
 
+                break;
+        }
     }
 
     public void OnSelect(BaseEventData eventData)

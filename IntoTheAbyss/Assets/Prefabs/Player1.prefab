@@ -570,7 +570,7 @@ GameObject:
   - component: {fileID: 8332731928564909925}
   - component: {fileID: 2192700865772896083}
   - component: {fileID: 5523289756635737094}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -853,6 +853,10 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 1ae2e0d2-8ec0-4458-bef1-d6e982ecec9c
     m_ActionName: 'UI/Submit[/XInputControllerWindows/buttonSouth]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 719d58e0-f19d-40c3-b8fd-d33eb130ba53
+    m_ActionName: 'UI/Click[/Mouse/leftButton]'
   m_NeverAutoSwitchControlSchemes: 1
   m_DefaultControlScheme: 
   m_DefaultActionMap: Gameplay
@@ -955,7 +959,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventoryManager
   inventory: []
   weaponSlots: []
-  inventorySize: 10
+  inventorySize: 12
   weaponSlotsSize: 2
 --- !u!114 &5523289756635737094
 MonoBehaviour:
@@ -1040,7 +1044,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: b78b815ddb932bc4396d541affb70fac, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -1342,7 +1346,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: b78b815ddb932bc4396d541affb70fac, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1

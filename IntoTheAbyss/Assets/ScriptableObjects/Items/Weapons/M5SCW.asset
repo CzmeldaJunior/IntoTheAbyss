@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 921b01c8346a2bd4ab375292cbca1713, type: 3}
+  m_Name: M5SCW
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  itemId: 
+  itemName: M5_scw
+  description: 
+  icon: {fileID: 2763432489635352953, guid: 0e3d92c645652504e9afcaa7344af238, type: 3}
+  prefab: {fileID: 7087896402383487755, guid: 0d1d3c1a89d23fb4786ba69cd67b3017, type: 3}
+  stackSize: 1
+  itemType: 2
+  canSpawnMultiple: 0
+  ammoType: 1
+  damage: 0
+  reloadTime: 0
+  fireRate: 0
+  magazineSize: 0
+  range: 0
+  spread: 0

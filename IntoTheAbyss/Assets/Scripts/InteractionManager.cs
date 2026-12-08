@@ -66,8 +66,26 @@ public class InteractionManager : MonoBehaviour
             }
         }
 
+        
+
+        if (closestItem == _target) return;
+
+        SetOutline(_target, false);
+
         _target = closestItem;
 
+        SetOutline(_target, true);
+
+    }
+
+    private void SetOutline(WorldItem item, bool isOn)
+    {
+        if (item == null) return;
+
+        if (item.TryGetComponent<Outline>(out var iOutline))
+        {
+            iOutline.enabled = isOn;
+        }
     }
 
     private void Update()

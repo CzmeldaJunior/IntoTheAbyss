@@ -107,6 +107,11 @@ public class InventoryManager : MonoBehaviour
         return amount;
     }
 
+    public void RemoveFromInventory()
+    {
+
+    }
+
 
     private List<InventoryItem> GetList(InventorySlotType type)
     {
@@ -191,6 +196,8 @@ public class InventoryManager : MonoBehaviour
 
     public void CancelPick()
     {
+        if (_fromSlot == null) return;
+
         _fromSlot.SetPicked(false);
         _fromSlot = null;
     }

@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Medkit
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
   itemId: 5
-  itemName: basic_medkit
+  itemName: advanced_medKit
   description: Basic medkit
-  icon: {fileID: 7047502084984354247, guid: c7bf95f37840cbb43aaa92ba24090a12, type: 3}
-  prefab: {fileID: 3624652077723207529, guid: 8a81b68d22d512c49b4a3f5626e05cb8, type: 3}
-  stackSize: 5
+  icon: {fileID: -808869996575282060, guid: be892afe2f8edf04f8ee1a60b0c29e1c, type: 3}
+  prefab: {fileID: 4979200833452190533, guid: 5a1e0bfa75a93d6479572bc33349bc74, type: 3}
+  stackSize: 4
   itemType: 0
   canSpawnMultiple: 1
-  healthAdd: 30
+  healthAdd: 75
   staminaAdd: 0
