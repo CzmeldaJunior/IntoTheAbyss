@@ -15,6 +15,7 @@ public class Weapon : MonoBehaviour
     public ParticleSystem impactParticle;
 
     public event Action<float> OnReloadProgress;
+    public event Action OnNoAmmo;
 
 
     private float bulletSpeed = 150f;
@@ -71,16 +72,19 @@ public class Weapon : MonoBehaviour
 
     public void Reload()
     {
-        if (_isReloading || currentAmmo == _magazineSize) return;
+        if (_isReloading || currentAmmo >= _magazineSize) return;
+
+        if (_ammoManager.GetAmmo(_ammoType) <= 0)
+        {
+            OnNoAmmo?.Invoke();
+            return;
+        }
 
         StartCoroutine(ReloadRoutine());
     }
 
     private IEnumerator ReloadRoutine()
     {
-        if (_isReloading || currentAmmo >= _magazineSize || _ammoManager.GetAmmo(_ammoType) <= 0)
-            yield break;
-
         _isReloading = true;
 
         float elapsed = 0;
