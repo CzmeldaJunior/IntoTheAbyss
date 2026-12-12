@@ -2164,3 +2164,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ec7e145e6d52c544882fec5e43daf58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EmptyIndicator
+  _emptyIndicator: {fileID: 2217192412028918321}
+  _weaponController: {fileID: 294701169449119812}
+  _ammoManager: {fileID: 5523289756635737094}

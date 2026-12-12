@@ -33,8 +33,6 @@ public class ReloadIndicator : MonoBehaviour
             _currentWeapon = _weaponController.currentWeapon;
             Subscribe();
         }
-
-        
     }
     private void Subscribe()
     {
