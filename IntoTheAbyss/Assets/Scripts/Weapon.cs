@@ -1,7 +1,7 @@
+using System;
 using System.Collections;
-using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine;
-using UnityEngine.Rendering;
+using Random = UnityEngine.Random;
 
 public class Weapon : MonoBehaviour
 {
@@ -13,6 +13,8 @@ public class Weapon : MonoBehaviour
     public GameObject bulletHole;
     public TrailRenderer bulletTrail;
     public ParticleSystem impactParticle;
+
+    public event Action<float> OnReloadProgress;
 
 
     private float bulletSpeed = 150f;
@@ -76,12 +78,21 @@ public class Weapon : MonoBehaviour
 
     private IEnumerator ReloadRoutine()
     {
-        if (_isReloading || currentAmmo >= _magazineSize)
+        if (_isReloading || currentAmmo >= _magazineSize || _ammoManager.GetAmmo(_ammoType) <= 0)
             yield break;
 
         _isReloading = true;
 
-        yield return new WaitForSeconds(_reloadTime);
+        float elapsed = 0;
+
+        while (elapsed < _reloadTime)
+        {
+            elapsed += Time.deltaTime;
+
+            OnReloadProgress?.Invoke(elapsed / _reloadTime);
+
+            yield return null;
+        }
 
         int neededAmmo = _magazineSize - currentAmmo;
 
@@ -91,7 +102,7 @@ public class Weapon : MonoBehaviour
 
         _isReloading = false;
 
-
+        OnReloadProgress?.Invoke(1f);
     }
 
     private void ShootingLogic()

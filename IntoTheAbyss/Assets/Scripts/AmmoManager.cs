@@ -50,6 +50,21 @@ public class AmmoManager : MonoBehaviour
         }
     }
 
+    public int GetAmmo(AmmoType ammoType)
+    {
+        switch (ammoType)
+        {
+            case AmmoType.Light:
+                return lightAmmoCount;
+            case AmmoType.Medium:
+                return mediumAmmoCount;
+            case AmmoType.Heavy:
+                return HeavyAmmoCount;
+            default: 
+                return 0;
+        }
+    }
+
     public int RemoveAmmo(AmmoType ammoType, int count)
     {
         int remainingAmmoToRemove = count;

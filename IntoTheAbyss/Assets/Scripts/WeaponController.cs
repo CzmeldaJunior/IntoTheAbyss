@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -11,6 +12,8 @@ public class WeaponController : MonoBehaviour
     [SerializeField]
     private Dictionary<InventoryItem, Weapon> _spawnedWeapons = new Dictionary<InventoryItem, Weapon>();
     public Weapon currentWeapon;
+
+    public event Action OnCurrentWeaponChanged;
 
     private int _selected = 0;
 
@@ -101,14 +104,9 @@ public class WeaponController : MonoBehaviour
     }
     public void SwitchWeapon()
     {
-        if (_selected == 0)
-        {
-            _selected = 1;
-        }
-        else if (_selected == 1)
-        {
-            _selected = 0;
-        }
+        if (_inventoryWeapons.Count == 0) return;
+
+        _selected = (_selected + 1) % _inventoryWeapons.Count;
 
         SelectWeapon(_selected);
     }
@@ -125,6 +123,8 @@ public class WeaponController : MonoBehaviour
             index = 0;
         }
 
+        _selected = index;
+
         //vybrany item zbrane podle '_selected' indexu
         InventoryItem selectedItem = _inventoryWeapons[_selected];
 
@@ -135,7 +135,10 @@ public class WeaponController : MonoBehaviour
         }
 
         currentWeapon = _spawnedWeapons[selectedItem];
-        
+
+        OnCurrentWeaponChanged?.Invoke();
+
+
     }
 
 }
