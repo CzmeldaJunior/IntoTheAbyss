@@ -16,6 +16,8 @@ public class EnemyBase : MonoBehaviour, IDamageable
     public float MovementSpeed => _movementSpeed;
     public float AttackDamage => _attackDamage;
 
+    public EnemyData EnemyData => _enemyData;
+
     protected virtual void Awake()
     {
         _maxHp = _enemyData.hp;

@@ -12,9 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b50b429f696fe947bbeb57dee6be612, type: 3}
   m_Name: Walker
   m_EditorClassIdentifier: Assembly-CSharp::MeleeEnemyData
-  enemyName: 
-  hp: 0
-  movementSpeed: 0
-  attackDamage: 0
-  attackRange: 0
-  attackCooldown: 0
+  enemyName: Walker
+  hp: 200
+  movementSpeed: 10
+  wanderMovementSpeedMultiplier: 0.5
+  wanderRadius: 50
+  wanderCooldown: 5
+  attackDamage: 10
+  detectionRange: 0
+  loseRange: 0
+  rotationSpeed: 0
+  attackRange: 2
+  attackCooldown: 3
