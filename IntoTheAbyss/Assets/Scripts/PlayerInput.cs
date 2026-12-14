@@ -82,9 +82,11 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
     private void Update()
     {
-        Vector3 move = new Vector3(_moveInput.x, 0, _moveInput.y);
+        Vector3 move = new Vector3(_moveInput.x, 0, _moveInput.y) * _speed;
 
-        _characterController.Move(move * _speed * Time.deltaTime);
+        move.y = -2f;
+
+        _characterController.Move(move * Time.deltaTime);
 
         if (_isGamepad)
         {
