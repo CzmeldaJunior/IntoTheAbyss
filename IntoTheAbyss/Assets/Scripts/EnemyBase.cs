@@ -5,32 +5,30 @@ public class EnemyBase : MonoBehaviour, IDamageable
 {
     [SerializeField]
     private EnemyData _enemyData;
-
     [SerializeField]
     private EnemyHealthBar _enemyHealthBar;
 
-    private float _hp;
+    private float _maxHp;
+    private float _currentHp;
     private float _movementSpeed;
     private float _attackDamage;
 
-    float _currentHp;
-
     private void Awake()
     {
-        _hp = _enemyData.hp;
+        _maxHp = _enemyData.hp;
 
         _movementSpeed = _enemyData.movementSpeed;
 
         _attackDamage = _enemyData.attackDamage;
 
-        _currentHp = _hp;
+        _currentHp = _maxHp;
     }
 
     public void TakeDamage(float damageToTake)
     {
         _currentHp -= damageToTake;
 
-        _enemyHealthBar.SetHealth(_currentHp, _hp);
+        _enemyHealthBar.SetHealth(_currentHp, _maxHp);
 
         if (_currentHp <= 0)
         {
