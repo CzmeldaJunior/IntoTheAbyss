@@ -4,16 +4,16 @@ using UnityEngine;
 public class EnemyBase : MonoBehaviour, IDamageable
 {
     [SerializeField]
-    private EnemyData _enemyData;
+    protected EnemyData _enemyData;
     [SerializeField]
     private EnemyHealthBar _enemyHealthBar;
 
-    private float _maxHp;
-    private float _currentHp;
-    private float _movementSpeed;
-    private float _attackDamage;
+    protected float _maxHp;
+    protected float _currentHp;
+    protected float _movementSpeed;
+    protected float _attackDamage;
 
-    private void Awake()
+    protected virtual void Awake()
     {
         _maxHp = _enemyData.hp;
 
