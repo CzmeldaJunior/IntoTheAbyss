@@ -123,7 +123,7 @@ public class Weapon : MonoBehaviour
 
         Vector3 endPoint;
 
-        if (Physics.Raycast(ray, out hit, _range))
+        if (Physics.Raycast(ray, out hit, _range, ~0, QueryTriggerInteraction.Ignore))
         {
             Debug.Log("Hit" + hit.collider.name);
 

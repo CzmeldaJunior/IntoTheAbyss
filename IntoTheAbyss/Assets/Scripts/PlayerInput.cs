@@ -115,7 +115,7 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
         Debug.DrawRay(ray.origin, ray.direction * 100f, Color.red);
 
-        if (Physics.Raycast(ray, out hit, 100f))
+        if (Physics.Raycast(ray, out hit, 100f, ~0, QueryTriggerInteraction.Ignore))
         {
             Vector3 lookDirection = hit.point - transform.position;
             lookDirection.y = 0;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.XR.Oculus.Input;
 using UnityEngine;
 using UnityEngine.AI;
@@ -9,6 +10,9 @@ public class EnemyAI : MonoBehaviour
         Wander,
         Chase
     }
+
+    [SerializeField]
+    private List<PlayerInput> _detectedPlayers = new List<PlayerInput>();
 
     private State _state = State.Wander;
     private NavMeshAgent _agent;
@@ -38,6 +42,20 @@ public class EnemyAI : MonoBehaviour
 
     private void Update()
     {
+        switch(_state)
+        {
+            case State.Wander: UpdateWander(); break;
+            case State.Chase: UpdateChase(); break;
+        }
+    }
+
+    private void UpdateChase()
+    {
+
+    }
+
+    private void UpdateWander()
+    {
         _waitTimer += Time.deltaTime;
 
         if (_waitTimer > _enemyData.wanderCooldown)
@@ -49,7 +67,33 @@ public class EnemyAI : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log(other.gameObject.name);
+        Debug.Log(other.gameObject.name + "Enter detection");
+
+        if (other.TryGetComponent<PlayerInput>(out var playerInput))
+        {
+            _detectedPlayers.Add(playerInput);
+            PlayerDetected();
+        } 
+    }
+    private void OnTriggerExit(Collider other)
+    {
+        Debug.Log(other.gameObject.name + "Lost detection");
+
+        if (other.TryGetComponent<PlayerInput>(out var playerInput))
+        {
+            _detectedPlayers.Remove(playerInput);
+            PlayerLost();
+        }
+    }
+
+    private void PlayerDetected()
+    {
+        _state = State.Chase;
+    }
+
+    private void PlayerLost()
+    {
+        _state = State.Wander;
     }
 
     private void PickNewDestination()
