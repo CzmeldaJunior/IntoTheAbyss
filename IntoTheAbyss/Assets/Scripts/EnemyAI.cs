@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Unity.XR.Oculus.Input;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.InputSystem;
 
 public class EnemyAI : MonoBehaviour
 {
@@ -33,8 +33,6 @@ public class EnemyAI : MonoBehaviour
 
     private void Start()
     {
-        _agent.speed = _enemyData.movementSpeed * _enemyData.wanderMovementSpeedMultiplier;
-
         _detectionZone.radius = _enemyData.detectionRange;
 
         PickNewDestination();
@@ -51,7 +49,13 @@ public class EnemyAI : MonoBehaviour
 
     private void UpdateChase()
     {
+        _detectedPlayers.RemoveAll(p => p == null);
 
+        if (_detectedPlayers.Count == 0)
+        {
+            EnterWander();
+            return;
+        }
     }
 
     private void UpdateWander()
@@ -63,37 +67,47 @@ public class EnemyAI : MonoBehaviour
             _waitTimer = 0f;
             PickNewDestination();
         }
+
+
+    }
+
+    private void EnterChase()
+    {
+        _agent.speed = _enemyData.movementSpeed;
+
+        _state = State.Chase;
+    }
+
+    private void EnterWander()
+    {
+        _agent.speed = _enemyData.movementSpeed * _enemyData.wanderMovementSpeedMultiplier;
+
+        _state = State.Wander;
+
+        _waitTimer = 0f;
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log(other.gameObject.name + "Enter detection");
-
         if (other.TryGetComponent<PlayerInput>(out var playerInput))
         {
             _detectedPlayers.Add(playerInput);
-            PlayerDetected();
+            EnterChase();
         } 
     }
     private void OnTriggerExit(Collider other)
     {
-        Debug.Log(other.gameObject.name + "Lost detection");
-
         if (other.TryGetComponent<PlayerInput>(out var playerInput))
         {
+            _detectedPlayers.RemoveAll(p => p == null);
             _detectedPlayers.Remove(playerInput);
-            PlayerLost();
+
+            if (_detectedPlayers.Count == 0)
+            {
+                EnterWander();
+            }
+            
         }
-    }
-
-    private void PlayerDetected()
-    {
-        _state = State.Chase;
-    }
-
-    private void PlayerLost()
-    {
-        _state = State.Wander;
     }
 
     private void PickNewDestination()
@@ -104,6 +118,37 @@ public class EnemyAI : MonoBehaviour
         {
             _agent.SetDestination(hit.position);
         }
+    }
+
+    private Transform GetClosestPlayer()
+    {
+        Transform best = null;
+
+        float bestDistance = _enemyData.detectionRange;
+
+        foreach (var player in _detectedPlayers)
+        {
+            float distance = Vector3.Distance(transform.position, player.transform.position);
+
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+
+                best = player.transform;
+            }
+        }
+        return best;
+    }
+
+    private void FacePlayer(Transform target)
+    {
+        Vector3 direction = target.position - transform.position;
+
+        Quaternion look = Quaternion.LookRotation(direction);
+
+        transform.rotation = Quaternion.Slerp(transform.rotation, look, _enemyData.rotationSpeed * Time.deltaTime);
+
+
     }
 
     private void OnDrawGizmosSelected()

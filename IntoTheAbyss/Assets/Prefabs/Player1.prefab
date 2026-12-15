@@ -1033,6 +1033,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   _inventoryUI: {fileID: 3433563190844284731}
   _interactionManager: {fileID: 8332731928564909925}
+  _groundMask:
+    serializedVersion: 2
+    m_Bits: 128
   hp: 100
   _speed: 10
 --- !u!114 &1390789179569009539
