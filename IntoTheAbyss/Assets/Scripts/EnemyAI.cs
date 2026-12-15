@@ -1,3 +1,4 @@
+using Unity.XR.Oculus.Input;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -15,18 +16,22 @@ public class EnemyAI : MonoBehaviour
     private EnemyData _enemyData;
 
     private float _waitTimer = 0f;
+    private SphereCollider _detectionZone;
 
 
     private void Awake()
     {
         _agent = GetComponent<NavMeshAgent>();
         _enemy = GetComponent<EnemyBase>();
+        _detectionZone = GetComponent<SphereCollider>();
         _enemyData = _enemy.EnemyData;
     }
 
     private void Start()
     {
         _agent.speed = _enemyData.movementSpeed * _enemyData.wanderMovementSpeedMultiplier;
+
+        _detectionZone.radius = _enemyData.detectionRange;
 
         PickNewDestination();
     }
@@ -40,6 +45,11 @@ public class EnemyAI : MonoBehaviour
             _waitTimer = 0f;
             PickNewDestination();
         }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        Debug.Log(other.gameObject.name);
     }
 
     private void PickNewDestination()

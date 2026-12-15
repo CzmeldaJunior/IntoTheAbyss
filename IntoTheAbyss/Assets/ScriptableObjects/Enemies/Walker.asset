@@ -19,8 +19,8 @@ MonoBehaviour:
   wanderRadius: 50
   wanderCooldown: 5
   attackDamage: 10
-  detectionRange: 0
-  loseRange: 0
+  detectionRange: 10
+  loseRange: 2
   rotationSpeed: 0
   attackRange: 2
   attackCooldown: 3

@@ -3838,6 +3838,32 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 607445115}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &620996508 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6583966143943276102, guid: 948ec33b93a3e5a4590b7c7261463dd9, type: 3}
+  m_PrefabInstance: {fileID: 4816589970029072577}
+  m_PrefabAsset: {fileID: 0}
+--- !u!135 &620996516
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 620996508}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 7.96
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &630546408
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10487,6 +10513,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 113253964762696276, guid: 948ec33b93a3e5a4590b7c7261463dd9, type: 3}
+      propertyPath: _detectionZone
+      value: 
+      objectReference: {fileID: 620996516}
     - target: {fileID: 6583966143943276102, guid: 948ec33b93a3e5a4590b7c7261463dd9, type: 3}
       propertyPath: m_Name
       value: Enemy
@@ -10534,7 +10564,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6583966143943276102, guid: 948ec33b93a3e5a4590b7c7261463dd9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 620996516}
   m_SourcePrefab: {fileID: 100100000, guid: 948ec33b93a3e5a4590b7c7261463dd9, type: 3}
 --- !u!33 &5053815271623171832
 MeshFilter:
