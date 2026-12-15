@@ -147,8 +147,6 @@ public class EnemyAI : MonoBehaviour
         Quaternion look = Quaternion.LookRotation(direction);
 
         transform.rotation = Quaternion.Slerp(transform.rotation, look, _enemyData.rotationSpeed * Time.deltaTime);
-
-
     }
 
     private void OnDrawGizmosSelected()
