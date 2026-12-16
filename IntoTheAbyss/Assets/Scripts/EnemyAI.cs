@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.InputSystem;
 
 public class EnemyAI : MonoBehaviour
 {
@@ -19,6 +19,8 @@ public class EnemyAI : MonoBehaviour
     private EnemyBase _enemy;
     private EnemyData _enemyData;
 
+    private IAttacker _iAttacker;
+
     private float _waitTimer = 0f;
     private SphereCollider _detectionZone;
 
@@ -29,6 +31,7 @@ public class EnemyAI : MonoBehaviour
         _enemy = GetComponent<EnemyBase>();
         _detectionZone = GetComponent<SphereCollider>();
         _enemyData = _enemy.EnemyData;
+        _iAttacker = GetComponent<IAttacker>();
     }
 
     private void Start()
@@ -56,10 +59,29 @@ public class EnemyAI : MonoBehaviour
             EnterWander();
             return;
         }
+
+        Transform target = GetClosestPlayer();
+
+        if (target == null) return;
+
+        float attackDistance = Vector3.Distance(transform.position, target.position);
+
+        if (attackDistance <= _enemyData.attackRange)
+        {
+            _agent.isStopped = true;
+            FacePlayer(target);
+
+            _iAttacker.TryAttack(target);
+            return;
+        }
+
+        _agent.SetDestination(target.position);
     }
 
     private void UpdateWander()
     {
+        if (_agent.remainingDistance > _agent.stoppingDistance) return;
+
         _waitTimer += Time.deltaTime;
 
         if (_waitTimer > _enemyData.wanderCooldown)

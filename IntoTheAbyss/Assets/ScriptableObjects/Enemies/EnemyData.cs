@@ -10,6 +10,7 @@ public class EnemyData : ScriptableObject
     public float wanderRadius;
     public float wanderCooldown;
     public float attackDamage;
+    public float attackRange;
     public float detectionRange;
     
     [HideInInspector]
