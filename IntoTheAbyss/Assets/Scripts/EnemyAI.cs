@@ -8,7 +8,8 @@ public class EnemyAI : MonoBehaviour
     private enum State
     {
         Wander,
-        Chase
+        Chase,
+        Investigate
     }
 
     [SerializeField]
@@ -24,6 +25,15 @@ public class EnemyAI : MonoBehaviour
     private float _waitTimer = 0f;
     private SphereCollider _detectionZone;
 
+    private void OnEnable()
+    {
+        
+    }
+
+    private void OnDisable()
+    {
+        
+    }
 
     private void Awake()
     {
@@ -47,6 +57,7 @@ public class EnemyAI : MonoBehaviour
         {
             case State.Wander: UpdateWander(); break;
             case State.Chase: UpdateChase(); break;
+            case State.Investigate: UpdateInvestigate(); break;
         }
     }
 
@@ -90,7 +101,15 @@ public class EnemyAI : MonoBehaviour
             _waitTimer = 0f;
             PickNewDestination();
         }
+    }
 
+    private void UpdateInvestigate()
+    {
+
+    }
+
+    private void EnterInvestigate()
+    {
 
     }
 
