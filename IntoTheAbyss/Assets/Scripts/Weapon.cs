@@ -29,6 +29,8 @@ public class Weapon : MonoBehaviour
     private float _range;
     private float _spread;
 
+    private bool _isSupressed;
+
     private AmmoType _ammoType;
 
     public int currentAmmo;
@@ -66,6 +68,11 @@ public class Weapon : MonoBehaviour
         _fireTime = Time.time + _fireRate;
 
         ShootingLogic();
+
+        if (!_isSupressed)
+        {
+            NoiseSystem.EmitSound(firePoint.position);
+        }
 
         currentAmmo--;
     }
