@@ -75,6 +75,7 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
+        _agent.isStopped = false;
         _agent.SetDestination(target.position);
     }
 
