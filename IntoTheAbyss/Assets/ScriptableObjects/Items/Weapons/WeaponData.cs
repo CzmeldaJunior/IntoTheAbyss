@@ -3,6 +3,8 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "WeaponData", menuName = "Scriptable Objects/WeaponData")]
 public class WeaponData : ItemData
 {
+    [Header("--WEAPON SETTINGS--")]
+
     public AmmoType ammoType;
 
     public float damage;

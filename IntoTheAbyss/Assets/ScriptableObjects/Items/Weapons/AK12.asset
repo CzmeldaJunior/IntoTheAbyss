@@ -21,9 +21,9 @@ MonoBehaviour:
   itemType: 2
   canSpawnMultiple: 0
   ammoType: 1
-  damage: 40
-  reloadTime: 2
-  fireRate: 0.1
+  damage: 50
+  reloadTime: 3.5
+  fireRate: 0.15
   magazineSize: 35
-  range: 50
-  spread: 0.02
+  range: 30
+  spread: 0.05
