@@ -27,12 +27,12 @@ public class EnemyAI : MonoBehaviour
 
     private void OnEnable()
     {
-        
+        NoiseSystem.OnNoise += OnNoiseHeard;
     }
 
     private void OnDisable()
     {
-        
+        NoiseSystem.OnNoise -= OnNoiseHeard;
     }
 
     private void Awake()
@@ -105,12 +105,31 @@ public class EnemyAI : MonoBehaviour
 
     private void UpdateInvestigate()
     {
+        if (_agent.pathPending) return;
+        if (_agent.remainingDistance > _agent.stoppingDistance) return;
+
+        _waitTimer += Time.deltaTime;
+
+        if (_waitTimer > _enemyData.wanderCooldown)
+        {
+            EnterWander();
+        }
 
     }
 
-    private void EnterInvestigate()
+    private void EnterInvestigate(Vector3 position)
     {
+        //Translate position parameter to Navmesh valid point
+        if (NavMesh.SamplePosition(position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+        {
+            _agent.speed = _enemyData.movementSpeed * _enemyData.wanderMovementSpeedMultiplier;
 
+            _state = State.Investigate;
+
+            _agent.isStopped = false;
+
+            _agent.SetDestination(hit.position);
+        }
     }
 
     private void EnterChase()
@@ -127,6 +146,17 @@ public class EnemyAI : MonoBehaviour
         _state = State.Wander;
 
         _waitTimer = 0f;
+    }
+
+    private void OnNoiseHeard(Vector3 noisePosition)
+    {
+        if (_state == State.Chase) return;
+
+        float distance = Vector3.Distance(transform.position, noisePosition);
+
+        if (distance > _enemyData.investigateRange) return;
+
+        EnterInvestigate(noisePosition);
     }
 
     private void OnTriggerEnter(Collider other)

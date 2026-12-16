@@ -13,6 +13,7 @@ public class EnemyData : ScriptableObject
     public float attackRange;
     public float attackCooldown;
     public float detectionRange;
+    public float investigateRange;
     
     [HideInInspector]
     public float loseRange;
