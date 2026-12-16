@@ -22,5 +22,6 @@ MonoBehaviour:
   attackRange: 1.5
   attackCooldown: 2
   detectionRange: 20
-  loseRange: 12
+  investigateRange: 40
+  loseRange: 22
   rotationSpeed: 1
