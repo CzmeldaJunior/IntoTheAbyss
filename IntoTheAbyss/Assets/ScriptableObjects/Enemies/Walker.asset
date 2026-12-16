@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeleeEnemyData
   enemyName: Walker
   hp: 200
-  movementSpeed: 10
+  movementSpeed: 5
   wanderMovementSpeedMultiplier: 0.5
-  wanderRadius: 50
-  wanderCooldown: 5
-  attackDamage: 10
-  detectionRange: 10
-  loseRange: 2
-  rotationSpeed: 0
-  attackRange: 2
-  attackCooldown: 3
+  wanderRadius: 30
+  wanderCooldown: 2.5
+  attackDamage: 25
+  attackRange: 1.5
+  attackCooldown: 2
+  detectionRange: 20
+  loseRange: 12
+  rotationSpeed: 1
