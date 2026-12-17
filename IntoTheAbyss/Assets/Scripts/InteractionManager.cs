@@ -92,7 +92,16 @@ public class InteractionManager : MonoBehaviour
 
         if (_target.TryGetComponent<Outline>(out var iOutline))
         {
-            Color wanted = _inventoryManager.HasRoomFor(_target.itemData) ? _targetNormalColor : _cannotPickUpColor;
+            Color wanted;
+
+            if (_inventoryManager.HasRoomFor(_target.itemData))
+            {
+                wanted = _targetNormalColor;
+            }
+            else
+            {
+                wanted = _cannotPickUpColor;
+            }
 
             if (iOutline.OutlineColor != wanted)
                 iOutline.OutlineColor = wanted;

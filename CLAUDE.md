@@ -26,6 +26,7 @@ Rules for Claude (and any AI assistant) working on **Into the Abyss**.
 - Systems talk through C# events (`event Action`) and interfaces (`IDamageable`, `IAttacker`, `IInteractable`). Prefer these over direct references between unrelated systems.
 - Every feature must work for **2 local players**: no singletons that assume one player, each player owns its own inventory/weapons/UI.
 - Support both keyboard + mouse and gamepad for any new input.
+- No inline conditionals: do not use the ternary operator (`a ? b : c`). Write a full `if` / `else` block instead.
 - Code comments may be in Czech or English; keep messages to the designer in English unless asked otherwise.
 
 ## Working with Unity files
