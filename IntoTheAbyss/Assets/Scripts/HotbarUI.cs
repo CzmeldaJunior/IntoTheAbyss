@@ -1,20 +1,21 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class HotbarUI : MonoBehaviour
 {
     [SerializeField]
     private HotbarUISlot _consumableSlot;
-    [SerializeField]
-    private HotbarUISlot _trowableSlot;
+    [SerializeField, FormerlySerializedAs("_trowableSlot")]
+    private HotbarUISlot _throwableSlot;
 
     [SerializeField]
     private InventoryManager _inventoryManager;
 
     [SerializeField] private List<InventoryItem> _consumables = new List<InventoryItem>();
 
-    [SerializeField] private List<InventoryItem> _trowable = new List<InventoryItem>();
+    [SerializeField, FormerlySerializedAs("_trowable")] private List<InventoryItem> _throwable = new List<InventoryItem>();
 
     private void OnEnable()
     {
@@ -30,7 +31,7 @@ public class HotbarUI : MonoBehaviour
     private void FillLists()
     {
         _consumables.Clear();
-        _trowable.Clear();
+        _throwable.Clear();
 
         foreach (var slot in _inventoryManager.inventory)
         {
@@ -40,9 +41,9 @@ public class HotbarUI : MonoBehaviour
             {
                 AddExisting(_consumables, slot);
             }
-            else if (slot.itemData.itemType == ItemType.Trowable)
+            else if (slot.itemData.itemType == ItemType.Throwable)
             {
-                AddExisting(_trowable, slot);
+                AddExisting(_throwable, slot);
             }
         }
     }
@@ -68,6 +69,6 @@ public class HotbarUI : MonoBehaviour
         }
         
 
-        //_trowableSlot.SetSlot(_trowable[1]);
+        //_throwableSlot.SetSlot(_throwable[1]);
     }
 }

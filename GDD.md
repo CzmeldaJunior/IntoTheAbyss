@@ -309,3 +309,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Red outline for items that cannot be picked up added as [Planned] (section 4.6).
 - **2026-12-17:** Added throwables (4.7), consumables (4.5), quick-use slots for both (4.8) and explosion noise (5.3). All [Planned].
 - **2026-12-17:** Red outline for items that cannot be picked up implemented (section 4.6): full inventory turns the outline red.
+- **2026-12-17:** Code: item type `Trowable` renamed to `Throwable` (section 4.1); no behaviour change.

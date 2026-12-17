@@ -4,7 +4,7 @@ using UnityEngine;
 public enum ItemType
 {
     Consumable,
-    Trowable,
+    Throwable,
     Weapon,
     Material,
     Ammo,
