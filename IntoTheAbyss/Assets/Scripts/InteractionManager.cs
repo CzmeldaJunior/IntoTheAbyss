@@ -10,7 +10,12 @@ public class InteractionManager : MonoBehaviour
 
     public LayerMask interactionLayer;
 
+    [SerializeField]
+    private Color _cannotPickUpColor = Color.red;
+
     private WorldItem _target;
+
+    private Color _targetNormalColor;
 
     public void TryInteract()
     {
@@ -68,14 +73,30 @@ public class InteractionManager : MonoBehaviour
 
         
 
-        if (closestItem == _target) return;
+        if (closestItem != _target)
+        {
+            SetOutline(_target, false);
 
-        SetOutline(_target, false);
+            _target = closestItem;
 
-        _target = closestItem;
+            SetOutline(_target, true);
+        }
 
-        SetOutline(_target, true);
+        UpdateOutlineColor();
+    }
 
+    // GDD 4.6: the outline turns red when the highlighted item cannot be picked up (no room in the inventory).
+    private void UpdateOutlineColor()
+    {
+        if (_target == null) return;
+
+        if (_target.TryGetComponent<Outline>(out var iOutline))
+        {
+            Color wanted = _inventoryManager.HasRoomFor(_target.itemData) ? _targetNormalColor : _cannotPickUpColor;
+
+            if (iOutline.OutlineColor != wanted)
+                iOutline.OutlineColor = wanted;
+        }
     }
 
     private void SetOutline(WorldItem item, bool isOn)
@@ -84,6 +105,11 @@ public class InteractionManager : MonoBehaviour
 
         if (item.TryGetComponent<Outline>(out var iOutline))
         {
+            if (isOn)
+                _targetNormalColor = iOutline.OutlineColor;
+            else
+                iOutline.OutlineColor = _targetNormalColor;
+
             iOutline.enabled = isOn;
         }
     }

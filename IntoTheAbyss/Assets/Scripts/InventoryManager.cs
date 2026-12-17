@@ -107,6 +107,17 @@ public class InventoryManager : MonoBehaviour
         return amount;
     }
 
+    // GDD 4.6: true if at least part of the item fits (same rules as AddToInventory, but changes nothing).
+    public bool HasRoomFor(ItemData itemData)
+    {
+        if (inventory.Count < inventorySize) return true;
+
+        if (itemData.itemType == ItemType.Weapon)
+            return weaponSlots.Count < weaponSlotsSize;
+
+        return inventory.Exists(item => item.itemData == itemData && item.amount < itemData.stackSize);
+    }
+
     public void RemoveFromInventory()
     {
 
