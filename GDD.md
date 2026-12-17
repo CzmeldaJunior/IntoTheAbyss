@@ -156,7 +156,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 ### 4.3 Inventory [Implemented]
 - **Backpack:** 5 slots, items stack up to their stack size.
 - **Weapon slots:** 2, weapons only.
-- Each player has their own inventory.
+- Each player has their own inventory. Each player's inventory screen is controlled only by that player's own devices (the prefab's PlayerInput is linked to its own UI input module).
 - Items can be moved/swapped between slots in the inventory screen (mouse drag or gamepad pick-and-place).
 - A hotbar shows the current items on screen.
 - If the backpack is full, the leftover amount stays on the ground.
@@ -309,3 +309,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Red outline for items that cannot be picked up added as [Planned] (section 4.6).
 - **2026-12-17:** Added throwables (4.7), consumables (4.5), quick-use slots for both (4.8) and explosion noise (5.3). All [Planned].
 - **2026-12-17:** Red outline for items that cannot be picked up implemented (section 4.6): full inventory turns the outline red.
+- **2026-12-17:** Fix (section 4.3): the second player to join could not control their inventory screen; each player prefab's PlayerInput now uses its own UI input module.

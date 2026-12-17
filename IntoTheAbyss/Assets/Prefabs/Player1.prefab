@@ -822,7 +822,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
   m_Actions: {fileID: -944628639613478452, guid: 23eacfe7c34073445ba539f854f47084, type: 3}
   m_NotificationBehavior: 2
-  m_UIInputModule: {fileID: 0}
+  m_UIInputModule: {fileID: 330531907780745588}
   m_DeviceLostEvent:
     m_PersistentCalls:
       m_Calls: []
@@ -1081,6 +1081,7 @@ MonoBehaviour:
   interactionLayer:
     serializedVersion: 2
     m_Bits: 64
+  _cannotPickUpColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!114 &2192700865772896083
 MonoBehaviour:
   m_ObjectHideFlags: 0
