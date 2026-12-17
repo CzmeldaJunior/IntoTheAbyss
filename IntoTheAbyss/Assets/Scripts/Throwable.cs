@@ -3,11 +3,15 @@ using UnityEngine;
 
 // GDD 4.7: a thrown throwable flying through the world.
 // The fuse starts when it is thrown; with triggerOnImpact it goes off on the first hit instead.
+// Effects: Explosion (frag grenade), Noise (noise-maker), Fire (molotov).
 [RequireComponent(typeof(Rigidbody))]
 public class Throwable : MonoBehaviour
 {
     // Placeholder explosion flash when no effect visuals exist yet.
     private const float FlashTime = 0.2f;
+
+    // How far below an impact the molotov looks for the ground.
+    private const float GroundSearchDistance = 5f;
 
     private ThrowableData _data;
     private bool _triggered;
@@ -53,6 +57,54 @@ public class Throwable : MonoBehaviour
         {
             Explode();
         }
+        else if (_data.effect == ThrowableEffect.Noise)
+        {
+            StartCoroutine(NoiseRoutine());
+        }
+        else if (_data.effect == ThrowableEffect.Fire)
+        {
+            StartFire();
+        }
+    }
+
+    // GDD 4.7 Noise-maker: makes a noise every effectInterval seconds for effectDuration seconds,
+    // from wherever it is lying, then disappears.
+    private IEnumerator NoiseRoutine()
+    {
+        float elapsed = 0f;
+        float interval = Mathf.Max(_data.effectInterval, 0.1f);
+
+        while (elapsed < _data.effectDuration)
+        {
+            NoiseSystem.EmitSound(transform.position, _data.noiseLoudness);
+
+            yield return new WaitForSeconds(interval);
+
+            elapsed += interval;
+        }
+
+        Destroy(gameObject);
+    }
+
+    // GDD 4.7 Molotov: breaks and leaves a fire on the ground below where it hit.
+    private void StartFire()
+    {
+        Vector3 position = transform.position;
+
+        // So the ground check does not hit the molotov itself.
+        foreach (Collider ownCollider in GetComponentsInChildren<Collider>())
+        {
+            ownCollider.enabled = false;
+        }
+
+        if (Physics.Raycast(position + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, GroundSearchDistance, ~0, QueryTriggerInteraction.Ignore))
+        {
+            position = hit.point;
+        }
+
+        FireArea.Create(position, _data.radius, _data.damage, _data.effectDuration, _data.effectInterval);
+
+        Destroy(gameObject);
     }
 
     private void Explode()

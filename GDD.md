@@ -134,7 +134,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Ammo | [Implemented] |
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
 | Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). Revive injection not usable yet |
-| Throwable | [Partial]: frag grenade can be thrown (see 4.7) |
+| Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
 | Attachment | [Planned]: type exists, no items or code |
 
 ### 4.2 Item list
@@ -153,8 +153,8 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Adrenaline shot | Consumable | 3 | 1.5x movement speed for 8 s, 1 s to use |
 | Revive injection | Consumable | 2 | [Partial] Item exists; cannot be used until downed players (2.4) exist. 3 s to use |
 | Frag grenade | Throwable | 3 | 80 damage in a 4 m radius, 3 s fuse, heard 2x as far as a gunshot |
-| Noise-maker | Throwable | TBD | [Planned] |
-| Molotov | Throwable | TBD | [Planned] |
+| Noise-maker | Throwable | 3 | After 1 s, a gunshot-loud noise every 1 s for 6 s where it lies |
+| Molotov | Throwable | 3 | Breaks on impact: fire with a 2.5 m radius, 10 damage per second (ticks every 0.5 s) for 6 s |
 
 Stackable world pickups spawn with a random amount of 1 to 19.
 
@@ -193,7 +193,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - **Can't pick up:** [Implemented]. If the highlighted item cannot be picked up, its outline turns red. For now "cannot be picked up" means the inventory has no room for any of the item (for a weapon: weapon slots and inventory both full; for anything else: inventory full and no unfilled stack of the same item).
 - Code: `InteractionManager.cs`, `WorldItem.cs`.
 
-### 4.7 Throwables [Partial] (roadmap: January)
+### 4.7 Throwables [Implemented] (roadmap: January)
 - Throwables: frag grenade, noise-maker and molotov.
 - **Throwable slot:** see 4.8. The throwable slot shows which throwable will be thrown.
 - Hold the throw button to throw farther; the throw arc is shown while aiming.
@@ -207,9 +207,11 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - Cannot aim or throw while using a consumable, and cannot use a consumable while aiming.
   - Thrown items are physics objects (they bounce and roll) and do not collide with the player who threw them.
   - **Frag grenade:** after `fuseTime` it explodes: `damage` to everything with health within `radius` (players and enemies, full damage, walls do not block it), and a noise with `noiseLoudness`.
-  - Placeholders: without a `projectilePrefab` a small sphere is thrown; the explosion is a short orange sphere the size of the blast.
+  - **Noise-maker:** after `fuseTime` it makes a noise with `noiseLoudness` every `effectInterval` seconds for `effectDuration` seconds, from where it lies, then disappears. Enemies that are not chasing go to investigate it (5.3).
+  - **Molotov:** `triggerOnImpact`: it breaks on the first thing it hits (the fuse is not used) and leaves a fire on the ground below. The fire deals `damage` per second to everything with health within `radius` (players and enemies), in ticks every `effectInterval` seconds, for `effectDuration` seconds.
+  - Placeholders: without a `projectilePrefab` a small sphere is thrown; the explosion is a short orange sphere the size of the blast; the fire is a flat orange disc.
   - Values live in the `ThrowableData` assets (`Assets/ScriptableObjects/Items/Throwable/`).
-- Code: `ThrowController.cs`, `Throwable.cs`, `AreaDamage.cs`, `ThrowableData.cs`, `QuickUseInput.cs`.
+- Code: `ThrowController.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`.
 
 ### 4.8 Quick-use slots [Implemented] (roadmap: January)
 - There are **two slots**: one for **throwables** and one for **consumables**.
@@ -342,3 +344,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Quick-use slots implemented (section 4.8): four new input actions, selection and swapping per player, hotbar shows selection and total amount. Use keys are wired in 4.5 and 4.7.
 - **2026-12-17:** Consumables implemented (section 4.5): medkits and adrenaline shot usable from the quick-use slot, use time interrupted by damage, no shooting while using. Revive injection added as an item, not usable until 2.4.
 - **2026-12-17:** Throwing implemented (section 4.7) with the frag grenade; explosion noise loudness added (section 5.3).
+- **2026-12-17:** Noise-maker and molotov implemented (section 4.7).
