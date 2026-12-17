@@ -28,7 +28,15 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 **Core loop:** extraction shooter. Enter a level, explore and loot weapons, ammo and materials, fight enemies that hear your gunshots and hunt you down, then **extract** to keep what you found.
 
 - Exploring, looting and fighting: [Implemented] (see sections 3 to 5).
-- Extraction: [Planned]. How extraction works, and what happens to your loot if you die before extracting, are open questions (section 10).
+- Extraction: [Planned]. See 1.1.
+
+### 1.1 Extraction [Planned]
+- Extraction spots are generated across the map.
+- When one player extracts, a countdown starts for the second player.
+
+### 1.2 Loot and death [Planned]
+- After a successful extraction, players keep all loot from the run and can transfer it into their persistent stash.
+- On death, a player loses what they brought into the run.
 
 ---
 
@@ -45,15 +53,20 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 - Move on the ground plane with WASD / left stick at a fixed speed (set on the prefab).
 - **Mouse:** the player turns to face the point under the cursor.
 - **Gamepad:** the player turns toward the right-stick direction.
-- **Aim assist:** [Planned]. Some form of aim assist for both mouse and gamepad. Details TBD.
+- **Aim assist:** [Planned]. For both mouse and gamepad: aiming slows down around an enemy's collider.
 - No sprint, dodge or jump.
 - Code: `PlayerInput.cs`.
 
 ### 2.3 Health [Partial]
 - Players have **100 HP**. Taking damage updates the health bar. At 0 HP the player object is destroyed.
-- Missing: death screen, respawn/revive, game over.
+- Missing: death screen, game over.
 
-### 2.4 Controls [Implemented]
+### 2.4 Co-op death [Planned]
+- A player who reaches 0 HP goes down instead of dying straight away.
+- A downed player can be revived by the other player, with no time limit.
+- A downed player can be dragged to an extraction spot or to safety.
+
+### 2.5 Controls [Implemented]
 Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and **UI**.
 
 | Action | Description |
@@ -114,8 +127,8 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 |---|---|
 | Weapon | [Implemented] |
 | Ammo | [Implemented] |
-| Material | [Partial]: can be collected, nothing uses them (no crafting yet) |
-| Consumable | [Partial]: can be collected, **cannot be used yet** |
+| Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
+| Consumable | [Partial]: can be collected, **cannot be used yet** (consumable slots planned, see 4.5) |
 | Throwable | [Planned]: type exists, no items or code |
 | Attachment | [Planned]: type exists, no items or code |
 
@@ -145,7 +158,14 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - No dropping items yet.
 - Code: `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `HotbarUI.cs`, `AmmoManager.cs`.
 
-### 4.4 Picking up [Implemented]
+### 4.4 Crafting [Planned]
+- Materials are crafted into weapon mods, medkits, grenades and similar items.
+
+### 4.5 Consumable slots [Planned]
+- Consumable slots only show consumables that are in the inventory and can be used.
+- The player swaps between the items in the slots with a hotkey.
+
+### 4.6 Picking up [Implemented]
 - The closest item within the interaction radius is highlighted with an outline.
 - Press Interact to pick it up.
 - Code: `InteractionManager.cs`, `WorldItem.cs`.
@@ -169,7 +189,8 @@ State machine with 3 states (`EnemyAI.cs`):
 - **Wander:** walk to a random point within `wanderRadius`, wait `wanderCooldown` seconds, repeat. Moves at half speed.
 - **Investigate:** walk to the place a noise was heard, wait, then go back to wandering.
 - **Chase:** when a player enters the detection radius, run at the closest player and attack in melee range. Returns to wandering when all players leave the radius.
-- Enemies die (are destroyed) at 0 HP. No loot drops yet.
+- Enemies die (are destroyed) at 0 HP.
+- Loot drops: [Planned]. What an enemy drops depends on its type.
 
 ### 5.3 Noise system [Implemented]
 - Unsuppressed gunshots emit a noise at the shooter's position.
@@ -191,7 +212,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - `TestingArea` scene is the current playground (NavMesh baked for enemies).
 - `SampleScene` is the only scene in the build settings.
 - No real levels, level progression or win condition yet.
-- Setting / theme: _TBD_. The name suggests descending into an abyss.
+- **Setting:** underground structures, dark, with a fog-of-war shader using vision cones.
 
 ---
 
@@ -251,14 +272,7 @@ All items start as **[Planned]**. More features will be added later.
 ---
 
 ## 10. Open questions
-- Extraction: how do players extract (extraction points, timer, both players together or separately)?
-- What is kept after a successful extraction, and what is lost on death (stash, persistent progression)?
-- What are materials crafted into?
-- How are consumables used (hotkey, from inventory)?
-- How should aim assist work, and should it differ between mouse and gamepad (snap, slowdown, auto-target)?
-- What happens when a player dies in co-op (revive, respawn, spectate)?
-- Do enemies drop loot?
-- Story and setting.
+- Story.
 
 ---
 
@@ -267,3 +281,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Genre set to extraction shooter; extraction added to the core loop as [Planned].
 - **2026-12-17:** Aim assist (mouse and gamepad) added as [Planned] (section 2.2).
 - **2026-12-17:** Added the must-have roadmap (January to May, section 9).
+- **2026-12-17:** Answered open questions: extraction (1.1), loot and death (1.2), aim assist (2.2), co-op death (2.4), crafting (4.4), consumable slots (4.5), enemy loot (5.2), setting (7). All [Planned].
