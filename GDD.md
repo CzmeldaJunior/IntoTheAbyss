@@ -178,8 +178,6 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - Press Interact to pick it up.
 - Code: `InteractionManager.cs`, `WorldItem.cs`.
 
----
-
 ### 4.7 Throwables [Planned] (roadmap: January)
 - Throwables: frag grenade, noise-maker and molotov.
 - Hold the throw button to throw farther; the throw arc is shown while aiming.
