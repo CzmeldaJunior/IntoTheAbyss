@@ -18,12 +18,7 @@ public class EnemyHealthBar : MonoBehaviour
     {
         while (mainHp.fillAmount >= target)
         {
-            mainHp.fillAmount = Mathf.MoveTowards(
-                mainHp.fillAmount,
-                target,
-                5f * Time.deltaTime
-            );
-
+            mainHp.fillAmount = Mathf.MoveTowards(mainHp.fillAmount, target, 5f * Time.deltaTime);
             yield return null;
         }
     }
