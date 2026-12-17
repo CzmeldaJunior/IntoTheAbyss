@@ -134,7 +134,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Ammo | [Implemented] |
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
 | Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). Revive injection not usable yet |
-| Throwable | [Planned]: type exists, no items or code yet (see 4.7) |
+| Throwable | [Partial]: frag grenade can be thrown (see 4.7) |
 | Attachment | [Planned]: type exists, no items or code |
 
 ### 4.2 Item list
@@ -152,7 +152,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Scrap metal | Material | 30 | |
 | Adrenaline shot | Consumable | 3 | 1.5x movement speed for 8 s, 1 s to use |
 | Revive injection | Consumable | 2 | [Partial] Item exists; cannot be used until downed players (2.4) exist. 3 s to use |
-| Frag grenade | Throwable | TBD | [Planned] |
+| Frag grenade | Throwable | 3 | 80 damage in a 4 m radius, 3 s fuse, heard 2x as far as a gunshot |
 | Noise-maker | Throwable | TBD | [Planned] |
 | Molotov | Throwable | TBD | [Planned] |
 
@@ -193,13 +193,23 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - **Can't pick up:** [Implemented]. If the highlighted item cannot be picked up, its outline turns red. For now "cannot be picked up" means the inventory has no room for any of the item (for a weapon: weapon slots and inventory both full; for anything else: inventory full and no unfilled stack of the same item).
 - Code: `InteractionManager.cs`, `WorldItem.cs`.
 
-### 4.7 Throwables [Planned] (roadmap: January)
+### 4.7 Throwables [Partial] (roadmap: January)
 - Throwables: frag grenade, noise-maker and molotov.
 - **Throwable slot:** see 4.8. The throwable slot shows which throwable will be thrown.
 - Hold the throw button to throw farther; the throw arc is shown while aiming.
 - The fuse starts when the throwable is thrown.
 - Explosions and molotov fire hurt **both players** (friendly fire), not only enemies.
 - Explosions alert enemies from farther away than gunshots (see 5.3).
+- **How it works now:**
+  - Hold Throw to aim: a white arc shows where it will fly. Holding longer throws farther, from `minThrowDistance` to `maxThrowDistance` over `chargeTime` seconds. Release to throw.
+  - It is thrown where the player is facing (mouse cursor or right stick), at a 45 degree angle.
+  - One item is taken from the backpack when it is thrown.
+  - Cannot aim or throw while using a consumable, and cannot use a consumable while aiming.
+  - Thrown items are physics objects (they bounce and roll) and do not collide with the player who threw them.
+  - **Frag grenade:** after `fuseTime` it explodes: `damage` to everything with health within `radius` (players and enemies, full damage, walls do not block it), and a noise with `noiseLoudness`.
+  - Placeholders: without a `projectilePrefab` a small sphere is thrown; the explosion is a short orange sphere the size of the blast.
+  - Values live in the `ThrowableData` assets (`Assets/ScriptableObjects/Items/Throwable/`).
+- Code: `ThrowController.cs`, `Throwable.cs`, `AreaDamage.cs`, `ThrowableData.cs`, `QuickUseInput.cs`.
 
 ### 4.8 Quick-use slots [Implemented] (roadmap: January)
 - There are **two slots**: one for **throwables** and one for **consumables**.
@@ -237,7 +247,7 @@ State machine with 3 states (`EnemyAI.cs`):
 ### 5.3 Noise system [Implemented]
 - Unsuppressed gunshots emit a noise at the shooter's position.
 - Every enemy within its hearing range that is not already chasing goes to investigate.
-- **Explosions:** [Planned]. Explosions are heard from farther away than gunshots (see 4.7).
+- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1, the frag grenade 2 (see 4.7).
 - Code: `NoiseSystem.cs`.
 
 ---
@@ -331,3 +341,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Code: item type `Trowable` renamed to `Throwable` (section 4.1); no behaviour change.
 - **2026-12-17:** Quick-use slots implemented (section 4.8): four new input actions, selection and swapping per player, hotbar shows selection and total amount. Use keys are wired in 4.5 and 4.7.
 - **2026-12-17:** Consumables implemented (section 4.5): medkits and adrenaline shot usable from the quick-use slot, use time interrupted by damage, no shooting while using. Revive injection added as an item, not usable until 2.4.
+- **2026-12-17:** Throwing implemented (section 4.7) with the frag grenade; explosion noise loudness added (section 5.3).
