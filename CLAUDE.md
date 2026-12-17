@@ -5,6 +5,8 @@ Rules for Claude (and any AI assistant) working on **Into the Abyss**.
 ## The GDD is the source of truth
 - `GDD.md` (repo root) describes what the game is and how every feature should work.
 - **Workflow:** we discuss a feature or concept → when the designer says so, write it into `GDD.md` → only then change the code to match the GDD.
+- **Plan first, always.** When the designer asks you to implement something, first describe how you will do it (which files, what changes, any assumptions) and ask whether you may continue. Do not write code until the designer says yes.
+- **Report, then wait.** After implementing, tell the designer what you did. The designer decides whether it may go to `main`.
 - Do not write discussed ideas into the GDD until the designer asks you to.
 - Do not implement gameplay features or change game behaviour that the GDD does not describe. If something needed for the code is missing or unclear in the GDD, ask first.
 - When code and GDD disagree, point it out and ask which one is right. Do not silently "fix" either.
@@ -41,6 +43,7 @@ Rules for Claude (and any AI assistant) working on **Into the Abyss**.
 - **Always create a new branch** for every change, push it, and stop there. **Do not open pull requests.** The designer opens PRs and merges them.
 - **Branch names:** `Claude/<descriptive-word-for-the-feature>`, e.g. `Claude/aim-assist`. (Git branch names can't contain `:` or spaces, so "Claude: feature" is written as `Claude/feature`.)
 - **NEVER commit or push to `main` or to any other existing branch.** Only work on the new branch you created for the task.
+- **NEVER merge into `main` or push to `main` by yourself**, not even after the work is done. Only the designer gets changes into `main`.
 - **NEVER change code you were not explicitly asked to change.** No unrequested refactors, cleanups, renames, formatting or "while I'm here" fixes. If you notice something that should change, point it out and wait.
 - Keep changes small and focused on one GDD feature at a time.
 - Commit messages say which GDD section the change implements.
