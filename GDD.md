@@ -17,7 +17,7 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 
 | | |
 |---|---|
-| **Genre** | Top-down shooter / looter |
+| **Genre** | Top-down extraction shooter |
 | **Players** | 1 to 2, local co-op (same screen) |
 | **Platform** | PC (keyboard + mouse, gamepads) |
 | **Engine** | Unity 6 (6000.6.2f1), URP |
@@ -25,7 +25,10 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 
 **Pitch:** _TBD. To be written with the designer._
 
-**Core loop (current prototype):** explore the level, pick up weapons, ammo and materials, fight enemies that hear your gunshots and hunt you down.
+**Core loop:** extraction shooter. Enter a level, explore and loot weapons, ammo and materials, fight enemies that hear your gunshots and hunt you down, then **extract** to keep what you found.
+
+- Exploring, looting and fighting: [Implemented] (see sections 3 to 5).
+- Extraction: [Planned]. How extraction works, and what happens to your loot if you die before extracting, are open questions (section 9).
 
 ---
 
@@ -200,7 +203,8 @@ State machine with 3 states (`EnemyAI.cs`):
 ---
 
 ## 9. Open questions
-- What is the goal of a run / level? (extraction, reaching the bottom, survival...)
+- Extraction: how do players extract (extraction points, timer, both players together or separately)?
+- What is kept after a successful extraction, and what is lost on death (stash, persistent progression)?
 - What are materials crafted into?
 - How are consumables used (hotkey, from inventory)?
 - What happens when a player dies in co-op (revive, respawn, spectate)?
@@ -211,3 +215,4 @@ State machine with 3 states (`EnemyAI.cs`):
 
 ## 10. Changelog
 - **2026-12-17:** First version, documenting the prototype as it exists in the code.
+- **2026-12-17:** Genre set to extraction shooter; extraction added to the core loop as [Planned].
