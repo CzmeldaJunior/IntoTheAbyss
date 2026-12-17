@@ -59,6 +59,7 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 
 ### 2.3 Health [Partial]
 - Players have **100 HP**. Taking damage updates the health bar. At 0 HP the player object is destroyed.
+- Medkits heal up to max HP (see 4.5).
 - Missing: death screen, game over.
 
 ### 2.4 Co-op death [Planned]
@@ -78,6 +79,10 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 | SwitchWeapon | Cycle between equipped weapons |
 | Interact | Pick up the highlighted item |
 | ToggleInventory | Open/close the inventory (switches to the UI action map) |
+| SwapThrowable | Select the next throwable (T / D-pad right) |
+| Throw | Hold to aim, release to throw (G / RB) |
+| SwapConsumable | Select the next consumable (C / D-pad left) |
+| UseConsumable | Use the selected consumable (Q / Y) |
 
 ---
 
@@ -128,8 +133,8 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Weapon | [Implemented] |
 | Ammo | [Implemented] |
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
-| Consumable | [Partial]: can be collected, **cannot be used yet** (using consumables planned, see 4.5, 4.8) |
-| Throwable | [Planned]: type exists, no items or code yet (see 4.7) |
+| Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). Revive injection not usable yet |
+| Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
 | Attachment | [Planned]: type exists, no items or code |
 
 ### 4.2 Item list
@@ -138,18 +143,18 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Light ammo | Ammo | 50 | Pistols, MP7 |
 | Medium ammo | Ammo | 30 | Rifles |
 | Heavy ammo | Ammo | 20 | Shotgun |
-| Basic medkit (HealKit) | Consumable | 6 | +25 HP (when usable) |
-| Advanced medkit (Medkit) | Consumable | 4 | +75 HP (when usable) |
+| Basic medkit (HealKit) | Consumable | 6 | +25 HP, 2 s to use |
+| Advanced medkit (Medkit) | Consumable | 4 | +75 HP, 4 s to use |
 | Chemicals | Material | 20 | |
 | Cloth | Material | 20 | |
 | Electronic components | Material | 10 | |
 | Plastic | Material | 40 | |
 | Scrap metal | Material | 30 | |
-| Adrenaline shot | Consumable | TBD | [Planned] Speeds the player up |
-| Revive injection | Consumable | TBD | [Planned] Revives a downed partner |
-| Frag grenade | Throwable | TBD | [Planned] |
-| Noise-maker | Throwable | TBD | [Planned] |
-| Molotov | Throwable | TBD | [Planned] |
+| Adrenaline shot | Consumable | 3 | 1.5x movement speed for 8 s, 1 s to use |
+| Revive injection | Consumable | 2 | [Partial] Item exists; cannot be used until downed players (2.4) exist. 3 s to use |
+| Frag grenade | Throwable | 3 | 80 damage in a 4 m radius, 3 s fuse, heard 2x as far as a gunshot |
+| Noise-maker | Throwable | 3 | After 1 s, a gunshot-loud noise every 1 s for 6 s where it lies |
+| Molotov | Throwable | 3 | Breaks on impact: fire with a 2.5 m radius, 10 damage per second (ticks every 0.5 s) for 6 s |
 
 Stackable world pickups spawn with a random amount of 1 to 19.
 
@@ -166,12 +171,21 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 ### 4.4 Crafting [Planned]
 - Materials are crafted into weapon mods, medkits, grenades and similar items.
 
-### 4.5 Consumables [Planned] (roadmap: January)
+### 4.5 Consumables [Partial] (roadmap: January)
 - Consumables: basic medkit, advanced medkit, adrenaline shot (speeds the player up) and revive injection.
 - **Consumable slot:** see 4.8. The consumable slot shows which consumable will be used.
 - **Using a consumable** takes a short time and is interrupted if the player takes damage, so healing mid-fight is a risk.
 - The **revive injection** is used on a downed partner (see 2.4).
 - Stack sizes are configured later.
+- **How it works now:**
+  - Press UseConsumable to use the consumable selected in the quick-use slot. A progress circle fills while using (like reloading).
+  - While using, the player **can move** but **cannot shoot**.
+  - Taking any damage cancels the use; nothing is used up. One item is taken from the backpack only when the use finishes.
+  - Medkits heal by `healthAdd`, up to max HP. A medkit cannot be used at full health.
+  - Adrenaline multiplies movement speed by `speedMultiplier` for `effectDuration` seconds. Using another one restarts the timer (no stacking).
+  - Revive injection: [Planned]. It exists as an item but cannot be used until 2.4 (co-op death) is implemented.
+  - Values (`effect`, `useTime`, `healthAdd`, `speedMultiplier`, `effectDuration`) live in the `ConsumableData` assets. `staminaAdd` is unused (there is no stamina).
+- Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `ApplySpeedBoost`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `EnemyHealthBar.cs` (bar can also go up).
 
 ### 4.6 Picking up [Implemented]
 - The closest item within the interaction radius is highlighted with an outline.
@@ -179,19 +193,36 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - **Can't pick up:** [Implemented]. If the highlighted item cannot be picked up, its outline turns red. For now "cannot be picked up" means the inventory has no room for any of the item (for a weapon: weapon slots and inventory both full; for anything else: inventory full and no unfilled stack of the same item).
 - Code: `InteractionManager.cs`, `WorldItem.cs`.
 
-### 4.7 Throwables [Planned] (roadmap: January)
+### 4.7 Throwables [Implemented] (roadmap: January)
 - Throwables: frag grenade, noise-maker and molotov.
 - **Throwable slot:** see 4.8. The throwable slot shows which throwable will be thrown.
 - Hold the throw button to throw farther; the throw arc is shown while aiming.
 - The fuse starts when the throwable is thrown.
 - Explosions and molotov fire hurt **both players** (friendly fire), not only enemies.
 - Explosions alert enemies from farther away than gunshots (see 5.3).
+- **How it works now:**
+  - Hold Throw to aim: a white arc shows where it will fly. Holding longer throws farther, from `minThrowDistance` to `maxThrowDistance` over `chargeTime` seconds. Release to throw.
+  - It is thrown where the player is facing (mouse cursor or right stick), at a 45 degree angle.
+  - One item is taken from the backpack when it is thrown.
+  - Cannot aim or throw while using a consumable, and cannot use a consumable while aiming.
+  - Thrown items are physics objects (they bounce and roll) and do not collide with the player who threw them.
+  - **Frag grenade:** after `fuseTime` it explodes: `damage` to everything with health within `radius` (players and enemies, full damage, walls do not block it), and a noise with `noiseLoudness`.
+  - **Noise-maker:** after `fuseTime` it makes a noise with `noiseLoudness` every `effectInterval` seconds for `effectDuration` seconds, from where it lies, then disappears. Enemies that are not chasing go to investigate it (5.3).
+  - **Molotov:** `triggerOnImpact`: it breaks on the first thing it hits (the fuse is not used) and leaves a fire on the ground below. The fire deals `damage` per second to everything with health within `radius` (players and enemies), in ticks every `effectInterval` seconds, for `effectDuration` seconds.
+  - Placeholders: without a `projectilePrefab` a small sphere is thrown; the explosion is a short orange sphere the size of the blast; the fire is a flat orange disc.
+  - Values live in the `ThrowableData` assets (`Assets/ScriptableObjects/Items/Throwable/`).
+- Code: `ThrowController.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`.
 
-### 4.8 Quick-use slots [Planned] (roadmap: January)
+### 4.8 Quick-use slots [Implemented] (roadmap: January)
 - There are **two slots**: one for **throwables** and one for **consumables**.
 - The slots **do not hold items**. They only show an item type the player has in the inventory; using it takes one from the inventory.
 - Each slot has its **own swap keybind** (cycles through the matching items in the inventory) and its **own use keybind**.
 - That is four keybinds in total: swap throwable, use (throw) throwable, swap consumable, use consumable. All four need keyboard + mouse and gamepad bindings.
+- Bindings: swap throwable **T / D-pad right**, throw **G / RB**, swap consumable **C / D-pad left**, use consumable **Q / Y** (see 2.5).
+- The slot shows the selected item's icon and the **total amount** the player has across all stacks.
+- The selection stays while the player still has that item; when it runs out, the first matching item in the backpack is selected (backpack order). With none, the slot is empty.
+- Swapping cycles through the different items of that type in backpack order.
+- Code: `QuickUseSlots.cs` (selection, per player), `QuickUseInput.cs` (input), `HotbarUI.cs` / `HotbarUISlot.cs` (display), `InventoryManager.RemoveFromInventory` / `CountItem`.
 
 ---
 
@@ -218,7 +249,7 @@ State machine with 3 states (`EnemyAI.cs`):
 ### 5.3 Noise system [Implemented]
 - Unsuppressed gunshots emit a noise at the shooter's position.
 - Every enemy within its hearing range that is not already chasing goes to investigate.
-- **Explosions:** [Planned]. Explosions are heard from farther away than gunshots (see 4.7).
+- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1, the frag grenade 2 (see 4.7).
 - Code: `NoiseSystem.cs`.
 
 ---
@@ -309,4 +340,9 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Red outline for items that cannot be picked up added as [Planned] (section 4.6).
 - **2026-12-17:** Added throwables (4.7), consumables (4.5), quick-use slots for both (4.8) and explosion noise (5.3). All [Planned].
 - **2026-12-17:** Red outline for items that cannot be picked up implemented (section 4.6): full inventory turns the outline red.
+- **2026-12-17:** Code: item type `Trowable` renamed to `Throwable` (section 4.1); no behaviour change.
+- **2026-12-17:** Quick-use slots implemented (section 4.8): four new input actions, selection and swapping per player, hotbar shows selection and total amount. Use keys are wired in 4.5 and 4.7.
+- **2026-12-17:** Consumables implemented (section 4.5): medkits and adrenaline shot usable from the quick-use slot, use time interrupted by damage, no shooting while using. Revive injection added as an item, not usable until 2.4.
+- **2026-12-17:** Throwing implemented (section 4.7) with the frag grenade; explosion noise loudness added (section 5.3).
+- **2026-12-17:** Noise-maker and molotov implemented (section 4.7).
 - **2026-12-17:** Fix (section 4.3): the second player to join could not control their inventory screen; each player prefab's PlayerInput now uses its own UI input module.

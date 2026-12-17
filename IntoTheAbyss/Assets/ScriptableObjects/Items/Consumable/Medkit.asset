@@ -22,3 +22,7 @@ MonoBehaviour:
   canSpawnMultiple: 1
   healthAdd: 75
   staminaAdd: 0
+  effect: 0
+  useTime: 4
+  speedMultiplier: 1.5
+  effectDuration: 8

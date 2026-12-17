@@ -148,13 +148,14 @@ public class EnemyAI : MonoBehaviour
         _waitTimer = 0f;
     }
 
-    private void OnNoiseHeard(Vector3 noisePosition)
+    private void OnNoiseHeard(Vector3 noisePosition, float loudness)
     {
         if (_state == State.Chase) return;
 
         float distance = Vector3.Distance(transform.position, noisePosition);
 
-        if (distance > _enemyData.investigateRange) return;
+        // GDD 5.3: louder noises (explosions) are heard from farther away.
+        if (distance > _enemyData.investigateRange * loudness) return;
 
         EnterInvestigate(noisePosition);
     }

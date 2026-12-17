@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class InventoryManager : MonoBehaviour
@@ -118,9 +119,44 @@ public class InventoryManager : MonoBehaviour
         return inventory.Exists(item => item.itemData == itemData && item.amount < itemData.stackSize);
     }
 
-    public void RemoveFromInventory()
+    // GDD 4.8: removes up to 'amount' of an item from the backpack (smallest stacks first).
+    // Returns how many were actually removed.
+    public int RemoveFromInventory(ItemData itemData, int amount)
     {
+        int remaining = amount;
 
+        foreach (InventoryItem item in inventory.OrderBy(slot => slot.amount))
+        {
+            if (remaining <= 0) break;
+            if (item.itemData != itemData) continue;
+
+            int removeFromSlot = Mathf.Min(item.amount, remaining);
+
+            item.amount -= removeFromSlot;
+            remaining -= removeFromSlot;
+        }
+
+        inventory.RemoveAll(item => item.amount <= 0);
+
+        OnInventoryChange?.Invoke();
+
+        return amount - remaining;
+    }
+
+    // GDD 4.8: total amount of an item in the backpack, over all stacks.
+    public int CountItem(ItemData itemData)
+    {
+        int total = 0;
+
+        foreach (InventoryItem item in inventory)
+        {
+            if (item.itemData == itemData)
+            {
+                total += item.amount;
+            }
+        }
+
+        return total;
     }
 
 
