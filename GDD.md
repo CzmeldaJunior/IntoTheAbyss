@@ -128,7 +128,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Weapon | [Implemented] |
 | Ammo | [Implemented] |
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
-| Consumable | [Partial]: can be collected, **cannot be used yet** (using consumables planned, see 4.5) |
+| Consumable | [Partial]: can be collected, **cannot be used yet** (using consumables planned, see 4.5, 4.8) |
 | Throwable | [Planned]: type exists, no items or code yet (see 4.7) |
 | Attachment | [Planned]: type exists, no items or code |
 
@@ -168,7 +168,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 
 ### 4.5 Consumables [Planned] (roadmap: January)
 - Consumables: basic medkit, advanced medkit, adrenaline shot (speeds the player up) and revive injection.
-- **Consumable slot:** there is one consumable slot. It shows a consumable from the inventory that can be used, and the player swaps which item it shows with a hotkey.
+- **Consumable slot:** see 4.8. The consumable slot shows which consumable will be used.
 - **Using a consumable** takes a short time and is interrupted if the player takes damage, so healing mid-fight is a risk.
 - The **revive injection** is used on a downed partner (see 2.4).
 - Stack sizes are configured later.
@@ -180,10 +180,17 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 
 ### 4.7 Throwables [Planned] (roadmap: January)
 - Throwables: frag grenade, noise-maker and molotov.
+- **Throwable slot:** see 4.8. The throwable slot shows which throwable will be thrown.
 - Hold the throw button to throw farther; the throw arc is shown while aiming.
 - The fuse starts when the throwable is thrown.
 - Explosions and molotov fire hurt **both players** (friendly fire), not only enemies.
 - Explosions alert enemies from farther away than gunshots (see 5.3).
+
+### 4.8 Quick-use slots [Planned] (roadmap: January)
+- There are **two slots**: one for **throwables** and one for **consumables**.
+- The slots **do not hold items**. They only show an item type the player has in the inventory; using it takes one from the inventory.
+- Each slot has its **own swap keybind** (cycles through the matching items in the inventory) and its **own use keybind**.
+- That is four keybinds in total: swap throwable, use (throw) throwable, swap consumable, use consumable. All four need keyboard + mouse and gamepad bindings.
 
 ---
 
@@ -244,7 +251,7 @@ State machine with 3 states (`EnemyAI.cs`):
 All items start as **[Planned]**. More features will be added later.
 
 **January**
-1. Grenade system and usable items (see 4.5, 4.7)
+1. Grenade system and usable items (see 4.5, 4.7, 4.8)
 2. Weapon attachment system
    - 2.1 Magazine
    - 2.2 Barrel
@@ -298,4 +305,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Aim assist (mouse and gamepad) added as [Planned] (section 2.2).
 - **2026-12-17:** Added the must-have roadmap (January to May, section 9).
 - **2026-12-17:** Answered open questions: extraction (1.1), loot and death (1.2), aim assist (2.2), co-op death (2.4), crafting (4.4), consumable slots (4.5), enemy loot (5.2), setting (7). All [Planned].
-- **2026-12-17:** Added throwables (4.7) and consumables (4.5), explosion noise (5.3). All [Planned].
+- **2026-12-17:** Added throwables (4.7), consumables (4.5), quick-use slots for both (4.8) and explosion noise (5.3). All [Planned].
