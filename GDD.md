@@ -211,6 +211,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - **Molotov:** `triggerOnImpact`: it breaks on the first thing it hits (the fuse is not used) and leaves a fire on the ground below. The fire deals `damage` per second to everything with health within `radius` (players and enemies), in ticks every `effectInterval` seconds, for `effectDuration` seconds.
   - Placeholders: without a `projectilePrefab` a small sphere is thrown; the explosion is a short orange sphere the size of the blast; the fire is a flat orange disc.
   - **Molotov model:** a low-poly glass bottle with a rag stuffed in the neck and a label (made in Blender, 326 triangles, `Assets/Models/Molotov/Molotov.fbx`). Materials: semi-transparent green glass (URP Lit, transparent, both sides rendered), off-white rag, pale label (`Assets/Models/Molotov/Materials/`). It is shown at twice real size (0.6 m tall) to match the other items. It is used for the thrown molotov (`MolotovProjectile.prefab`, set as `projectilePrefab` in `Molotov.asset`, capsule collider) and for the molotov pickup lying in the world (`Molotov.prefab`: the bottle stands upright; the inherited box model is hidden).
+  - **Molotov inventory icon:** a render of the same model in the style of the other item icons (1920x1080, transparent background): `Assets/UI/InventorySprites/Molotov.png`, set as `icon` in `Molotov.asset`.
   - Values live in the `ThrowableData` assets (`Assets/ScriptableObjects/Items/Throwable/`).
 - Code: `ThrowController.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`.
 
@@ -348,3 +349,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Noise-maker and molotov implemented (section 4.7).
 - **2026-12-17:** Fix (section 4.3): the second player to join could not control their inventory screen; each player prefab's PlayerInput now uses its own UI input module.
 - **2026-12-17:** Molotov model (section 4.7): low-poly glass bottle from Blender, used for the thrown molotov and its pickup.
+- **2026-12-17:** Molotov inventory icon (section 4.7).
