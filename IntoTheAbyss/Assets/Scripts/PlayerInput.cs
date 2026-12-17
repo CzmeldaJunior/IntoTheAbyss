@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -34,6 +36,15 @@ public class PlayerInput : MonoBehaviour, IDamageable
     /*---InventoryInput---*/
 
     private bool menuOpened;
+
+    /*---Consumables (GDD 4.5)---*/
+
+    // Fired every time the player takes damage (interrupts using a consumable).
+    public event Action OnDamaged;
+
+    private float _speedMultiplier = 1f;
+
+    private Coroutine _speedBoostRoutine;
 
 
     private void Awake()
@@ -94,7 +105,7 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
     private void Update()
     {
-        Vector3 move = new Vector3(_moveInput.x, 0, _moveInput.y) * _speed;
+        Vector3 move = new Vector3(_moveInput.x, 0, _moveInput.y) * _speed * _speedMultiplier;
 
         move.y = -2f;
 
@@ -142,10 +153,46 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
         _showingHealthBar.SetHealth(_currentHp, maxHp);
 
+        OnDamaged?.Invoke();
+
         if (_currentHp <= 0)
         {
             Destroy(this.gameObject);
             Debug.Log("HracZemrel");
         }
+    }
+
+    public bool IsFullHealth
+    {
+        get { return _currentHp >= maxHp; }
+    }
+
+    // GDD 4.5: medkits. Health never goes above maxHp.
+    public void Heal(float amount)
+    {
+        _currentHp = Mathf.Min(_currentHp + amount, maxHp);
+
+        _showingHealthBar.SetHealth(_currentHp, maxHp);
+    }
+
+    // GDD 4.5: adrenaline shot. Using another one restarts the timer (it does not stack).
+    public void ApplySpeedBoost(float multiplier, float duration)
+    {
+        if (_speedBoostRoutine != null)
+        {
+            StopCoroutine(_speedBoostRoutine);
+        }
+
+        _speedBoostRoutine = StartCoroutine(SpeedBoostRoutine(multiplier, duration));
+    }
+
+    private IEnumerator SpeedBoostRoutine(float multiplier, float duration)
+    {
+        _speedMultiplier = multiplier;
+
+        yield return new WaitForSeconds(duration);
+
+        _speedMultiplier = 1f;
+        _speedBoostRoutine = null;
     }
 }

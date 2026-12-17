@@ -59,6 +59,7 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 
 ### 2.3 Health [Partial]
 - Players have **100 HP**. Taking damage updates the health bar. At 0 HP the player object is destroyed.
+- Medkits heal up to max HP (see 4.5).
 - Missing: death screen, game over.
 
 ### 2.4 Co-op death [Planned]
@@ -132,7 +133,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Weapon | [Implemented] |
 | Ammo | [Implemented] |
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
-| Consumable | [Partial]: can be collected, **cannot be used yet** (using consumables planned, see 4.5, 4.8) |
+| Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). Revive injection not usable yet |
 | Throwable | [Planned]: type exists, no items or code yet (see 4.7) |
 | Attachment | [Planned]: type exists, no items or code |
 
@@ -142,15 +143,15 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Light ammo | Ammo | 50 | Pistols, MP7 |
 | Medium ammo | Ammo | 30 | Rifles |
 | Heavy ammo | Ammo | 20 | Shotgun |
-| Basic medkit (HealKit) | Consumable | 6 | +25 HP (when usable) |
-| Advanced medkit (Medkit) | Consumable | 4 | +75 HP (when usable) |
+| Basic medkit (HealKit) | Consumable | 6 | +25 HP, 2 s to use |
+| Advanced medkit (Medkit) | Consumable | 4 | +75 HP, 4 s to use |
 | Chemicals | Material | 20 | |
 | Cloth | Material | 20 | |
 | Electronic components | Material | 10 | |
 | Plastic | Material | 40 | |
 | Scrap metal | Material | 30 | |
-| Adrenaline shot | Consumable | TBD | [Planned] Speeds the player up |
-| Revive injection | Consumable | TBD | [Planned] Revives a downed partner |
+| Adrenaline shot | Consumable | 3 | 1.5x movement speed for 8 s, 1 s to use |
+| Revive injection | Consumable | 2 | [Partial] Item exists; cannot be used until downed players (2.4) exist. 3 s to use |
 | Frag grenade | Throwable | TBD | [Planned] |
 | Noise-maker | Throwable | TBD | [Planned] |
 | Molotov | Throwable | TBD | [Planned] |
@@ -170,12 +171,21 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 ### 4.4 Crafting [Planned]
 - Materials are crafted into weapon mods, medkits, grenades and similar items.
 
-### 4.5 Consumables [Planned] (roadmap: January)
+### 4.5 Consumables [Partial] (roadmap: January)
 - Consumables: basic medkit, advanced medkit, adrenaline shot (speeds the player up) and revive injection.
 - **Consumable slot:** see 4.8. The consumable slot shows which consumable will be used.
 - **Using a consumable** takes a short time and is interrupted if the player takes damage, so healing mid-fight is a risk.
 - The **revive injection** is used on a downed partner (see 2.4).
 - Stack sizes are configured later.
+- **How it works now:**
+  - Press UseConsumable to use the consumable selected in the quick-use slot. A progress circle fills while using (like reloading).
+  - While using, the player **can move** but **cannot shoot**.
+  - Taking any damage cancels the use; nothing is used up. One item is taken from the backpack only when the use finishes.
+  - Medkits heal by `healthAdd`, up to max HP. A medkit cannot be used at full health.
+  - Adrenaline multiplies movement speed by `speedMultiplier` for `effectDuration` seconds. Using another one restarts the timer (no stacking).
+  - Revive injection: [Planned]. It exists as an item but cannot be used until 2.4 (co-op death) is implemented.
+  - Values (`effect`, `useTime`, `healthAdd`, `speedMultiplier`, `effectDuration`) live in the `ConsumableData` assets. `staminaAdd` is unused (there is no stamina).
+- Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `ApplySpeedBoost`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `EnemyHealthBar.cs` (bar can also go up).
 
 ### 4.6 Picking up [Implemented]
 - The closest item within the interaction radius is highlighted with an outline.
@@ -320,3 +330,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Red outline for items that cannot be picked up implemented (section 4.6): full inventory turns the outline red.
 - **2026-12-17:** Code: item type `Trowable` renamed to `Throwable` (section 4.1); no behaviour change.
 - **2026-12-17:** Quick-use slots implemented (section 4.8): four new input actions, selection and swapping per player, hotbar shows selection and total amount. Use keys are wired in 4.5 and 4.7.
+- **2026-12-17:** Consumables implemented (section 4.5): medkits and adrenaline shot usable from the quick-use slot, use time interrupted by damage, no shooting while using. Revive injection added as an item, not usable until 2.4.
