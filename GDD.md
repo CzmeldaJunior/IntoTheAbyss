@@ -176,6 +176,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 ### 4.6 Picking up [Implemented]
 - The closest item within the interaction radius is highlighted with an outline.
 - Press Interact to pick it up.
+- **Can't pick up:** [Planned]. If the highlighted item cannot be picked up, its outline turns red.
 - Code: `InteractionManager.cs`, `WorldItem.cs`.
 
 ### 4.7 Throwables [Planned] (roadmap: January)
@@ -305,4 +306,5 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Aim assist (mouse and gamepad) added as [Planned] (section 2.2).
 - **2026-12-17:** Added the must-have roadmap (January to May, section 9).
 - **2026-12-17:** Answered open questions: extraction (1.1), loot and death (1.2), aim assist (2.2), co-op death (2.4), crafting (4.4), consumable slots (4.5), enemy loot (5.2), setting (7). All [Planned].
+- **2026-12-17:** Red outline for items that cannot be picked up added as [Planned] (section 4.6).
 - **2026-12-17:** Added throwables (4.7), consumables (4.5), quick-use slots for both (4.8) and explosion noise (5.3). All [Planned].
