@@ -1,0 +1,213 @@
+# Into the Abyss: Game Design Document
+
+> This document is the source of truth for what the game is and how it should work.
+> Code follows the GDD. When a feature or rule changes, it changes here first.
+>
+> Every section is marked with a status:
+> - **[Implemented]**: in the code and working as described.
+> - **[Partial]**: some of it exists in the code; the gaps are listed.
+> - **[Planned]**: agreed design, not in the code yet.
+> - **[Idea]**: under discussion, not agreed yet.
+
+_Last updated: 2026-12-17 (first version, written from the code at commit `cc542aa`)._
+
+---
+
+## 1. Overview
+
+| | |
+|---|---|
+| **Genre** | Top-down shooter / looter |
+| **Players** | 1 to 2, local co-op (same screen) |
+| **Platform** | PC (keyboard + mouse, gamepads) |
+| **Engine** | Unity 6 (6000.6.2f1), URP |
+| **Camera** | Shared top-down camera that keeps all players in frame |
+
+**Pitch:** _TBD. To be written with the designer._
+
+**Core loop (current prototype):** explore the level, pick up weapons, ammo and materials, fight enemies that hear your gunshots and hunt you down.
+
+---
+
+## 2. Players
+
+### 2.1 Joining [Implemented]
+- Up to **2 players**.
+- Press **Space** on the keyboard to join with keyboard + mouse (one keyboard player max).
+- Press the **South button** (A / Cross) on a gamepad to join with that gamepad.
+- Player 1 uses the `Player1` prefab, player 2 uses `Player2`. Players spawn at the scene's spawn points.
+- Code: `InputManager.cs`.
+
+### 2.2 Movement and aiming [Implemented]
+- Move on the ground plane with WASD / left stick at a fixed speed (set on the prefab).
+- **Mouse:** the player turns to face the point under the cursor.
+- **Gamepad:** the player turns toward the right-stick direction.
+- No sprint, dodge or jump.
+- Code: `PlayerInput.cs`.
+
+### 2.3 Health [Partial]
+- Players have **100 HP**. Taking damage updates the health bar. At 0 HP the player object is destroyed.
+- Missing: death screen, respawn/revive, game over.
+
+### 2.4 Controls [Implemented]
+Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and **UI**.
+
+| Action | Description |
+|---|---|
+| Move | Walk |
+| Look | Aim |
+| Fire | Shoot (hold for automatic fire) |
+| Reload | Reload current weapon |
+| SwitchWeapon | Cycle between equipped weapons |
+| Interact | Pick up the highlighted item |
+| ToggleInventory | Open/close the inventory (switches to the UI action map) |
+
+---
+
+## 3. Weapons [Implemented]
+
+### 3.1 How shooting works
+- Hitscan: a ray is fired from the weapon's fire point. Anything with `IDamageable` that is hit takes the weapon's damage.
+- **Spread:** random horizontal offset up to `spread`; vertical offset is 10x smaller.
+- **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
+- Visuals: bullet trail, bullet hole decal (10 s), impact particles.
+- Every unsuppressed shot emits **noise** (see 5.3). Suppressors exist as a flag in code but nothing sets it yet.
+- Code: `Weapon.cs`, `WeaponController.cs`, `WeaponInput.cs`.
+
+### 3.2 Reloading and ammo
+- Reload takes `reloadTime` seconds and pulls ammo of the weapon's ammo type from the inventory.
+- With no matching ammo in the inventory, reloading shows the "out of ammo" indicator instead.
+- Ammo left in a magazine is remembered when the weapon is unequipped, stored or picked up again.
+
+### 3.3 Weapon slots
+- **2 weapon slots.** Picked-up weapons go to a free weapon slot, otherwise to the backpack.
+- SwitchWeapon cycles through the weapons in the weapon slots.
+
+### 3.4 Weapon list
+Values from `Assets/ScriptableObjects/Items/Weapons/`.
+
+| Weapon | Ammo | Damage | Delay between shots (s) | Magazine | Reload (s) | Range | Spread |
+|---|---|---|---|---|---|---|---|
+| Glock 17 | Light | 20 | 0.25 | 12 | 2 | 30 | 0.05 |
+| M45A1 | Light | 30 | 0.3 | 7 | 3 | 30 | 0.05 |
+| MP7 | Light | 25 | 0.3 | 30 | 0.8 | 15 | 0.05 |
+| AK-12 | Medium | 50 | 0.15 | 35 | 3.5 | 30 | 0.05 |
+| M5 SCW | Medium | 45 | 0.1 | 30 | 3.5 | 30 | 0.05 |
+| Benelli M4 | Heavy | 30 | 1.0 | 8 | 5 | 8 | 0.325 |
+| _TestGun_ | Light | 10 | 0.3 | 12 | 2 | 30 | 0.1 |
+| _TestRifle_ | Medium | 20 | 0.1 | 35 | 3 | 50 | 0.035 |
+
+Notes: the Benelli M4 fires a single ray (no pellets yet). Test weapons are for development only.
+
+---
+
+## 4. Items and inventory
+
+### 4.1 Item types
+Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachment.
+
+| Type | Status |
+|---|---|
+| Weapon | [Implemented] |
+| Ammo | [Implemented] |
+| Material | [Partial]: can be collected, nothing uses them (no crafting yet) |
+| Consumable | [Partial]: can be collected, **cannot be used yet** |
+| Throwable | [Planned]: type exists, no items or code |
+| Attachment | [Planned]: type exists, no items or code |
+
+### 4.2 Item list
+| Item | Type | Stack size | Notes |
+|---|---|---|---|
+| Light ammo | Ammo | 50 | Pistols, MP7 |
+| Medium ammo | Ammo | 30 | Rifles |
+| Heavy ammo | Ammo | 20 | Shotgun |
+| Basic medkit (HealKit) | Consumable | 6 | +25 HP (when usable) |
+| Advanced medkit (Medkit) | Consumable | 4 | +75 HP (when usable) |
+| Chemicals | Material | 20 | |
+| Cloth | Material | 20 | |
+| Electronic components | Material | 10 | |
+| Plastic | Material | 40 | |
+| Scrap metal | Material | 30 | |
+
+Stackable world pickups spawn with a random amount of 1 to 19.
+
+### 4.3 Inventory [Implemented]
+- **Backpack:** 5 slots, items stack up to their stack size.
+- **Weapon slots:** 2, weapons only.
+- Each player has their own inventory.
+- Items can be moved/swapped between slots in the inventory screen (mouse drag or gamepad pick-and-place).
+- A hotbar shows the current items on screen.
+- If the backpack is full, the leftover amount stays on the ground.
+- No dropping items yet.
+- Code: `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `HotbarUI.cs`, `AmmoManager.cs`.
+
+### 4.4 Picking up [Implemented]
+- The closest item within the interaction radius is highlighted with an outline.
+- Press Interact to pick it up.
+- Code: `InteractionManager.cs`, `WorldItem.cs`.
+
+---
+
+## 5. Enemies
+
+### 5.1 Enemy list
+Values from `Assets/ScriptableObjects/Enemies/`.
+
+| Enemy | HP | Speed | Damage | Attack range | Attack cooldown (s) | Detection range | Hearing range |
+|---|---|---|---|---|---|---|---|
+| Walker (melee) | 200 | 5 (2.5 when wandering) | 25 | 1.5 | 2 | 20 | 40 |
+| Dummy target | 100 | 0 | 0 | n/a | n/a | n/a | n/a |
+
+Ranged enemies: [Planned]. `RangeEnemyData` exists but is empty.
+
+### 5.2 Enemy behaviour [Implemented]
+State machine with 3 states (`EnemyAI.cs`):
+- **Wander:** walk to a random point within `wanderRadius`, wait `wanderCooldown` seconds, repeat. Moves at half speed.
+- **Investigate:** walk to the place a noise was heard, wait, then go back to wandering.
+- **Chase:** when a player enters the detection radius, run at the closest player and attack in melee range. Returns to wandering when all players leave the radius.
+- Enemies die (are destroyed) at 0 HP. No loot drops yet.
+
+### 5.3 Noise system [Implemented]
+- Unsuppressed gunshots emit a noise at the shooter's position.
+- Every enemy within its hearing range that is not already chasing goes to investigate.
+- Code: `NoiseSystem.cs`.
+
+---
+
+## 6. UI [Partial]
+- Health bars (players and enemies).
+- Reload progress indicator.
+- Out-of-ammo indicator.
+- Hotbar and inventory screen.
+- Missing: main menu, pause menu, death/game over screen, ammo counter (to be confirmed).
+
+---
+
+## 7. World and levels [Partial]
+- `TestingArea` scene is the current playground (NavMesh baked for enemies).
+- `SampleScene` is the only scene in the build settings.
+- No real levels, level progression or win condition yet.
+- Setting / theme: _TBD_. The name suggests descending into an abyss.
+
+---
+
+## 8. Art and audio
+- 3D models: custom weapon models (Blender), free asset packs (KayKit Resource Bits, ammo/first-aid pack, plastic bottles).
+- UI: Wenrexa hologram UI and military icon packs.
+- Placeholder materials in `Assets/TestingMaterials/`.
+- Audio: none yet.
+
+---
+
+## 9. Open questions
+- What is the goal of a run / level? (extraction, reaching the bottom, survival...)
+- What are materials crafted into?
+- How are consumables used (hotkey, from inventory)?
+- What happens when a player dies in co-op (revive, respawn, spectate)?
+- Do enemies drop loot?
+- Story and setting.
+
+---
+
+## 10. Changelog
+- **2026-12-17:** First version, documenting the prototype as it exists in the code.

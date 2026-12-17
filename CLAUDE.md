@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+Rules for Claude (and any AI assistant) working on **Into the Abyss**.
+
+## The GDD is the source of truth
+- `GDD.md` (repo root) describes what the game is and how every feature should work.
+- **Workflow:** we discuss a feature or concept → when the designer says so, write it into `GDD.md` → only then change the code to match the GDD.
+- Do not write discussed ideas into the GDD until the designer asks you to.
+- Do not implement gameplay features or change game behaviour that the GDD does not describe. If something needed for the code is missing or unclear in the GDD, ask first.
+- When code and GDD disagree, point it out and ask which one is right. Do not silently "fix" either.
+- After implementing a feature, update its status in the GDD (`[Planned]` → `[Partial]` / `[Implemented]`) and add a line to the GDD changelog.
+- Keep stat tables in the GDD in sync with the ScriptableObject assets when you change values.
+
+## Project facts
+- Unity **6000.6.2f1**, Universal Render Pipeline, new Input System, Cinemachine, AI Navigation (NavMesh).
+- The Unity project lives in the `IntoTheAbyss/` subfolder. Open that folder in Unity Hub, not the repo root.
+- Gameplay code: `IntoTheAbyss/Assets/Scripts/`.
+- Data (stats, items, enemies): `IntoTheAbyss/Assets/ScriptableObjects/`. Balance values belong in these assets, not hard-coded in scripts.
+- Main test scene: `IntoTheAbyss/Assets/Scenes/TestingArea.unity`.
+- Input actions: `IntoTheAbyss/Assets/MultiplayerInput.inputactions`.
+
+## Code conventions (follow the existing style)
+- One `MonoBehaviour` per file, file name = class name.
+- Private fields: `_camelCase` with `[SerializeField]` when set in the Inspector. Public fields/properties: `camelCase` / `PascalCase`.
+- Data in ScriptableObjects (`ItemData` and subclasses, `EnemyData` and subclasses).
+- Systems talk through C# events (`event Action`) and interfaces (`IDamageable`, `IAttacker`, `IInteractable`). Prefer these over direct references between unrelated systems.
+- Every feature must work for **2 local players**: no singletons that assume one player, each player owns its own inventory/weapons/UI.
+- Support both keyboard + mouse and gamepad for any new input.
+- Code comments may be in Czech or English; keep messages to the designer in English unless asked otherwise.
+
+## Working with Unity files
+- Never edit `.meta` files by hand and never delete them separately from their asset.
+- Scenes (`.unity`) and prefabs (`.prefab`) are YAML: avoid hand-editing them. If a change needs Inspector work (assigning references, adding components to prefabs, baking NavMesh), describe the exact steps for the designer instead.
+- Do not touch `Library/`, `Temp/`, `Logs/`, `UserSettings/` (ignored by git).
+- Third-party folders (`QuickOutline/`, `TextMesh Pro/`, `UI/Downloads/`, `Models/KayKit_*`) are not ours: do not modify them.
+
+## Git
+- Keep changes small and focused on one GDD feature at a time.
+- Commit messages say which GDD section the change implements.
