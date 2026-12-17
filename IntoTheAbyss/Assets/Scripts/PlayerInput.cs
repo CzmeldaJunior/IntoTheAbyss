@@ -11,10 +11,17 @@ public class PlayerInput : MonoBehaviour, IDamageable
     [SerializeField]
     private InteractionManager _interactionManager;
 
+    //----Little patch----
+
+    [SerializeField]
+    private EnemyHealthBar _showingHealthBar;
+
     [SerializeField]
     private LayerMask _groundMask;
 
-    public float hp = 100f;
+    public float maxHp = 100f;
+
+    float _currentHp;
 
     private bool _isGamepad = false;
 
@@ -34,6 +41,8 @@ public class PlayerInput : MonoBehaviour, IDamageable
         _characterController = GetComponent<CharacterController>();
         _inputSystemPlayerInput = GetComponent<UnityEngine.InputSystem.PlayerInput>();
         _mainCamera = Camera.main;
+
+        _currentHp = maxHp;
     }
     public void OnMove(InputAction.CallbackContext context)
     {
@@ -129,9 +138,11 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
     public void TakeDamage(float damageToTake)
     {
-        hp -= damageToTake;
+        _currentHp -= damageToTake;
 
-        if (hp <= 0)
+        _showingHealthBar.SetHealth(_currentHp, maxHp);
+
+        if (_currentHp <= 0)
         {
             Destroy(this.gameObject);
             Debug.Log("HracZemrel");

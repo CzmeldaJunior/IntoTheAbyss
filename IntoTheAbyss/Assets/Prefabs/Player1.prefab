@@ -422,7 +422,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_TargetDisplay: 0
 --- !u!114 &5537514381031946502
 MonoBehaviour:
@@ -726,7 +726,6 @@ Transform:
   - {fileID: 5781392982632432766}
   - {fileID: 7184710265769461244}
   - {fileID: 6362316288797544504}
-  - {fileID: 1750605211216945239}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &674901373754310808
@@ -1034,10 +1033,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   _inventoryUI: {fileID: 3433563190844284731}
   _interactionManager: {fileID: 8332731928564909925}
+  _showingHealthBar: {fileID: 8241834442430973721}
   _groundMask:
     serializedVersion: 2
     m_Bits: 128
-  hp: 100
+  maxHp: 100
   _speed: 10
 --- !u!114 &1390789179569009539
 MonoBehaviour:
@@ -1218,6 +1218,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3017610875096047807}
+  - {fileID: 1750605211216945239}
   - {fileID: 5045232698128643188}
   m_Father: {fileID: 604659750656396575}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2178,7 +2179,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 604659750656396575}
+    m_TransformParent: {fileID: 7184710265769461244}
     m_Modifications:
     - target: {fileID: 4680269499522791247, guid: 3f5d0ae159475cd44bd16f0572699663, type: 3}
       propertyPath: m_Pivot.x
@@ -2230,15 +2231,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4680269499522791247, guid: 3f5d0ae159475cd44bd16f0572699663, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 4680269499522791247, guid: 3f5d0ae159475cd44bd16f0572699663, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 4680269499522791247, guid: 3f5d0ae159475cd44bd16f0572699663, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 4680269499522791247, guid: 3f5d0ae159475cd44bd16f0572699663, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2274,3 +2275,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4680269499522791247, guid: 3f5d0ae159475cd44bd16f0572699663, type: 3}
   m_PrefabInstance: {fileID: 6393086694713595672}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8241834442430973721 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3087268912606449665, guid: 3f5d0ae159475cd44bd16f0572699663, type: 3}
+  m_PrefabInstance: {fileID: 6393086694713595672}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef8c38bd1889f3438cc6f09837b76de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
