@@ -28,7 +28,7 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 **Core loop:** extraction shooter. Enter a level, explore and loot weapons, ammo and materials, fight enemies that hear your gunshots and hunt you down, then **extract** to keep what you found.
 
 - Exploring, looting and fighting: [Implemented] (see sections 3 to 5).
-- Extraction: [Planned]. How extraction works, and what happens to your loot if you die before extracting, are open questions (section 9).
+- Extraction: [Planned]. How extraction works, and what happens to your loot if you die before extracting, are open questions (section 10).
 
 ---
 
@@ -203,7 +203,54 @@ State machine with 3 states (`EnemyAI.cs`):
 
 ---
 
-## 9. Open questions
+## 9. Must-have roadmap [Planned]
+All items start as **[Planned]**. More features will be added later.
+
+**January**
+1. Grenade system and usable items
+2. Weapon attachment system
+   - 2.1 Magazine
+   - 2.2 Barrel
+   - 2.3 Optic
+   - 2.4 Handguard
+
+**February**
+1. Replace greybox environment models
+   - 1.1 Final 3D objects
+   - 1.2 Textures
+   - 1.3 Scene lighting setup
+2. Fog-of-war shader
+   - 2.1 Implemented for both players
+3. Main menu
+   - 3.1 Start button
+   - 3.2 Settings button
+   - 3.3 Quit button
+4. In-game HUD for both players
+
+**March**
+1. Main inventory (stash)
+2. Crafting system using materials
+3. Map exit zone
+   - 3.1 Countdown starts when a player enters
+   - 3.2 When it ends, the run finishes successfully
+   - 3.3 Save the state of the collected inventory
+
+**April**
+1. Audio
+   - 1.1 SFX
+   - 1.2 Music
+2. Script for procedural generation / assembling rooms
+3. Pause menu
+   - 3.1 Opens with Esc/Start
+
+**May**
+1. Graphics quality settings
+2. Language switching (CZ / EN)
+3. Turn the test room into a tutorial room
+
+---
+
+## 10. Open questions
 - Extraction: how do players extract (extraction points, timer, both players together or separately)?
 - What is kept after a successful extraction, and what is lost on death (stash, persistent progression)?
 - What are materials crafted into?
@@ -215,7 +262,8 @@ State machine with 3 states (`EnemyAI.cs`):
 
 ---
 
-## 10. Changelog
+## 11. Changelog
 - **2026-12-17:** First version, documenting the prototype as it exists in the code.
 - **2026-12-17:** Genre set to extraction shooter; extraction added to the core loop as [Planned].
 - **2026-12-17:** Aim assist (mouse and gamepad) added as [Planned] (section 2.2).
+- **2026-12-17:** Added the must-have roadmap (January to May, section 9).
