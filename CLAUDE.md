@@ -34,7 +34,9 @@ Rules for Claude (and any AI assistant) working on **Into the Abyss**.
 
 ## Working with Unity files
 - Never edit `.meta` files by hand and never delete them separately from their asset.
-- Scenes (`.unity`) and prefabs (`.prefab`) are YAML: avoid hand-editing them. If a change needs Inspector work (assigning references, adding components to prefabs, baking NavMesh), describe the exact steps for the designer instead.
+- Scenes (`.unity`) and prefabs (`.prefab`) are YAML: never hand-edit them as text.
+- Inspector work (adding components, assigning references, wiring PlayerInput events, creating ScriptableObject assets) is done by Claude through the open Unity Editor (Unity CLI `unity command script eval`, using `PrefabUtility` / `SerializedObject` / `AssetDatabase`), not left to the designer. Do it on the feature branch, commit it separately, verify that references are set, and list what was changed in the report.
+- If the Editor is not running or a change cannot be done through the Editor API, describe the exact Inspector steps for the designer instead.
 - Ask the designer before conducting a playtest (entering Play Mode or driving the game in the Editor). Compiling to check for errors does not need asking.
 - Do not touch `Library/`, `Temp/`, `Logs/`, `UserSettings/` (ignored by git).
 - Third-party folders (`QuickOutline/`, `TextMesh Pro/`, `UI/Downloads/`, `Models/KayKit_*`) are not ours: do not modify them.
