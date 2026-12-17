@@ -1,8 +1,8 @@
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.Serialization;
 
+// GDD 4.8: shows the selected throwable and consumable of this player's quick-use slots,
+// with the total amount the player has in the backpack.
 public class HotbarUI : MonoBehaviour
 {
     [SerializeField]
@@ -11,64 +11,35 @@ public class HotbarUI : MonoBehaviour
     private HotbarUISlot _throwableSlot;
 
     [SerializeField]
-    private InventoryManager _inventoryManager;
-
-    [SerializeField] private List<InventoryItem> _consumables = new List<InventoryItem>();
-
-    [SerializeField, FormerlySerializedAs("_trowable")] private List<InventoryItem> _throwable = new List<InventoryItem>();
+    private QuickUseSlots _quickUseSlots;
 
     private void OnEnable()
     {
-        _inventoryManager.OnInventoryChange += FillLists;
-        _inventoryManager.OnInventoryChange += UpdateUI;
+        _quickUseSlots.OnSelectionChanged += UpdateUI;
+
+        UpdateUI();
     }
     private void OnDisable()
     {
-        _inventoryManager.OnInventoryChange -= FillLists;
-        _inventoryManager.OnInventoryChange -= UpdateUI;
-    }
-
-    private void FillLists()
-    {
-        _consumables.Clear();
-        _throwable.Clear();
-
-        foreach (var slot in _inventoryManager.inventory)
-        {
-            if (slot == null || slot.itemData == null || slot.amount <= 0) continue;
-
-            if (slot.itemData.itemType == ItemType.Consumable)
-            {
-                AddExisting(_consumables, slot);
-            }
-            else if (slot.itemData.itemType == ItemType.Throwable)
-            {
-                AddExisting(_throwable, slot);
-            }
-        }
-    }
-    private void AddExisting(List<InventoryItem> targetList, InventoryItem slot)
-    {
-        InventoryItem existing = targetList.Find(item => item != null && item.itemData == slot.itemData);
-
-        if (existing != null)
-        {
-            existing.amount += slot.amount;
-        }
-        else
-        {
-            targetList.Add(new InventoryItem(slot.itemData, slot.amount));
-        }
+        _quickUseSlots.OnSelectionChanged -= UpdateUI;
     }
 
     public void UpdateUI()
     {
-        if(_consumables.Any())
-        {
-            _consumableSlot.SetSlot(_consumables[0]);
-        }
-        
+        ShowSelected(_consumableSlot, _quickUseSlots.selectedConsumable);
+        ShowSelected(_throwableSlot, _quickUseSlots.selectedThrowable);
+    }
 
-        //_throwableSlot.SetSlot(_throwable[1]);
+    private void ShowSelected(HotbarUISlot slot, ItemData itemData)
+    {
+        if (slot == null) return;
+
+        if (itemData == null)
+        {
+            slot.ClearSlot();
+            return;
+        }
+
+        slot.SetSlot(new InventoryItem(itemData, _quickUseSlots.GetCount(itemData)));
     }
 }

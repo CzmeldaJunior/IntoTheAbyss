@@ -78,6 +78,10 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 | SwitchWeapon | Cycle between equipped weapons |
 | Interact | Pick up the highlighted item |
 | ToggleInventory | Open/close the inventory (switches to the UI action map) |
+| SwapThrowable | Select the next throwable (T / D-pad right) |
+| Throw | Hold to aim, release to throw (G / RB) |
+| SwapConsumable | Select the next consumable (C / D-pad left) |
+| UseConsumable | Use the selected consumable (Q / Y) |
 
 ---
 
@@ -187,11 +191,16 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - Explosions and molotov fire hurt **both players** (friendly fire), not only enemies.
 - Explosions alert enemies from farther away than gunshots (see 5.3).
 
-### 4.8 Quick-use slots [Planned] (roadmap: January)
+### 4.8 Quick-use slots [Implemented] (roadmap: January)
 - There are **two slots**: one for **throwables** and one for **consumables**.
 - The slots **do not hold items**. They only show an item type the player has in the inventory; using it takes one from the inventory.
 - Each slot has its **own swap keybind** (cycles through the matching items in the inventory) and its **own use keybind**.
 - That is four keybinds in total: swap throwable, use (throw) throwable, swap consumable, use consumable. All four need keyboard + mouse and gamepad bindings.
+- Bindings: swap throwable **T / D-pad right**, throw **G / RB**, swap consumable **C / D-pad left**, use consumable **Q / Y** (see 2.5).
+- The slot shows the selected item's icon and the **total amount** the player has across all stacks.
+- The selection stays while the player still has that item; when it runs out, the first matching item in the backpack is selected (backpack order). With none, the slot is empty.
+- Swapping cycles through the different items of that type in backpack order.
+- Code: `QuickUseSlots.cs` (selection, per player), `QuickUseInput.cs` (input), `HotbarUI.cs` / `HotbarUISlot.cs` (display), `InventoryManager.RemoveFromInventory` / `CountItem`.
 
 ---
 
@@ -310,3 +319,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Added throwables (4.7), consumables (4.5), quick-use slots for both (4.8) and explosion noise (5.3). All [Planned].
 - **2026-12-17:** Red outline for items that cannot be picked up implemented (section 4.6): full inventory turns the outline red.
 - **2026-12-17:** Code: item type `Trowable` renamed to `Throwable` (section 4.1); no behaviour change.
+- **2026-12-17:** Quick-use slots implemented (section 4.8): four new input actions, selection and swapping per player, hotbar shows selection and total amount. Use keys are wired in 4.5 and 4.7.
