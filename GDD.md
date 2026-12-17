@@ -45,6 +45,7 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 - Move on the ground plane with WASD / left stick at a fixed speed (set on the prefab).
 - **Mouse:** the player turns to face the point under the cursor.
 - **Gamepad:** the player turns toward the right-stick direction.
+- **Gamepad aim assist:** [Planned]. Some form of aim assist for gamepad players. Details TBD.
 - No sprint, dodge or jump.
 - Code: `PlayerInput.cs`.
 
@@ -207,6 +208,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - What is kept after a successful extraction, and what is lost on death (stash, persistent progression)?
 - What are materials crafted into?
 - How are consumables used (hotkey, from inventory)?
+- How should gamepad aim assist work (snap, slowdown, auto-target)?
 - What happens when a player dies in co-op (revive, respawn, spectate)?
 - Do enemies drop loot?
 - Story and setting.
@@ -216,3 +218,4 @@ State machine with 3 states (`EnemyAI.cs`):
 ## 10. Changelog
 - **2026-12-17:** First version, documenting the prototype as it exists in the code.
 - **2026-12-17:** Genre set to extraction shooter; extraction added to the core loop as [Planned].
+- **2026-12-17:** Gamepad aim assist added as [Planned] (section 2.2).
