@@ -21,7 +21,7 @@ MonoBehaviour:
   itemType: 1
   canSpawnMultiple: 0
   effect: 2
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 5788084011473868757, guid: 40822e05f678afe46acc3c8e5215fedf, type: 3}
   minThrowDistance: 3
   maxThrowDistance: 15
   chargeTime: 1
