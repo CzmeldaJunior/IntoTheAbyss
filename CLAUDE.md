@@ -34,6 +34,9 @@ Rules for Claude (and any AI assistant) working on **Into the Abyss**.
 - Do not touch `Library/`, `Temp/`, `Logs/`, `UserSettings/` (ignored by git).
 - Third-party folders (`QuickOutline/`, `TextMesh Pro/`, `UI/Downloads/`, `Models/KayKit_*`) are not ours: do not modify them.
 
-## Git
+## Git (strict)
+- **Always create a new branch and open a pull request** for every change.
+- **NEVER commit or push to `main` or to any other existing branch.** Only work on the new branch you created for the task.
+- **NEVER change code you were not explicitly asked to change.** No unrequested refactors, cleanups, renames, formatting or "while I'm here" fixes. If you notice something that should change, point it out and wait.
 - Keep changes small and focused on one GDD feature at a time.
 - Commit messages say which GDD section the change implements.
