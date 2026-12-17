@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: frag_grenade
   description: Explodes 3 s after it is thrown. Hurts everyone nearby, players too.
   icon: {fileID: 0}
-  prefab: {fileID: 3117475395946458744, guid: bddc9d95a68773a47bb030721a11b6d7, type: 3}
+  prefab: {fileID: 5950031139734484534, guid: eb55b2786ac14b54b85511f7e84c0818, type: 3}
   stackSize: 3
   itemType: 1
   canSpawnMultiple: 0

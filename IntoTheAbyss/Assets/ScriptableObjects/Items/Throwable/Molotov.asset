@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: molotov
   description: Breaks on impact and sets the ground on fire. Burns players too.
   icon: {fileID: 0}
-  prefab: {fileID: 3117475395946458744, guid: bddc9d95a68773a47bb030721a11b6d7, type: 3}
+  prefab: {fileID: 8195803694889387972, guid: eb94d99610b42f2498e1ddb5b8a56280, type: 3}
   stackSize: 3
   itemType: 1
   canSpawnMultiple: 0

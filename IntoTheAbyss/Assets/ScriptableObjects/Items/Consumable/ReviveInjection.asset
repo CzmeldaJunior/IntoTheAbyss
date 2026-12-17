@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: revive_injection
   description: Revives a downed partner. Not usable yet (needs GDD 2.4).
   icon: {fileID: -808869996575282060, guid: be892afe2f8edf04f8ee1a60b0c29e1c, type: 3}
-  prefab: {fileID: 4979200833452190533, guid: 5a1e0bfa75a93d6479572bc33349bc74, type: 3}
+  prefab: {fileID: 4122728874976171657, guid: 09390a11559c80149a94f085ee18b3f2, type: 3}
   stackSize: 2
   itemType: 0
   canSpawnMultiple: 0

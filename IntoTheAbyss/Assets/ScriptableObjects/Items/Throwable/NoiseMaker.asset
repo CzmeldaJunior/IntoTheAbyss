@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: noise_maker
   description: Makes noise for a few seconds where it lands to lure enemies away.
   icon: {fileID: 0}
-  prefab: {fileID: 3117475395946458744, guid: bddc9d95a68773a47bb030721a11b6d7, type: 3}
+  prefab: {fileID: 4889457081796141880, guid: d8a3501a601af7548a0428261fa0880b, type: 3}
   stackSize: 3
   itemType: 1
   canSpawnMultiple: 0
