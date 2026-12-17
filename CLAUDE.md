@@ -8,6 +8,7 @@ Rules for Claude (and any AI assistant) working on **Into the Abyss**.
 - Do not write discussed ideas into the GDD until the designer asks you to.
 - Do not implement gameplay features or change game behaviour that the GDD does not describe. If something needed for the code is missing or unclear in the GDD, ask first.
 - When code and GDD disagree, point it out and ask which one is right. Do not silently "fix" either.
+- Every feature change updates `GDD.md` in the same branch, so the GDD always matches what the game actually does (how the feature works, any assumptions made, and the code files involved).
 - After implementing a feature, update its status in the GDD (`[Planned]` → `[Partial]` / `[Implemented]`) and add a line to the GDD changelog.
 - Keep stat tables in the GDD in sync with the ScriptableObject assets when you change values.
 
