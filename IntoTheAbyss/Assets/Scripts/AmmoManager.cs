@@ -9,6 +9,7 @@ public class AmmoManager : MonoBehaviour
     public int lightAmmoCount;
     public int mediumAmmoCount;
     public int HeavyAmmoCount;
+    public int shotgunShellsCount;
 
     private void OnEnable()
     {
@@ -26,6 +27,7 @@ public class AmmoManager : MonoBehaviour
         lightAmmoCount = 0;
         mediumAmmoCount = 0;
         HeavyAmmoCount = 0;
+        shotgunShellsCount = 0;
 
         foreach (var slot in _inventoryManager.inventory)
         {
@@ -44,6 +46,10 @@ public class AmmoManager : MonoBehaviour
                     case AmmoType.Heavy:
                         HeavyAmmoCount += slot.amount;
                         break;
+
+                    case AmmoType.ShotgunShells:
+                        shotgunShellsCount += slot.amount;
+                        break;
                 }
             }
 
@@ -60,6 +66,8 @@ public class AmmoManager : MonoBehaviour
                 return mediumAmmoCount;
             case AmmoType.Heavy:
                 return HeavyAmmoCount;
+            case AmmoType.ShotgunShells:
+                return shotgunShellsCount;
             default: 
                 return 0;
         }
