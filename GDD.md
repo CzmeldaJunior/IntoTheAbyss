@@ -94,7 +94,7 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
 - Visuals: bullet trail, bullet hole decal (10 s), impact particles.
 - Every unsuppressed shot emits **noise** (see 5.3). Suppressors exist as a flag in code but nothing sets it yet.
-- Code: `Weapon.cs`, `WeaponController.cs`, `WeaponInput.cs`.
+- Code: `Weapon.cs`, `WeaponController.cs`, `WeaponInput.cs`. Weapon types with special shooting inherit from `Weapon` (see 3.5).
 
 ### 3.2 Reloading and ammo
 - Reload takes `reloadTime` seconds and pulls ammo of the weapon's ammo type from the inventory.
@@ -119,7 +119,13 @@ Values from `Assets/ScriptableObjects/Items/Weapons/`.
 | _TestGun_ | Light | 10 | 0.3 | 12 | 2 | 30 | 0.1 |
 | _TestRifle_ | Medium | 20 | 0.1 | 35 | 3 | 50 | 0.035 |
 
-Notes: the Benelli M4 fires a single ray (no pellets yet). Test weapons are for development only.
+Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot (see 3.5). Test weapons are for development only.
+
+### 3.5 Shotguns [Implemented]
+- A shotgun shot fires several **pellets** at once (`pelletCount`, 8 on the Benelli M4). Each pellet is its own hitscan ray with its own random spread (same spread rules as 3.1) and deals the weapon's full `damage`.
+- One shot still uses **1 ammo**, emits noise once and waits the normal delay between shots.
+- Short range (8) and wide spread: up close almost every pellet hits, so a full shot (8 x 30 = 240) one-shots a Walker (200 HP) at close range; further away fewer pellets land.
+- Data: `ShotgunData` (inherits `WeaponData`, adds `pelletCount`). Code: `Shotgun.cs` (inherits `Weapon`, overrides the shooting logic). The Benelli M4 prefab uses the `Shotgun` component.
 
 ---
 
@@ -362,3 +368,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Molotov, frag grenade and noise-maker models doubled in size (pickups and thrown projectiles) (section 4.7).
 - **2026-12-18:** Throwing changed to a toggle (section 4.7, 2.5): Throw starts/cancels aiming, Fire charges and throws. Thrown items spin in flight.
 - **2026-12-18:** Fix (section 4.7): full-charge throws on gamepad were weak because releasing RT restarted the charge.
+- **2026-12-18:** Shotguns implemented (section 3.5): the Benelli M4 fires 8 pellets per shot, 30 damage each, short range. New `Shotgun` and `ShotgunData` classes inherit from `Weapon` / `WeaponData`.

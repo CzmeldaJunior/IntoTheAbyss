@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 public class Weapon : MonoBehaviour
 {
     [SerializeField]
-    private WeaponData _weaponData;
+    protected WeaponData _weaponData;
     [SerializeField]
     private AmmoManager _ammoManager;
     public Transform firePoint;
@@ -22,12 +22,12 @@ public class Weapon : MonoBehaviour
     private float _verticalSpreadCoeficent = 10f;
 
     private string _weaponName;
-    private float _damage;
+    protected float _damage;
     private float _reloadTime;
     private float _fireRate;
     private int _magazineSize;
-    private float _range;
-    private float _spread;
+    protected float _range;
+    protected float _spread;
 
     private bool _isSupressed;
 
@@ -39,7 +39,7 @@ public class Weapon : MonoBehaviour
 
 
 
-    private void Awake()
+    protected virtual void Awake()
     {
         _weaponName = _weaponData.itemName;
         _damage = _weaponData.damage;
@@ -116,7 +116,13 @@ public class Weapon : MonoBehaviour
         OnReloadProgress?.Invoke(1f);
     }
 
-    private void ShootingLogic()
+    protected virtual void ShootingLogic()
+    {
+        FireRay(GetSpreadDirection());
+    }
+
+    //nahodny smer strely v ramci spreadu (vertikalni spread je _verticalSpreadCoeficent-krat mensi)
+    protected Vector3 GetSpreadDirection()
     {
         float spreadX = Random.Range(-_spread, _spread);
         float spreadY = Random.Range(-_spread / _verticalSpreadCoeficent, _spread / _verticalSpreadCoeficent);
@@ -125,6 +131,12 @@ public class Weapon : MonoBehaviour
 
         direction.Normalize();
 
+        return direction;
+    }
+
+    //jeden hitscan paprsek: raycast, damage, trail a impact
+    protected void FireRay(Vector3 direction)
+    {
         Ray ray = new Ray(firePoint.position, direction);
         RaycastHit hit;
 
