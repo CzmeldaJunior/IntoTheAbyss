@@ -225,7 +225,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - **Frag grenade model:** a low-poly olive egg-shaped grenade with a yellow band, a metal fuse, lever and pin ring (made in Blender, 320 triangles, `Assets/Models/FragGrenade/`). Thrown as `FragGrenadeProjectile.prefab` (sphere collider, so it rolls); the pickup `FragGrenade.prefab` shows the model upright. Icon: `Assets/UI/InventorySprites/FragGrenade.png`.
   - **Noise-maker model:** a low-poly olive canister with two light bands, a metal top, lever and pin ring (made in Blender, 396 triangles, `Assets/Models/NoiseMaker/`). Thrown as `NoiseMakerProjectile.prefab` (capsule collider); the pickup `NoiseMaker.prefab` shows the model upright. Icon: `Assets/UI/InventorySprites/NoiseMaker.png`.
   - Like the molotov, both are shown at four times real size (frag grenade about 0.34 m, noise-maker about 0.55 m tall) and set as `projectilePrefab` and `icon` in their `ThrowableData` assets.
-  - The three throwable pickups (`Molotov.prefab`, `FragGrenade.prefab`, `NoiseMaker.prefab`) are standalone prefabs (no longer variants of `SmallHeal`): an unrotated root with scale 1 holding `WorldItem`, a trigger `BoxCollider` fitted to the model and `Outline`, on the Interact layer, and a child `<Name>Model` with the mesh at scale 4. The thrown `<Name>Projectile.prefab` roots are also at scale 4.
+  - The three throwable pickups (`Molotov.prefab`, `FragGrenade.prefab`, `NoiseMaker.prefab`) are standalone prefabs (no longer variants of `SmallHeal`): an unrotated root on the Interact layer holding `WorldItem`, a trigger `BoxCollider` fitted to the model and `Outline`. Each is a single object: the mesh sits on the root, at scale 4. The thrown `<Name>Projectile.prefab` roots are also at scale 4.
   - Values live in the `ThrowableData` assets (`Assets/ScriptableObjects/Items/Throwable/`).
 - Code: `ThrowController.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`, `WeaponInput.cs` (Fire charges and throws while aiming).
 
@@ -367,6 +367,7 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Frag grenade and noise-maker models and inventory icons (section 4.7).
 - **2026-12-17:** Throwable pickups are standalone prefabs instead of `SmallHeal` variants; test pickups in `TestingArea` re-placed (section 4.7).
 - **2026-12-17:** Molotov, frag grenade and noise-maker models doubled in size (pickups and thrown projectiles) (section 4.7).
+- **2026-12-18:** Molotov, noise-maker and frag grenade pickup prefabs are now a single object with the mesh on the root; same look and size (section 4.7).
 - **2026-12-18:** Throwing changed to a toggle (section 4.7, 2.5): Throw starts/cancels aiming, Fire charges and throws. Thrown items spin in flight.
 - **2026-12-18:** Fix (section 4.7): full-charge throws on gamepad were weak because releasing RT restarted the charge.
 - **2026-12-18:** Shotguns implemented (section 3.5): the Benelli M4 fires 8 pellets per shot, 30 damage each, short range. New `Shotgun` and `ShotgunData` classes inherit from `Weapon` / `WeaponData`.
