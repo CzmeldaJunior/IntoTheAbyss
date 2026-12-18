@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33f4e05b217bb5d4c8d3038ff6d75aae, type: 3}
+  m_Name: ShotgunShells
+  m_EditorClassIdentifier: Assembly-CSharp::AmmoData
+  itemId: 
+  itemName: shotgun_shells
+  description: 12 gauge
+  icon: {fileID: 21300000, guid: bf78f1857fb378c41b7cd8d25071be91, type: 3}
+  prefab: {fileID: 5863743283717968316, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+  stackSize: 20
+  itemType: 4
+  canSpawnMultiple: 1
+  ammoType: 3

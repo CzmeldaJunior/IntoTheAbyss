@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 921b01c8346a2bd4ab375292cbca1713, type: 3}
+  m_Script: {fileID: 11500000, guid: a184df041def34c4982a3cad5f37533b, type: 3}
   m_Name: BenelliM4
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   itemId: 
@@ -20,10 +20,11 @@ MonoBehaviour:
   stackSize: 1
   itemType: 2
   canSpawnMultiple: 0
-  ammoType: 2
+  ammoType: 3
   damage: 30
   reloadTime: 5
   fireRate: 1
   magazineSize: 8
   range: 8
   spread: 0.325
+  pelletCount: 8

@@ -4,7 +4,8 @@ public enum AmmoType
 {
     Light,
     Medium,
-    Heavy
+    Heavy,
+    ShotgunShells
 }
 
 [CreateAssetMenu(fileName = "AmmoData", menuName = "Scriptable Objects/AmmoData")]
