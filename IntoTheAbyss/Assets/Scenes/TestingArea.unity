@@ -1435,6 +1435,68 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!1001 &216316422
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1219542673}
+    m_Modifications:
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 5.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -16.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5863743283717968316, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_Name
+      value: ShotgunShells (test 2)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+--- !u!4 &216316423 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+  m_PrefabInstance: {fileID: 216316422}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &216503219 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3899314772332449458, guid: d920a61a16a55e54a9f2b49ac07db451, type: 3}
@@ -3654,6 +3716,68 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 523370672}
   m_CullTransparentMesh: 1
+--- !u!1001 &523998190
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1219542673}
+    m_Modifications:
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -16.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5863743283717968316, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_Name
+      value: ShotgunShells (test 1)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+--- !u!4 &523998191 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+  m_PrefabInstance: {fileID: 523998190}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &535684028
 GameObject:
   m_ObjectHideFlags: 0
@@ -7894,6 +8018,9 @@ Transform:
   - {fileID: 840174347}
   - {fileID: 1912900398}
   - {fileID: 1232728560}
+  - {fileID: 523998191}
+  - {fileID: 216316423}
+  - {fileID: 1617941275}
   m_Father: {fileID: 378659054}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1226530879 stripped
@@ -10019,6 +10146,68 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 030febc43adc8344599d93c3792bad62, type: 3}
+--- !u!1001 &1617941274
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1219542673}
+    m_Modifications:
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -16.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5863743283717968316, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+      propertyPath: m_Name
+      value: ShotgunShells (test 3)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+--- !u!4 &1617941275 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3641637215817492333, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
+  m_PrefabInstance: {fileID: 1617941274}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1689721127
 PrefabInstance:
   m_ObjectHideFlags: 0

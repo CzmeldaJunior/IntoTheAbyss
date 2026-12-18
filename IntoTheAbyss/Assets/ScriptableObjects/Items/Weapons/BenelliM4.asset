@@ -20,7 +20,7 @@ MonoBehaviour:
   stackSize: 1
   itemType: 2
   canSpawnMultiple: 0
-  ammoType: 2
+  ammoType: 3
   damage: 30
   reloadTime: 5
   fireRate: 1
