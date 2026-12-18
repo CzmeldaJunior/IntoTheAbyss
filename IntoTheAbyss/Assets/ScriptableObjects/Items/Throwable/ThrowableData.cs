@@ -27,6 +27,9 @@ public class ThrowableData : ItemData
     // The fuse starts when the throwable is thrown.
     public float fuseTime = 3f;
 
+    // Degrees per second the throwable tumbles in flight (varies a little per throw).
+    public float spin = 360f;
+
     // Goes off when it hits something instead of waiting for the fuse.
     public bool triggerOnImpact;
 

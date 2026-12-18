@@ -7,11 +7,28 @@ public class WeaponInput : MonoBehaviour
     private WeaponController _weaponController;
     [SerializeField]
     private ConsumableUser _consumableUser;
+    [SerializeField]
+    private ThrowController _throwController;
 
     bool _isFiring;
 
     public void OnFire(InputAction.CallbackContext context)
     {
+        // GDD 4.7: while aiming a throwable, Fire charges (hold) and throws (release) instead of shooting.
+        if (IsAimingThrowable())
+        {
+            if (context.started)
+            {
+                _throwController.StartCharge();
+            }
+            if (context.canceled)
+            {
+                _isFiring = false;
+                _throwController.ReleaseThrow();
+            }
+            return;
+        }
+
         if (context.started)
         {
             _isFiring = true;
@@ -42,10 +59,17 @@ public class WeaponInput : MonoBehaviour
     private void Update()
     {
         // GDD 4.5: no shooting while using a consumable.
-        if (_isFiring && !IsUsingConsumable())
+        if (_isFiring && !IsUsingConsumable() && !IsAimingThrowable())
         {
             _weaponController.Fire();
         }
+    }
+
+    private bool IsAimingThrowable()
+    {
+        if (_throwController == null) return false;
+
+        return _throwController.IsAiming;
     }
 
     private bool IsUsingConsumable()

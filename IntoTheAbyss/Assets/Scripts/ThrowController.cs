@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// GDD 4.7 Throwables: hold the throw button to aim (the arc is shown), release to throw
-// the throwable selected in the quick-use slot (GDD 4.8). Holding longer throws farther.
+// GDD 4.7 Throwables: press Throw to start aiming the throwable selected in the quick-use
+// slot (GDD 4.8); the arc is shown. Hold Fire to charge (longer = farther), release Fire to throw.
+// Press Throw again to cancel (nothing is used up).
 // The throw goes where the player is facing (mouse or right stick).
 public class ThrowController : MonoBehaviour
 {
@@ -29,7 +30,8 @@ public class ThrowController : MonoBehaviour
     private float _arcWidth = 0.05f;
 
     private bool _isAiming;
-    private float _aimStartTime;
+    private bool _isCharging;
+    private float _chargeStartTime;
     private ThrowableData _aimedThrowable;
 
     private List<Vector3> _arcPoints = new List<Vector3>();
@@ -54,6 +56,19 @@ public class ThrowController : MonoBehaviour
         CancelAim();
     }
 
+    // Throw button: start aiming, or cancel if already aiming.
+    public void ToggleAim()
+    {
+        if (_isAiming)
+        {
+            CancelAim();
+        }
+        else
+        {
+            StartAim();
+        }
+    }
+
     public void StartAim()
     {
         if (_isAiming) return;
@@ -65,14 +80,24 @@ public class ThrowController : MonoBehaviour
         if (throwable == null) return;
 
         _aimedThrowable = throwable;
-        _aimStartTime = Time.time;
+        _isCharging = false;
         _isAiming = true;
         _arcLine.enabled = true;
     }
 
-    public void ReleaseThrow()
+    // Fire pressed while aiming: start charging.
+    public void StartCharge()
     {
         if (!_isAiming) return;
+
+        _isCharging = true;
+        _chargeStartTime = Time.time;
+    }
+
+    // Fire released while charging: throw.
+    public void ReleaseThrow()
+    {
+        if (!_isAiming || !_isCharging) return;
 
         Vector3 velocity = GetLaunchVelocity();
         ThrowableData throwable = _aimedThrowable;
@@ -87,6 +112,7 @@ public class ThrowController : MonoBehaviour
     public void CancelAim()
     {
         _isAiming = false;
+        _isCharging = false;
         _aimedThrowable = null;
 
         if (_arcLine != null)
@@ -114,11 +140,19 @@ public class ThrowController : MonoBehaviour
 
     private float GetThrowDistance()
     {
-        float charge = 1f;
+        // Not charging yet: the arc shows the shortest throw.
+        float charge = 0f;
 
-        if (_aimedThrowable.chargeTime > 0f)
+        if (_isCharging)
         {
-            charge = Mathf.Clamp01((Time.time - _aimStartTime) / _aimedThrowable.chargeTime);
+            if (_aimedThrowable.chargeTime > 0f)
+            {
+                charge = Mathf.Clamp01((Time.time - _chargeStartTime) / _aimedThrowable.chargeTime);
+            }
+            else
+            {
+                charge = 1f;
+            }
         }
 
         return Mathf.Lerp(_aimedThrowable.minThrowDistance, _aimedThrowable.maxThrowDistance, charge);
@@ -197,7 +231,8 @@ public class ThrowController : MonoBehaviour
             thrown = projectile.AddComponent<Throwable>();
         }
 
-        thrown.Launch(throwable, velocity);
+        // Tumble end over end in the throw direction (axis = player's right).
+        thrown.Launch(throwable, velocity, transform.right);
     }
 
     // The projectile must not bounce off the player who threw it.

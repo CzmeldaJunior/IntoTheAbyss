@@ -80,7 +80,7 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 | Interact | Pick up the highlighted item |
 | ToggleInventory | Open/close the inventory (switches to the UI action map) |
 | SwapThrowable | Select the next throwable (T / D-pad right) |
-| Throw | Hold to aim, release to throw (G / RB) |
+| Throw | Press to start aiming a throwable, press again to cancel (G / RB). While aiming, hold Fire to charge and release Fire to throw |
 | SwapConsumable | Select the next consumable (C / D-pad left) |
 | UseConsumable | Use the selected consumable (Q / Y) |
 
@@ -196,12 +196,14 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 ### 4.7 Throwables [Implemented] (roadmap: January)
 - Throwables: frag grenade, noise-maker and molotov.
 - **Throwable slot:** see 4.8. The throwable slot shows which throwable will be thrown.
-- Hold the throw button to throw farther; the throw arc is shown while aiming.
+- Press the throw button to aim, hold Fire to charge (farther), release Fire to throw; press the throw button again to cancel. The throw arc is shown while aiming.
 - The fuse starts when the throwable is thrown.
 - Explosions and molotov fire hurt **both players** (friendly fire), not only enemies.
 - Explosions alert enemies from farther away than gunshots (see 5.3).
 - **How it works now:**
-  - Hold Throw to aim: a white arc shows where it will fly. Holding longer throws farther, from `minThrowDistance` to `maxThrowDistance` over `chargeTime` seconds. Release to throw.
+  - Press Throw to start aiming: a white arc shows where it will fly (at first the shortest throw). While aiming, **Fire does not shoot**: hold Fire (left mouse / RT) to charge, from `minThrowDistance` to `maxThrowDistance` over `chargeTime` seconds, and release Fire to throw.
+  - Press Throw again while aiming to **cancel**: nothing is thrown or used up.
+  - **Spin:** a thrown item tumbles end over end in the throw direction at `spin` degrees per second, randomly 20% faster or slower each throw (frag grenade and noise-maker 360, molotov 540).
   - It is thrown where the player is facing (mouse cursor or right stick), at a 45 degree angle.
   - One item is taken from the backpack when it is thrown.
   - Cannot aim or throw while using a consumable, and cannot use a consumable while aiming.
@@ -217,7 +219,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - Like the molotov, both are shown at four times real size (frag grenade about 0.34 m, noise-maker about 0.55 m tall) and set as `projectilePrefab` and `icon` in their `ThrowableData` assets.
   - The three throwable pickups (`Molotov.prefab`, `FragGrenade.prefab`, `NoiseMaker.prefab`) are standalone prefabs (no longer variants of `SmallHeal`): an unrotated root with scale 1 holding `WorldItem`, a trigger `BoxCollider` fitted to the model and `Outline`, on the Interact layer, and a child `<Name>Model` with the mesh at scale 4. The thrown `<Name>Projectile.prefab` roots are also at scale 4.
   - Values live in the `ThrowableData` assets (`Assets/ScriptableObjects/Items/Throwable/`).
-- Code: `ThrowController.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`.
+- Code: `ThrowController.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`, `WeaponInput.cs` (Fire charges and throws while aiming).
 
 ### 4.8 Quick-use slots [Implemented] (roadmap: January)
 - There are **two slots**: one for **throwables** and one for **consumables**.
@@ -357,3 +359,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Frag grenade and noise-maker models and inventory icons (section 4.7).
 - **2026-12-17:** Throwable pickups are standalone prefabs instead of `SmallHeal` variants; test pickups in `TestingArea` re-placed (section 4.7).
 - **2026-12-17:** Molotov, frag grenade and noise-maker models doubled in size (pickups and thrown projectiles) (section 4.7).
+- **2026-12-18:** Throwing changed to a toggle (section 4.7, 2.5): Throw starts/cancels aiming, Fire charges and throws. Thrown items spin in flight.

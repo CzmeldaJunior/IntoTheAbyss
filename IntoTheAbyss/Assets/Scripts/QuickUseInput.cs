@@ -40,17 +40,13 @@ public class QuickUseInput : MonoBehaviour
         }
     }
 
-    // GDD 4.7: hold to aim (longer = farther), release to throw.
+    // GDD 4.7: Throw button toggles aiming.
     public void OnThrow(InputAction.CallbackContext context)
     {
-        if (context.started)
+        // Press to start aiming, press again to cancel. Fire charges and throws (WeaponInput).
+        if (context.performed)
         {
-            _throwController.StartAim();
-        }
-
-        if (context.canceled)
-        {
-            _throwController.ReleaseThrow();
+            _throwController.ToggleAim();
         }
     }
 }

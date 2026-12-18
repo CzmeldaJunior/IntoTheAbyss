@@ -26,6 +26,7 @@ MonoBehaviour:
   maxThrowDistance: 15
   chargeTime: 1
   fuseTime: 0
+  spin: 540
   triggerOnImpact: 1
   radius: 2.5
   damage: 10

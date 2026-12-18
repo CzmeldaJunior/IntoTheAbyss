@@ -16,13 +16,21 @@ public class Throwable : MonoBehaviour
     private ThrowableData _data;
     private bool _triggered;
 
-    public void Launch(ThrowableData data, Vector3 velocity)
+    // Each throw spins a little faster or slower so it does not look mechanical.
+    private const float SpinVariation = 0.2f;
+
+    public void Launch(ThrowableData data, Vector3 velocity, Vector3 spinAxis)
     {
         _data = data;
 
         Rigidbody body = GetComponent<Rigidbody>();
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         body.linearVelocity = velocity;
+
+        // GDD 4.7: gentle spin, as if really thrown by hand.
+        float spin = _data.spin * Mathf.Deg2Rad * Random.Range(1f - SpinVariation, 1f + SpinVariation);
+        body.maxAngularVelocity = Mathf.Max(body.maxAngularVelocity, spin);
+        body.angularVelocity = spinAxis.normalized * spin;
 
         if (!_data.triggerOnImpact)
         {
