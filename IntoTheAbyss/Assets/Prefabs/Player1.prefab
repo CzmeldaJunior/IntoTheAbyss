@@ -1149,6 +1149,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponInput
   _weaponController: {fileID: 294701169449119812}
   _consumableUser: {fileID: 1605669741730344225}
+  _throwController: {fileID: 3029761474207124537}
 --- !u!114 &8332731928564909925
 MonoBehaviour:
   m_ObjectHideFlags: 0
