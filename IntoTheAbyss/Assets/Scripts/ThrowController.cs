@@ -90,6 +90,10 @@ public class ThrowController : MonoBehaviour
     {
         if (!_isAiming) return;
 
+        // An analog trigger (RT) sends 'started' again while being released;
+        // that must not restart a charge that is already running.
+        if (_isCharging) return;
+
         _isCharging = true;
         _chargeStartTime = Time.time;
     }

@@ -203,6 +203,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - **How it works now:**
   - Press Throw to start aiming: a white arc shows where it will fly (at first the shortest throw). While aiming, **Fire does not shoot**: hold Fire (left mouse / RT) to charge, from `minThrowDistance` to `maxThrowDistance` over `chargeTime` seconds, and release Fire to throw.
   - Press Throw again while aiming to **cancel**: nothing is thrown or used up.
+  - A charge that is running is never restarted until the throw or cancel (an analog trigger sends an extra press while being released).
   - **Spin:** a thrown item tumbles end over end in the throw direction at `spin` degrees per second, randomly 20% faster or slower each throw (frag grenade and noise-maker 360, molotov 540).
   - It is thrown where the player is facing (mouse cursor or right stick), at a 45 degree angle.
   - One item is taken from the backpack when it is thrown.
@@ -360,3 +361,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-17:** Throwable pickups are standalone prefabs instead of `SmallHeal` variants; test pickups in `TestingArea` re-placed (section 4.7).
 - **2026-12-17:** Molotov, frag grenade and noise-maker models doubled in size (pickups and thrown projectiles) (section 4.7).
 - **2026-12-18:** Throwing changed to a toggle (section 4.7, 2.5): Throw starts/cancels aiming, Fire charges and throws. Thrown items spin in flight.
+- **2026-12-18:** Fix (section 4.7): full-charge throws on gamepad were weak because releasing RT restarted the charge.
