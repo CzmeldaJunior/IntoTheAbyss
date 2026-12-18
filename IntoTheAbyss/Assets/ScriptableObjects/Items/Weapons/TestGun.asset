@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 921b01c8346a2bd4ab375292cbca1713, type: 3}
+  m_Name: TestGun
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  itemId: 
+  itemName: testGun
+  description: 
+  icon: {fileID: -7351497889628635928, guid: 871748f80f970d141a9968434a220bd3, type: 3}
+  prefab: {fileID: 860310065568237838, guid: 0345db8fa5d55704f9c466826bad4aa1, type: 3}
+  stackSize: 1
+  itemType: 2
+  canSpawnMultiple: 0
+  ammoType: 0
+  damage: 10
+  reloadTime: 2
+  fireRate: 0.3
+  magazineSize: 12
+  range: 30
+  spread: 0.1

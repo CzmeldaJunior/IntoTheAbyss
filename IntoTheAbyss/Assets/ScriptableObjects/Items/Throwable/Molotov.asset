@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ea3284f12f6611448e2785714e1fee8, type: 3}
+  m_Name: Molotov
+  m_EditorClassIdentifier: Assembly-CSharp::ThrowableData
+  itemId: 
+  itemName: molotov
+  description: Breaks on impact and sets the ground on fire. Burns players too.
+  icon: {fileID: -2298701250832646626, guid: 891da6b2731ab2141bafc451d0160e29, type: 3}
+  prefab: {fileID: 8195803694889387972, guid: eb94d99610b42f2498e1ddb5b8a56280, type: 3}
+  stackSize: 3
+  itemType: 1
+  canSpawnMultiple: 0
+  effect: 2
+  projectilePrefab: {fileID: 5788084011473868757, guid: 40822e05f678afe46acc3c8e5215fedf, type: 3}
+  minThrowDistance: 3
+  maxThrowDistance: 15
+  chargeTime: 1
+  fuseTime: 0
+  spin: 540
+  triggerOnImpact: 1
+  radius: 2.5
+  damage: 10
+  noiseLoudness: 0
+  effectDuration: 6
+  effectInterval: 0.5

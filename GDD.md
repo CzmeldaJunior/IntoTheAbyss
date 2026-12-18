@@ -1,0 +1,371 @@
+# Into the Abyss: Game Design Document
+
+> This document is the source of truth for what the game is and how it should work.
+> Code follows the GDD. When a feature or rule changes, it changes here first.
+>
+> Every section is marked with a status:
+> - **[Implemented]**: in the code and working as described.
+> - **[Partial]**: some of it exists in the code; the gaps are listed.
+> - **[Planned]**: agreed design, not in the code yet.
+> - **[Idea]**: under discussion, not agreed yet.
+
+_Last updated: 2026-12-17 (first version, written from the code at commit `cc542aa`)._
+
+---
+
+## 1. Overview
+
+| | |
+|---|---|
+| **Genre** | Top-down extraction shooter |
+| **Players** | 1 to 2, local co-op (same screen) |
+| **Platform** | PC (keyboard + mouse, gamepads) |
+| **Engine** | Unity 6 (6000.6.2f1), URP |
+| **Camera** | Shared top-down camera that keeps all players in frame |
+
+**Pitch:** _TBD. To be written with the designer._
+
+**Core loop:** extraction shooter. Enter a level, explore and loot weapons, ammo and materials, fight enemies that hear your gunshots and hunt you down, then **extract** to keep what you found.
+
+- Exploring, looting and fighting: [Implemented] (see sections 3 to 5).
+- Extraction: [Planned]. See 1.1.
+
+### 1.1 Extraction [Planned]
+- Extraction spots are generated across the map.
+- When one player extracts, a countdown starts for the second player.
+
+### 1.2 Loot and death [Planned]
+- After a successful extraction, players keep all loot from the run and can transfer it into their persistent stash.
+- On death, a player loses what they brought into the run.
+
+---
+
+## 2. Players
+
+### 2.1 Joining [Implemented]
+- Up to **2 players**.
+- Press **Space** on the keyboard to join with keyboard + mouse (one keyboard player max).
+- Press the **South button** (A / Cross) on a gamepad to join with that gamepad.
+- Player 1 uses the `Player1` prefab, player 2 uses `Player2`. Players spawn at the scene's spawn points.
+- Code: `InputManager.cs`.
+
+### 2.2 Movement and aiming [Implemented]
+- Move on the ground plane with WASD / left stick at a fixed speed (set on the prefab).
+- **Mouse:** the player turns to face the point under the cursor.
+- **Gamepad:** the player turns toward the right-stick direction.
+- **Aim assist:** [Planned]. For both mouse and gamepad: aiming slows down around an enemy's collider.
+- No sprint, dodge or jump.
+- Code: `PlayerInput.cs`.
+
+### 2.3 Health [Partial]
+- Players have **100 HP**. Taking damage updates the health bar. At 0 HP the player object is destroyed.
+- Medkits heal up to max HP (see 4.5).
+- Missing: death screen, game over.
+
+### 2.4 Co-op death [Planned]
+- A player who reaches 0 HP goes down instead of dying straight away.
+- A downed player can be revived by the other player, with no time limit.
+- A downed player can be dragged to an extraction spot or to safety.
+
+### 2.5 Controls [Implemented]
+Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and **UI**.
+
+| Action | Description |
+|---|---|
+| Move | Walk |
+| Look | Aim |
+| Fire | Shoot (hold for automatic fire) |
+| Reload | Reload current weapon |
+| SwitchWeapon | Cycle between equipped weapons |
+| Interact | Pick up the highlighted item |
+| ToggleInventory | Open/close the inventory (switches to the UI action map) |
+| SwapThrowable | Select the next throwable (T / D-pad right) |
+| Throw | Press to start aiming a throwable, press again to cancel (G / RB). While aiming, hold Fire to charge and release Fire to throw |
+| SwapConsumable | Select the next consumable (C / D-pad left) |
+| UseConsumable | Use the selected consumable (Q / Y) |
+
+---
+
+## 3. Weapons [Implemented]
+
+### 3.1 How shooting works
+- Hitscan: a ray is fired from the weapon's fire point. Anything with `IDamageable` that is hit takes the weapon's damage.
+- **Spread:** random horizontal offset up to `spread`; vertical offset is 10x smaller.
+- **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
+- Visuals: bullet trail, bullet hole decal (10 s), impact particles.
+- Every unsuppressed shot emits **noise** (see 5.3). Suppressors exist as a flag in code but nothing sets it yet.
+- Code: `Weapon.cs`, `WeaponController.cs`, `WeaponInput.cs`. Weapon types with special shooting inherit from `Weapon` (see 3.5).
+
+### 3.2 Reloading and ammo
+- Reload takes `reloadTime` seconds and pulls ammo of the weapon's ammo type from the inventory.
+- With no matching ammo in the inventory, reloading shows the "out of ammo" indicator instead.
+- Ammo left in a magazine is remembered when the weapon is unequipped, stored or picked up again.
+
+### 3.3 Weapon slots
+- **2 weapon slots.** Picked-up weapons go to a free weapon slot, otherwise to the backpack.
+- SwitchWeapon cycles through the weapons in the weapon slots.
+
+### 3.4 Weapon list
+Values from `Assets/ScriptableObjects/Items/Weapons/`.
+
+| Weapon | Ammo | Damage | Delay between shots (s) | Magazine | Reload (s) | Range | Spread |
+|---|---|---|---|---|---|---|---|
+| Glock 17 | Light | 20 | 0.25 | 12 | 2 | 30 | 0.05 |
+| M45A1 | Light | 30 | 0.3 | 7 | 3 | 30 | 0.05 |
+| MP7 | Light | 25 | 0.3 | 30 | 0.8 | 15 | 0.05 |
+| AK-12 | Medium | 50 | 0.15 | 35 | 3.5 | 30 | 0.05 |
+| M5 SCW | Medium | 45 | 0.1 | 30 | 3.5 | 30 | 0.05 |
+| Benelli M4 | Heavy | 30 | 1.0 | 8 | 5 | 8 | 0.325 |
+| _TestGun_ | Light | 10 | 0.3 | 12 | 2 | 30 | 0.1 |
+| _TestRifle_ | Medium | 20 | 0.1 | 35 | 3 | 50 | 0.035 |
+
+Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot (see 3.5). Test weapons are for development only.
+
+### 3.5 Shotguns [Implemented]
+- A shotgun shot fires several **pellets** at once (`pelletCount`, 8 on the Benelli M4). Each pellet is its own hitscan ray with its own random spread (same spread rules as 3.1) and deals the weapon's full `damage`.
+- One shot still uses **1 ammo**, emits noise once and waits the normal delay between shots.
+- Short range (8) and wide spread: up close almost every pellet hits, so a full shot (8 x 30 = 240) one-shots a Walker (200 HP) at close range; further away fewer pellets land.
+- Data: `ShotgunData` (inherits `WeaponData`, adds `pelletCount`). Code: `Shotgun.cs` (inherits `Weapon`, overrides the shooting logic). The Benelli M4 prefab uses the `Shotgun` component.
+
+---
+
+## 4. Items and inventory
+
+### 4.1 Item types
+Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachment.
+
+| Type | Status |
+|---|---|
+| Weapon | [Implemented] |
+| Ammo | [Implemented] |
+| Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
+| Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). Revive injection not usable yet |
+| Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
+| Attachment | [Planned]: type exists, no items or code |
+
+### 4.2 Item list
+| Item | Type | Stack size | Notes |
+|---|---|---|---|
+| Light ammo | Ammo | 50 | Pistols, MP7 |
+| Medium ammo | Ammo | 30 | Rifles |
+| Heavy ammo | Ammo | 20 | Shotgun |
+| Basic medkit (HealKit) | Consumable | 6 | +25 HP, 2 s to use |
+| Advanced medkit (Medkit) | Consumable | 4 | +75 HP, 4 s to use |
+| Chemicals | Material | 20 | |
+| Cloth | Material | 20 | |
+| Electronic components | Material | 10 | |
+| Plastic | Material | 40 | |
+| Scrap metal | Material | 30 | |
+| Adrenaline shot | Consumable | 3 | 1.5x movement speed for 8 s, 1 s to use |
+| Revive injection | Consumable | 2 | [Partial] Item exists; cannot be used until downed players (2.4) exist. 3 s to use |
+| Frag grenade | Throwable | 3 | 80 damage in a 4 m radius, 3 s fuse, heard 2x as far as a gunshot |
+| Noise-maker | Throwable | 3 | After 1 s, a gunshot-loud noise every 1 s for 6 s where it lies |
+| Molotov | Throwable | 3 | Breaks on impact: fire with a 2.5 m radius, 10 damage per second (ticks every 0.5 s) for 6 s |
+
+Stackable world pickups spawn with a random amount of 1 to 19.
+
+### 4.3 Inventory [Implemented]
+- **Backpack:** 5 slots, items stack up to their stack size.
+- **Weapon slots:** 2, weapons only.
+- Each player has their own inventory. Each player's inventory screen is controlled only by that player's own devices (the prefab's PlayerInput is linked to its own UI input module).
+- Items can be moved/swapped between slots in the inventory screen (mouse drag or gamepad pick-and-place).
+- A hotbar shows the current items on screen.
+- If the backpack is full, the leftover amount stays on the ground.
+- No dropping items yet.
+- Code: `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `HotbarUI.cs`, `AmmoManager.cs`.
+
+### 4.4 Crafting [Planned]
+- Materials are crafted into weapon mods, medkits, grenades and similar items.
+
+### 4.5 Consumables [Partial] (roadmap: January)
+- Consumables: basic medkit, advanced medkit, adrenaline shot (speeds the player up) and revive injection.
+- **Consumable slot:** see 4.8. The consumable slot shows which consumable will be used.
+- **Using a consumable** takes a short time and is interrupted if the player takes damage, so healing mid-fight is a risk.
+- The **revive injection** is used on a downed partner (see 2.4).
+- Stack sizes are configured later.
+- **How it works now:**
+  - Press UseConsumable to use the consumable selected in the quick-use slot. A progress circle fills while using (like reloading).
+  - While using, the player **can move** but **cannot shoot**.
+  - Taking any damage cancels the use; nothing is used up. One item is taken from the backpack only when the use finishes.
+  - Medkits heal by `healthAdd`, up to max HP. A medkit cannot be used at full health.
+  - Adrenaline multiplies movement speed by `speedMultiplier` for `effectDuration` seconds. Using another one restarts the timer (no stacking).
+  - Revive injection: [Planned]. It exists as an item but cannot be used until 2.4 (co-op death) is implemented.
+  - Values (`effect`, `useTime`, `healthAdd`, `speedMultiplier`, `effectDuration`) live in the `ConsumableData` assets. `staminaAdd` is unused (there is no stamina).
+- Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `ApplySpeedBoost`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `EnemyHealthBar.cs` (bar can also go up).
+
+### 4.6 Picking up [Implemented]
+- The closest item within the interaction radius is highlighted with an outline.
+- Press Interact to pick it up.
+- **Can't pick up:** [Implemented]. If the highlighted item cannot be picked up, its outline turns red. For now "cannot be picked up" means the inventory has no room for any of the item (for a weapon: weapon slots and inventory both full; for anything else: inventory full and no unfilled stack of the same item).
+- Code: `InteractionManager.cs`, `WorldItem.cs`.
+
+### 4.7 Throwables [Implemented] (roadmap: January)
+- Throwables: frag grenade, noise-maker and molotov.
+- **Throwable slot:** see 4.8. The throwable slot shows which throwable will be thrown.
+- Press the throw button to aim, hold Fire to charge (farther), release Fire to throw; press the throw button again to cancel. The throw arc is shown while aiming.
+- The fuse starts when the throwable is thrown.
+- Explosions and molotov fire hurt **both players** (friendly fire), not only enemies.
+- Explosions alert enemies from farther away than gunshots (see 5.3).
+- **How it works now:**
+  - Press Throw to start aiming: a white arc shows where it will fly (at first the shortest throw). While aiming, **Fire does not shoot**: hold Fire (left mouse / RT) to charge, from `minThrowDistance` to `maxThrowDistance` over `chargeTime` seconds, and release Fire to throw.
+  - Press Throw again while aiming to **cancel**: nothing is thrown or used up.
+  - A charge that is running is never restarted until the throw or cancel (an analog trigger sends an extra press while being released).
+  - **Spin:** a thrown item tumbles end over end in the throw direction at `spin` degrees per second, randomly 20% faster or slower each throw (frag grenade and noise-maker 360, molotov 540).
+  - It is thrown where the player is facing (mouse cursor or right stick), at a 45 degree angle.
+  - One item is taken from the backpack when it is thrown.
+  - Cannot aim or throw while using a consumable, and cannot use a consumable while aiming.
+  - Thrown items are physics objects (they bounce and roll) and do not collide with the player who threw them.
+  - **Frag grenade:** after `fuseTime` it explodes: `damage` to everything with health within `radius` (players and enemies, full damage, walls do not block it), and a noise with `noiseLoudness`.
+  - **Noise-maker:** after `fuseTime` it makes a noise with `noiseLoudness` every `effectInterval` seconds for `effectDuration` seconds, from where it lies, then disappears. Enemies that are not chasing go to investigate it (5.3).
+  - **Molotov:** `triggerOnImpact`: it breaks on the first thing it hits (the fuse is not used) and leaves a fire on the ground below. The fire deals `damage` per second to everything with health within `radius` (players and enemies), in ticks every `effectInterval` seconds, for `effectDuration` seconds.
+  - Placeholders: without a `projectilePrefab` a small sphere is thrown; the explosion is a short orange sphere the size of the blast; the fire is a flat orange disc.
+  - **Molotov model:** a low-poly glass bottle with a rag stuffed in the neck and a label (made in Blender, 326 triangles, `Assets/Models/Molotov/Molotov.fbx`). Materials: semi-transparent green glass (URP Lit, transparent, both sides rendered), off-white rag, pale label (`Assets/Models/Molotov/Materials/`). It is shown at four times real size (1.2 m tall). It is used for the thrown molotov (`MolotovProjectile.prefab`, set as `projectilePrefab` in `Molotov.asset`, capsule collider) and for the molotov pickup lying in the world (`Molotov.prefab`, the bottle stands upright).
+  - **Molotov inventory icon:** a render of the same model in the style of the other item icons (1920x1080, transparent background): `Assets/UI/InventorySprites/Molotov.png`, set as `icon` in `Molotov.asset`.
+  - **Frag grenade model:** a low-poly olive egg-shaped grenade with a yellow band, a metal fuse, lever and pin ring (made in Blender, 320 triangles, `Assets/Models/FragGrenade/`). Thrown as `FragGrenadeProjectile.prefab` (sphere collider, so it rolls); the pickup `FragGrenade.prefab` shows the model upright. Icon: `Assets/UI/InventorySprites/FragGrenade.png`.
+  - **Noise-maker model:** a low-poly olive canister with two light bands, a metal top, lever and pin ring (made in Blender, 396 triangles, `Assets/Models/NoiseMaker/`). Thrown as `NoiseMakerProjectile.prefab` (capsule collider); the pickup `NoiseMaker.prefab` shows the model upright. Icon: `Assets/UI/InventorySprites/NoiseMaker.png`.
+  - Like the molotov, both are shown at four times real size (frag grenade about 0.34 m, noise-maker about 0.55 m tall) and set as `projectilePrefab` and `icon` in their `ThrowableData` assets.
+  - The three throwable pickups (`Molotov.prefab`, `FragGrenade.prefab`, `NoiseMaker.prefab`) are standalone prefabs (no longer variants of `SmallHeal`): an unrotated root with scale 1 holding `WorldItem`, a trigger `BoxCollider` fitted to the model and `Outline`, on the Interact layer, and a child `<Name>Model` with the mesh at scale 4. The thrown `<Name>Projectile.prefab` roots are also at scale 4.
+  - Values live in the `ThrowableData` assets (`Assets/ScriptableObjects/Items/Throwable/`).
+- Code: `ThrowController.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`, `WeaponInput.cs` (Fire charges and throws while aiming).
+
+### 4.8 Quick-use slots [Implemented] (roadmap: January)
+- There are **two slots**: one for **throwables** and one for **consumables**.
+- The slots **do not hold items**. They only show an item type the player has in the inventory; using it takes one from the inventory.
+- Each slot has its **own swap keybind** (cycles through the matching items in the inventory) and its **own use keybind**.
+- That is four keybinds in total: swap throwable, use (throw) throwable, swap consumable, use consumable. All four need keyboard + mouse and gamepad bindings.
+- Bindings: swap throwable **T / D-pad right**, throw **G / RB**, swap consumable **C / D-pad left**, use consumable **Q / Y** (see 2.5).
+- The slot shows the selected item's icon and the **total amount** the player has across all stacks.
+- The selection stays while the player still has that item; when it runs out, the first matching item in the backpack is selected (backpack order). With none, the slot is empty.
+- Swapping cycles through the different items of that type in backpack order.
+- Code: `QuickUseSlots.cs` (selection, per player), `QuickUseInput.cs` (input), `HotbarUI.cs` / `HotbarUISlot.cs` (display), `InventoryManager.RemoveFromInventory` / `CountItem`.
+
+---
+
+## 5. Enemies
+
+### 5.1 Enemy list
+Values from `Assets/ScriptableObjects/Enemies/`.
+
+| Enemy | HP | Speed | Damage | Attack range | Attack cooldown (s) | Detection range | Hearing range |
+|---|---|---|---|---|---|---|---|
+| Walker (melee) | 200 | 5 (2.5 when wandering) | 25 | 1.5 | 2 | 20 | 40 |
+| Dummy target | 100 | 0 | 0 | n/a | n/a | n/a | n/a |
+
+Ranged enemies: [Planned]. `RangeEnemyData` exists but is empty.
+
+### 5.2 Enemy behaviour [Implemented]
+State machine with 3 states (`EnemyAI.cs`):
+- **Wander:** walk to a random point within `wanderRadius`, wait `wanderCooldown` seconds, repeat. Moves at half speed.
+- **Investigate:** walk to the place a noise was heard, wait, then go back to wandering.
+- **Chase:** when a player enters the detection radius, run at the closest player and attack in melee range. Returns to wandering when all players leave the radius.
+- Enemies die (are destroyed) at 0 HP.
+- Loot drops: [Planned]. What an enemy drops depends on its type.
+
+### 5.3 Noise system [Implemented]
+- Unsuppressed gunshots emit a noise at the shooter's position.
+- Every enemy within its hearing range that is not already chasing goes to investigate.
+- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1, the frag grenade 2 (see 4.7).
+- Code: `NoiseSystem.cs`.
+
+---
+
+## 6. UI [Partial]
+- Health bars (players and enemies).
+- Reload progress indicator.
+- Out-of-ammo indicator.
+- Hotbar and inventory screen.
+- Missing: main menu, pause menu, death/game over screen, ammo counter (to be confirmed).
+
+---
+
+## 7. World and levels [Partial]
+- `TestingArea` scene is the current playground (NavMesh baked for enemies).
+- `SampleScene` is the only scene in the build settings.
+- No real levels, level progression or win condition yet.
+- **Setting:** underground structures, dark, with a fog-of-war shader using vision cones.
+
+---
+
+## 8. Art and audio
+- 3D models: custom weapon models (Blender), free asset packs (KayKit Resource Bits, ammo/first-aid pack, plastic bottles).
+- UI: Wenrexa hologram UI and military icon packs.
+- Placeholder materials in `Assets/TestingMaterials/`.
+- Audio: none yet.
+
+---
+
+## 9. Must-have roadmap [Planned]
+All items start as **[Planned]**. More features will be added later.
+
+**January**
+1. Grenade system and usable items (see 4.5, 4.7, 4.8)
+2. Weapon attachment system
+   - 2.1 Magazine
+   - 2.2 Barrel
+   - 2.3 Optic
+   - 2.4 Handguard
+
+**February**
+1. Replace greybox environment models
+   - 1.1 Final 3D objects
+   - 1.2 Textures
+   - 1.3 Scene lighting setup
+2. Fog-of-war shader
+   - 2.1 Implemented for both players
+3. Main menu
+   - 3.1 Start button
+   - 3.2 Settings button
+   - 3.3 Quit button
+4. In-game HUD for both players
+
+**March**
+1. Main inventory (stash)
+2. Crafting system using materials
+3. Map exit zone
+   - 3.1 Countdown starts when a player enters
+   - 3.2 When it ends, the run finishes successfully
+   - 3.3 Save the state of the collected inventory
+
+**April**
+1. Audio
+   - 1.1 SFX
+   - 1.2 Music
+2. Script for procedural generation / assembling rooms
+3. Pause menu
+   - 3.1 Opens with Esc/Start
+
+**May**
+1. Graphics quality settings
+2. Language switching (CZ / EN)
+3. Turn the test room into a tutorial room
+
+---
+
+## 10. Open questions
+- Story.
+
+---
+
+## 11. Changelog
+- **2026-12-17:** First version, documenting the prototype as it exists in the code.
+- **2026-12-17:** Genre set to extraction shooter; extraction added to the core loop as [Planned].
+- **2026-12-17:** Aim assist (mouse and gamepad) added as [Planned] (section 2.2).
+- **2026-12-17:** Added the must-have roadmap (January to May, section 9).
+- **2026-12-17:** Answered open questions: extraction (1.1), loot and death (1.2), aim assist (2.2), co-op death (2.4), crafting (4.4), consumable slots (4.5), enemy loot (5.2), setting (7). All [Planned].
+- **2026-12-17:** Red outline for items that cannot be picked up added as [Planned] (section 4.6).
+- **2026-12-17:** Added throwables (4.7), consumables (4.5), quick-use slots for both (4.8) and explosion noise (5.3). All [Planned].
+- **2026-12-17:** Red outline for items that cannot be picked up implemented (section 4.6): full inventory turns the outline red.
+- **2026-12-17:** Code: item type `Trowable` renamed to `Throwable` (section 4.1); no behaviour change.
+- **2026-12-17:** Quick-use slots implemented (section 4.8): four new input actions, selection and swapping per player, hotbar shows selection and total amount. Use keys are wired in 4.5 and 4.7.
+- **2026-12-17:** Consumables implemented (section 4.5): medkits and adrenaline shot usable from the quick-use slot, use time interrupted by damage, no shooting while using. Revive injection added as an item, not usable until 2.4.
+- **2026-12-17:** Throwing implemented (section 4.7) with the frag grenade; explosion noise loudness added (section 5.3).
+- **2026-12-17:** Noise-maker and molotov implemented (section 4.7).
+- **2026-12-17:** Fix (section 4.3): the second player to join could not control their inventory screen; each player prefab's PlayerInput now uses its own UI input module.
+- **2026-12-17:** Molotov model (section 4.7): low-poly glass bottle from Blender, used for the thrown molotov and its pickup.
+- **2026-12-17:** Molotov inventory icon (section 4.7).
+- **2026-12-17:** Frag grenade and noise-maker models and inventory icons (section 4.7).
+- **2026-12-17:** Throwable pickups are standalone prefabs instead of `SmallHeal` variants; test pickups in `TestingArea` re-placed (section 4.7).
+- **2026-12-17:** Molotov, frag grenade and noise-maker models doubled in size (pickups and thrown projectiles) (section 4.7).
+- **2026-12-18:** Throwing changed to a toggle (section 4.7, 2.5): Throw starts/cancels aiming, Fire charges and throws. Thrown items spin in flight.
+- **2026-12-18:** Fix (section 4.7): full-charge throws on gamepad were weak because releasing RT restarted the charge.
+- **2026-12-18:** Shotguns implemented (section 3.5): the Benelli M4 fires 8 pellets per shot, 30 damage each, short range. New `Shotgun` and `ShotgunData` classes inherit from `Weapon` / `WeaponData`.

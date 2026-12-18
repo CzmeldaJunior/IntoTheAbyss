@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ea3284f12f6611448e2785714e1fee8, type: 3}
+  m_Name: FragGrenade
+  m_EditorClassIdentifier: Assembly-CSharp::ThrowableData
+  itemId: 
+  itemName: frag_grenade
+  description: Explodes 3 s after it is thrown. Hurts everyone nearby, players too.
+  icon: {fileID: -5407366175986363271, guid: da98220601af77f4ea8b1073d41f4e93, type: 3}
+  prefab: {fileID: 5950031139734484534, guid: eb55b2786ac14b54b85511f7e84c0818, type: 3}
+  stackSize: 3
+  itemType: 1
+  canSpawnMultiple: 0
+  effect: 0
+  projectilePrefab: {fileID: 2928058391203672927, guid: 631ec5b50a39c2d44aead397615def18, type: 3}
+  minThrowDistance: 3
+  maxThrowDistance: 15
+  chargeTime: 1
+  fuseTime: 3
+  spin: 360
+  triggerOnImpact: 0
+  radius: 4
+  damage: 80
+  noiseLoudness: 2
+  effectDuration: 0
+  effectInterval: 0

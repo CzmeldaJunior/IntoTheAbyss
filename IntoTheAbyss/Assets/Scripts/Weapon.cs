@@ -1,0 +1,203 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+public class Weapon : MonoBehaviour
+{
+    [SerializeField]
+    protected WeaponData _weaponData;
+    [SerializeField]
+    private AmmoManager _ammoManager;
+    public Transform firePoint;
+    public GameObject bulletHole;
+    public TrailRenderer bulletTrail;
+    public ParticleSystem impactParticle;
+
+    public event Action<float> OnReloadProgress;
+    public event Action OnNoAmmo;
+
+
+    private float bulletSpeed = 150f;
+    private float _verticalSpreadCoeficent = 10f;
+
+    private string _weaponName;
+    protected float _damage;
+    private float _reloadTime;
+    private float _fireRate;
+    private int _magazineSize;
+    protected float _range;
+    protected float _spread;
+
+    private bool _isSupressed;
+
+    private AmmoType _ammoType;
+
+    public int currentAmmo;
+    bool _isReloading;
+    float _fireTime;
+
+
+
+    protected virtual void Awake()
+    {
+        _weaponName = _weaponData.itemName;
+        _damage = _weaponData.damage;
+        _reloadTime = _weaponData.reloadTime;
+        _fireRate = _weaponData.fireRate;
+        _magazineSize = _weaponData.magazineSize;
+        _range = _weaponData.range;
+        _spread = _weaponData.spread;
+        _ammoType = _weaponData.ammoType;
+    }
+
+    private void OnEnable()
+    {
+        _ammoManager = GetComponentInParent<AmmoManager>();
+    }
+
+    private void OnDisable()
+    {
+        _isReloading = false;
+    }
+
+    public void Shoot()
+    {
+        if (currentAmmo <= 0 || _isReloading || Time.time < _fireTime) return;
+
+        _fireTime = Time.time + _fireRate;
+
+        ShootingLogic();
+
+        if (!_isSupressed)
+        {
+            NoiseSystem.EmitSound(firePoint.position);
+        }
+
+        currentAmmo--;
+    }
+
+    public void Reload()
+    {
+        if (_isReloading || currentAmmo >= _magazineSize) return;
+
+        if (_ammoManager.GetAmmo(_ammoType) <= 0)
+        {
+            OnNoAmmo?.Invoke();
+            return;
+        }
+
+        StartCoroutine(ReloadRoutine());
+    }
+
+    private IEnumerator ReloadRoutine()
+    {
+        _isReloading = true;
+
+        float elapsed = 0;
+
+        while (elapsed < _reloadTime)
+        {
+            elapsed += Time.deltaTime;
+
+            OnReloadProgress?.Invoke(elapsed / _reloadTime);
+
+            yield return null;
+        }
+
+        int neededAmmo = _magazineSize - currentAmmo;
+
+        int ammoRemoved = _ammoManager.RemoveAmmo(_ammoType, neededAmmo);
+
+        currentAmmo += ammoRemoved;
+
+        _isReloading = false;
+
+        OnReloadProgress?.Invoke(1f);
+    }
+
+    protected virtual void ShootingLogic()
+    {
+        FireRay(GetSpreadDirection());
+    }
+
+    //nahodny smer strely v ramci spreadu (vertikalni spread je _verticalSpreadCoeficent-krat mensi)
+    protected Vector3 GetSpreadDirection()
+    {
+        float spreadX = Random.Range(-_spread, _spread);
+        float spreadY = Random.Range(-_spread / _verticalSpreadCoeficent, _spread / _verticalSpreadCoeficent);
+
+        Vector3 direction = firePoint.forward + firePoint.right * spreadX + firePoint.up * spreadY;
+
+        direction.Normalize();
+
+        return direction;
+    }
+
+    //jeden hitscan paprsek: raycast, damage, trail a impact
+    protected void FireRay(Vector3 direction)
+    {
+        Ray ray = new Ray(firePoint.position, direction);
+        RaycastHit hit;
+
+        Vector3 endPoint;
+
+        if (Physics.Raycast(ray, out hit, _range, ~0, QueryTriggerInteraction.Ignore))
+        {
+            Debug.Log("Hit" + hit.collider.name);
+
+            if(hit.collider.TryGetComponent<IDamageable>(out var damageTarget))
+            {
+                damageTarget.TakeDamage(_damage);
+            }
+
+            //debug vizulizace
+            Debug.DrawRay(ray.origin, ray.direction * hit.distance, Color.red, 5f);
+
+            endPoint = hit.point;
+        }
+        else
+        {
+            Debug.DrawRay(ray.origin, ray.direction * _range, Color.green, 5f);
+
+            endPoint = ray.origin + ray.direction * 100f;
+        }
+
+        TrailRenderer trail = Instantiate(bulletTrail, firePoint.position, Quaternion.identity);
+        StartCoroutine(SpawnBulletTrail(trail, endPoint, hit));
+    }
+
+    private IEnumerator SpawnBulletTrail(TrailRenderer trail, Vector3 endPoint, RaycastHit hit)
+    {
+        Vector3 startPosition = trail.transform.position;
+        float distance = Vector3.Distance(startPosition, endPoint);
+        float traveled = 0f;
+
+        while (traveled < distance)
+        {
+            float frame = bulletSpeed * Time.deltaTime;
+            traveled += frame;
+
+            trail.transform.position = Vector3.Lerp(startPosition, endPoint, traveled / distance);
+
+            yield return null;
+        }
+
+        trail.transform.position = endPoint;
+
+        if (hit.collider != null)
+        {
+            GameObject impactBulletHole = Instantiate(bulletHole, hit.point + hit.normal * 0.01f, Quaternion.LookRotation(hit.normal));
+
+            ParticleSystem impactParticles = Instantiate(impactParticle, hit.point - new Vector3(0, 0, 0.01f), Quaternion.LookRotation(hit.normal));
+
+            impactParticles.Play();
+
+            Destroy(impactParticles.gameObject, 3f);
+
+            Destroy(impactBulletHole.gameObject, 10f);
+        }
+            Destroy(trail.gameObject, 2f);
+        
+    }
+}

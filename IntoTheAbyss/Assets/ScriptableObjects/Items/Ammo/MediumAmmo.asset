@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33f4e05b217bb5d4c8d3038ff6d75aae, type: 3}
+  m_Name: MediumAmmo
+  m_EditorClassIdentifier: Assembly-CSharp::AmmoData
+  itemId: 
+  itemName: medium_ammo
+  description: 
+  icon: {fileID: -8051459782958451447, guid: b8a32117026e47544b377cadc02e377e, type: 3}
+  prefab: {fileID: 5479534491031219835, guid: 2b5118ebffebf6f4ca43d68fee29b728, type: 3}
+  stackSize: 30
+  itemType: 4
+  canSpawnMultiple: 1
+  ammoType: 1
