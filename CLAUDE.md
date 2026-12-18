@@ -37,6 +37,13 @@ Rules for Claude (and any AI assistant) working on **Into the Abyss**.
 - Scenes (`.unity`) and prefabs (`.prefab`) are YAML: never hand-edit them as text.
 - Inspector work (adding components, assigning references, wiring PlayerInput events, creating ScriptableObject assets) is done by Claude through the open Unity Editor (Unity CLI `unity command script eval`, using `PrefabUtility` / `SerializedObject` / `AssetDatabase`), not left to the designer. Do it on the feature branch, commit it separately, verify that references are set, and list what was changed in the report.
 - When a feature adds new items or objects to try out, also place a few test instances in `TestingArea.unity` through the Editor (e.g. pickups under `Loot`), so the feature can be tested right away.
+- **New models (almost always):** save the model and its textures/materials in `Assets/Models/<Name>/`, then put it in a scene, **unpack** it (no link to the model file left), set it up and save it as a prefab in the matching `Assets/Prefabs/` subfolder (`Ammo`, `Consumable`, `Crafting_Mat`, `Throwable`, `Weapons`). If a model seems to need a different setup, say so in the plan.
+- **Pickup prefab structure** (reference: `Assets/Prefabs/Ammo/HeavyAmmo.prefab`): everything sits on **one root object**, with no nested model object:
+  - Name = item name, tag `Untagged`, layer `Interact`, position and rotation 0; set the size with the root scale.
+  - `MeshFilter` + `MeshRenderer` with the model's mesh and its URP/Lit material.
+  - `WorldItem` with `Item Data` set to the item's ScriptableObject and `Amount` 0.
+  - `BoxCollider` with `Is Trigger` on, fitted to the mesh.
+  - `Outline`, component **disabled** (Outline All, white, width 5, Precompute Outline off).
 - If the Editor is not running, start it yourself with the Unity CLI (`unity open <path to the IntoTheAbyss/ folder>`) and wait until `unity status` says ready. Only if a change still cannot be done through the Editor API, describe the exact Inspector steps for the designer.
 - Claude may open Unity and Blender on its own (GUI, headless/CLI, or through their MCP servers) whenever the work needs them, without asking the designer for permission. This does not cover playtests (next rule).
 - Ask the designer before conducting a playtest (entering Play Mode or driving the game in the Editor). Compiling to check for errors does not need asking.
