@@ -38,6 +38,7 @@ Rules for Claude (and any AI assistant) working on **Into the Abyss**.
 - Inspector work (adding components, assigning references, wiring PlayerInput events, creating ScriptableObject assets) is done by Claude through the open Unity Editor (Unity CLI `unity command script eval`, using `PrefabUtility` / `SerializedObject` / `AssetDatabase`), not left to the designer. Do it on the feature branch, commit it separately, verify that references are set, and list what was changed in the report.
 - When a feature adds new items or objects to try out, also place a few test instances in `TestingArea.unity` through the Editor (e.g. pickups under `Loot`), so the feature can be tested right away.
 - If the Editor is not running, start it yourself with the Unity CLI (`unity open <path to the IntoTheAbyss/ folder>`) and wait until `unity status` says ready. Only if a change still cannot be done through the Editor API, describe the exact Inspector steps for the designer.
+- Claude may open Unity and Blender on its own (GUI, headless/CLI, or through their MCP servers) whenever the work needs them, without asking the designer for permission. This does not cover playtests (next rule).
 - Ask the designer before conducting a playtest (entering Play Mode or driving the game in the Editor). Compiling to check for errors does not need asking.
 - Do not touch `Library/`, `Temp/`, `Logs/`, `UserSettings/` (ignored by git).
 - Third-party folders (`QuickOutline/`, `TextMesh Pro/`, `UI/Downloads/`, `Models/KayKit_*`) are not ours: do not modify them.
