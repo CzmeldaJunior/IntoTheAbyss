@@ -80,7 +80,7 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 | Interact | Pick up the highlighted item |
 | ToggleInventory | Open/close the inventory (switches to the UI action map) |
 | SwapThrowable | Select the next throwable (T / D-pad right) |
-| Throw | Press to start aiming a throwable, press again to cancel (G / RB). While aiming, hold Fire to charge and release Fire to throw |
+| Throw | Press to start aiming a throwable, press again to cancel (G / RB). While aiming, Look moves the landing point and Fire throws |
 | SwapConsumable | Select the next consumable (C / D-pad left) |
 | UseConsumable | Use the selected consumable (Q / Y) |
 
@@ -203,16 +203,20 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 ### 4.7 Throwables [Implemented] (roadmap: January)
 - Throwables: frag grenade, noise-maker and molotov.
 - **Throwable slot:** see 4.8. The throwable slot shows which throwable will be thrown.
-- Press the throw button to aim, hold Fire to charge (farther), release Fire to throw; press the throw button again to cancel. The throw arc is shown while aiming.
+- Press the throw button to aim, move the landing point with the mouse or right stick, press Fire to throw; press the throw button again to cancel. The throw arc and the impact area are shown while aiming.
 - The fuse starts when the throwable is thrown.
 - Explosions and molotov fire hurt **both players** (friendly fire), not only enemies.
 - Explosions alert enemies from farther away than gunshots (see 5.3).
 - **How it works now:**
-  - Press Throw to start aiming: a white arc shows where it will fly (at first the shortest throw). While aiming, **Fire does not shoot**: hold Fire (left mouse / RT) to charge, from `minThrowDistance` to `maxThrowDistance` over `chargeTime` seconds, and release Fire to throw.
+  - Press Throw to start aiming. While aiming, **Fire does not shoot**: pressing Fire (left mouse / RT) throws at once. After the throw the gun does not shoot until Fire is released and pressed again.
+  - **Landing point, mouse:** it follows the cursor on the ground.
+  - **Landing point, gamepad:** it starts in front of the player, halfway between the shortest and longest throw. The right stick moves it (12 m/s at full tilt) and it stays where it is on the ground when the stick is released. The player turns to face it.
+  - The landing point always stays between `minThrowDistance` and `maxThrowDistance` from the player, also while the player walks.
+  - **Arc and impact marker:** a green arc shows the flight, and an orange-red marker on the ground shows where it lands. The outer ring of the marker is the real effect `radius`; the noise-maker has no radius and gets a small 0.5 m marker. If something (a wall, an enemy) is in the way, the arc stops there and the marker is shown on the ground below. Each player has their own arc and marker.
   - Press Throw again while aiming to **cancel**: nothing is thrown or used up.
-  - A charge that is running is never restarted until the throw or cancel (an analog trigger sends an extra press while being released).
+  - **Landing:** throwables with a fuse (frag grenade, noise-maker) keep only `landingSpeedKept` (15%) of their speed at the first ground hit and roll only a little, so they go off close to the marker.
   - **Spin:** a thrown item tumbles end over end in the throw direction at `spin` degrees per second, randomly 20% faster or slower each throw (frag grenade and noise-maker 360, molotov 540).
-  - It is thrown where the player is facing (mouse cursor or right stick), at a 45 degree angle.
+  - It is thrown at a 45 degree angle (steeper if the landing point is higher than the player's hand) with exactly the speed needed to reach the landing point.
   - One item is taken from the backpack when it is thrown.
   - Cannot aim or throw while using a consumable, and cannot use a consumable while aiming.
   - Thrown items are physics objects (they bounce and roll) and do not collide with the player who threw them.
@@ -227,7 +231,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - Like the molotov, both are shown at four times real size (frag grenade about 0.34 m, noise-maker about 0.55 m tall) and set as `projectilePrefab` and `icon` in their `ThrowableData` assets.
   - The three throwable pickups (`Molotov.prefab`, `FragGrenade.prefab`, `NoiseMaker.prefab`) are standalone prefabs (no longer variants of `SmallHeal`): an unrotated root on the Interact layer holding `WorldItem`, a trigger `BoxCollider` fitted to the model and `Outline`. Each is a single object: the mesh sits on the root, at scale 4. The thrown `<Name>Projectile.prefab` roots are also at scale 4.
   - Values live in the `ThrowableData` assets (`Assets/ScriptableObjects/Items/Throwable/`).
-- Code: `ThrowController.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`, `WeaponInput.cs` (Fire charges and throws while aiming).
+- Code: `ThrowController.cs`, `ImpactMarker.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`, `WeaponInput.cs` (Fire throws while aiming), `PlayerInput.cs` (mouse / right stick move the landing point).
 
 ### 4.8 Quick-use slots [Implemented] (roadmap: January)
 - There are **two slots**: one for **throwables** and one for **consumables**.
@@ -372,3 +376,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-18:** Fix (section 4.7): full-charge throws on gamepad were weak because releasing RT restarted the charge.
 - **2026-12-18:** Shotguns implemented (section 3.5): the Benelli M4 fires 8 pellets per shot, 30 damage each, short range. New `Shotgun` and `ShotgunData` classes inherit from `Weapon` / `WeaponData`.
 - **2026-12-18:** New ammo type: shotgun shells (sections 3.4, 3.5, 4.2) with its own model, pickup and icon. The Benelli M4 uses shells instead of Heavy ammo; Heavy ammo is currently unused. Code: `AmmoData.cs`, `AmmoManager.cs`.
+- **2026-12-19:** Throwable aiming redesigned (sections 2.5, 4.7): the mouse or right stick moves the landing point, Fire throws at once (no more charging, `chargeTime` removed), green arc and impact marker. Frag grenade and noise-maker roll much less after landing.
