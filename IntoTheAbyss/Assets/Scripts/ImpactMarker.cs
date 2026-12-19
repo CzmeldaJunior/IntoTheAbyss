@@ -113,7 +113,8 @@ public class ImpactMarker : MonoBehaviour
 
         for (int i = 0; i < 4; i++)
         {
-            _colors.Add(color);
+            // Mesh colors are not converted to the linear color space on their own.
+            _colors.Add(color.linear);
         }
 
         _triangles.Add(start);
