@@ -12,30 +12,35 @@ public class WeaponInput : MonoBehaviour
 
     bool _isFiring;
 
+    // GDD 4.7: after a throw the gun stays quiet until Fire is released.
+    private bool _waitForFireRelease;
+
     public void OnFire(InputAction.CallbackContext context)
     {
-        // GDD 4.7: while aiming a throwable, Fire charges (hold) and throws (release) instead of shooting.
+        if (context.canceled)
+        {
+            _isFiring = false;
+            _waitForFireRelease = false;
+            return;
+        }
+
+        // GDD 4.7: while aiming a throwable, pressing Fire throws it instead of shooting.
         if (IsAimingThrowable())
         {
-            if (context.started)
-            {
-                _throwController.StartCharge();
-            }
-            if (context.canceled)
+            // 'performed' = really pressed; 'started' already comes from lightly touching RT.
+            if (context.performed)
             {
                 _isFiring = false;
-                _throwController.ReleaseThrow();
+                _waitForFireRelease = true;
+                _throwController.Throw();
             }
             return;
         }
 
-        if (context.started)
+        // An analog trigger (RT) sends 'started' again while being released after a throw.
+        if (context.started && !_waitForFireRelease)
         {
             _isFiring = true;
-        }
-        if (context.canceled)
-        {
-            _isFiring = false;
         }
     }
 

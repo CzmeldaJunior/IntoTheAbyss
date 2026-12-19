@@ -43,7 +43,7 @@ public class QuickUseInput : MonoBehaviour
     // GDD 4.7: Throw button toggles aiming.
     public void OnThrow(InputAction.CallbackContext context)
     {
-        // Press to start aiming, press again to cancel. Fire charges and throws (WeaponInput).
+        // Press to start aiming, press again to cancel. Fire throws (WeaponInput).
         if (context.performed)
         {
             _throwController.ToggleAim();

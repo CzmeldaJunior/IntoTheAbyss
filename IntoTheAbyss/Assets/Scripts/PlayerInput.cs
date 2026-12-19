@@ -13,6 +13,9 @@ public class PlayerInput : MonoBehaviour, IDamageable
     [SerializeField]
     private InteractionManager _interactionManager;
 
+    // GDD 4.7: while aiming a throwable, Look moves its landing point.
+    private ThrowController _throwController;
+
     //----Little patch----
 
     [SerializeField]
@@ -52,6 +55,7 @@ public class PlayerInput : MonoBehaviour, IDamageable
         _characterController = GetComponent<CharacterController>();
         _inputSystemPlayerInput = GetComponent<UnityEngine.InputSystem.PlayerInput>();
         _mainCamera = Camera.main;
+        _throwController = GetComponent<ThrowController>();
 
         _currentHp = maxHp;
     }
@@ -122,9 +126,38 @@ public class PlayerInput : MonoBehaviour, IDamageable
     }
     private void LookHandelerGamepad()
     {
+        if (IsAimingThrowable())
+        {
+            AimThrowableGamepad();
+            return;
+        }
+
         if (_lookInput.sqrMagnitude < 0.1f) return;
 
         Vector3 lookDirection = new Vector3(_lookInput.x, 0, _lookInput.y);
+
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(lookDirection), 0.10f);
+    }
+
+    private bool IsAimingThrowable()
+    {
+        if (_throwController == null) return false;
+
+        return _throwController.IsAiming;
+    }
+
+    // GDD 4.7: the right stick moves the landing point and the player turns to face it.
+    private void AimThrowableGamepad()
+    {
+        if (_lookInput.sqrMagnitude >= 0.1f)
+        {
+            _throwController.MoveLandingPoint(_lookInput);
+        }
+
+        Vector3 lookDirection = _throwController.LandingPoint - transform.position;
+        lookDirection.y = 0;
+
+        if (lookDirection.sqrMagnitude < 0.01f) return;
 
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(lookDirection), 0.10f);
     }
@@ -140,6 +173,11 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
         if (Physics.Raycast(ray, out hit, 100f, _groundMask))
         {
+            if (IsAimingThrowable())
+            {
+                _throwController.SetLandingPoint(hit.point);
+            }
+
             Vector3 lookDirection = hit.point - transform.position;
             lookDirection.y = 0;
             

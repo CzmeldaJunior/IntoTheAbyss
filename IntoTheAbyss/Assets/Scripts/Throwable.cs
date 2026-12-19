@@ -15,6 +15,14 @@ public class Throwable : MonoBehaviour
 
     private ThrowableData _data;
     private bool _triggered;
+    private bool _landed;
+
+    // Slows rolling after landing so the throwable stays close to the impact marker.
+    private const float LandedLinearDamping = 2f;
+    private const float LandedAngularDamping = 4f;
+
+    // Surfaces at least this level count as ground, steeper ones as walls.
+    private const float GroundNormalY = 0.5f;
 
     // Each throw spins a little faster or slower so it does not look mechanical.
     private const float SpinVariation = 0.2f;
@@ -53,6 +61,22 @@ public class Throwable : MonoBehaviour
         {
             Trigger();
         }
+        else if (!_landed && collision.GetContact(0).normal.y > GroundNormalY)
+        {
+            Land();
+        }
+    }
+
+    // GDD 4.7: loses most of its speed at the first ground hit.
+    private void Land()
+    {
+        _landed = true;
+
+        Rigidbody body = GetComponent<Rigidbody>();
+        body.linearVelocity *= _data.landingSpeedKept;
+        body.angularVelocity *= _data.landingSpeedKept;
+        body.linearDamping = LandedLinearDamping;
+        body.angularDamping = LandedAngularDamping;
     }
 
     private void Trigger()
