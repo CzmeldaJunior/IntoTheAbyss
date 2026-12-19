@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dd1a999c11e7b8845a6991b02e232996, type: 3}
-  m_Name: ReviveInjection
+  m_Name: CprMachine
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
   itemId: 
-  itemName: revive_injection
-  description: Revives a downed partner. Not usable yet (needs GDD 2.4).
-  icon: {fileID: -808869996575282060, guid: be892afe2f8edf04f8ee1a60b0c29e1c, type: 3}
-  prefab: {fileID: 4122728874976171657, guid: 09390a11559c80149a94f085ee18b3f2, type: 3}
-  stackSize: 2
+  itemName: cpr_machine
+  description: Chest-compression machine. Revives a downed partner. Not usable yet (needs GDD 2.4).
+  icon: {fileID: 21300000, guid: cda52a4f2459a134fad0bdfe046b9964, type: 3}
+  prefab: {fileID: 6424995660436264765, guid: 37e01be5d0f138442bf7b6769307b2e1, type: 3}
+  stackSize: 1
   itemType: 0
   canSpawnMultiple: 0
   healthAdd: 0

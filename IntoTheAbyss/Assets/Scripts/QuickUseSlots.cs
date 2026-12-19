@@ -55,10 +55,20 @@ public class QuickUseSlots : MonoBehaviour
         {
             if (item == null || item.itemData == null || item.amount <= 0) continue;
             if (item.itemData.itemType != type) continue;
+            if (IsInventoryOnly(item.itemData)) continue;
             if (list.Contains(item.itemData)) continue;
 
             list.Add(item.itemData);
         }
+    }
+
+    // GDD 4.5: the CPR machine is applied through the Revive prompt at a downed partner,
+    // so it stays in the inventory and never shows in the quick-use slot.
+    private bool IsInventoryOnly(ItemData itemData)
+    {
+        ConsumableData consumable = itemData as ConsumableData;
+
+        return consumable != null && consumable.effect == ConsumableEffect.Revive;
     }
 
     // Keep the current selection while the player still has it, otherwise select the first one.

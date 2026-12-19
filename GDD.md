@@ -65,7 +65,9 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 ### 2.4 Co-op death [Planned]
 - A player who reaches 0 HP goes down instead of dying straight away.
 - A downed player can be revived by the other player, with no time limit.
-- A downed player can be dragged to an extraction spot or to safety.
+- Reviving needs a **CPR machine** (see 4.5). It is the only way to revive.
+- **Revive prompt:** when a player who carries a CPR machine goes near the downed partner, a "Revive" prompt appears. Pressing it (Interact) starts attaching the machine.
+- A downed player can be dragged to an extraction spot or to safety, but not while a CPR machine is running on them.
 
 ### 2.5 Controls [Implemented]
 Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and **UI**.
@@ -140,7 +142,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Weapon | [Implemented] |
 | Ammo | [Implemented] |
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
-| Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). Revive injection not usable yet |
+| Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). CPR machine not usable yet |
 | Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
 | Attachment | [Planned]: type exists, no items or code |
 
@@ -159,7 +161,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Plastic | Material | 40 | |
 | Scrap metal | Material | 30 | |
 | Adrenaline shot | Consumable | 3 | 1.5x movement speed for 8 s, 1 s to use |
-| Revive injection | Consumable | 2 | [Partial] Item exists; cannot be used until downed players (2.4) exist. 3 s to use |
+| CPR machine | Consumable | 1 | [Partial] Item, model and pickup exist; reviving needs downed players (2.4). 3 s to attach, then runs on its own for 10 s (see 4.5). Inventory only, not in the quick-use slot |
 | Frag grenade | Throwable | 3 | 80 damage in a 4 m radius, 3 s fuse, heard 2x as far as a gunshot |
 | Noise-maker | Throwable | 3 | After 1 s, a gunshot-loud noise every 1 s for 6 s where it lies |
 | Molotov | Throwable | 3 | Breaks on impact: fire with a 2.5 m radius, 10 damage per second (ticks every 0.5 s) for 6 s |
@@ -180,10 +182,19 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - Materials are crafted into weapon mods, medkits, grenades and similar items.
 
 ### 4.5 Consumables [Partial] (roadmap: January)
-- Consumables: basic medkit, advanced medkit, adrenaline shot (speeds the player up) and revive injection.
+- Consumables: basic medkit, advanced medkit, adrenaline shot (speeds the player up) and CPR machine.
 - **Consumable slot:** see 4.8. The consumable slot shows which consumable will be used.
 - **Using a consumable** takes a short time and is interrupted if the player takes damage, so healing mid-fight is a risk.
-- The **revive injection** is used on a downed partner (see 2.4).
+- **CPR machine** [Partial]: item, model and icon exist, reviving is [Planned] (replaces the revive injection): a chest-compression machine that revives a downed partner (see 2.4) by itself.
+  - **Inventory only:** [Implemented]. It never shows in the consumable quick-use slot and cannot be used from it.
+  - **Applying:** go near the downed partner and press the "Revive" prompt (see 2.4).
+  - **Attaching:** after pressing, stay next to the partner for 3 s. The player cannot shoot during this. Taking damage or moving away cancels it, and the machine is not used up.
+  - **Running:** it then works on its own for 10 s. The other player is free to move and fight. A progress circle above the downed player shows the time left.
+  - **Noise:** it makes noise that attracts nearby enemies, so the partner has to be defended.
+  - **Interruption:** an enemy hit on the downed player pauses the machine for 2 s. Progress is never lost. The downed player cannot be dragged while it runs.
+  - **Completion:** the player gets up with 30 HP and the machine is used up.
+  - **Both down:** a machine that is already running keeps going, so it can still save the run.
+  - **Stack size:** 1, because it is bulky and powerful.
 - Stack sizes are configured later.
 - **How it works now:**
   - Press UseConsumable to use the consumable selected in the quick-use slot. A progress circle fills while using (like reloading).
@@ -195,7 +206,9 @@ Stackable world pickups spawn with a random amount of 1 to 19.
     - Advanced medkit: large paramedic pack with a slanted pocket, handle and a white six-pointed medical star, about 1.1 m long, 1,788 triangles (`Assets/Models/AdvancedMedkit/`, pickup `MedKit.prefab`).
   - **Medkit inventory icons:** renders of the same models, `BasicMedkit.png` and `AdvancedMedkit.png` in `Assets/UI/InventorySprites/`, set as `icon` in `HealKit.asset` and `Medkit.asset`.
   - Adrenaline multiplies movement speed by `speedMultiplier` for `effectDuration` seconds. Using another one restarts the timer (no stacking).
-  - Revive injection: [Planned]. It exists as an item but cannot be used until 2.4 (co-op death) is implemented.
+  - CPR machine: can be picked up and carried, but reviving is [Planned] and needs 2.4 (co-op death). Item: `CprMachine.asset` (effect `Revive`).
+  - **CPR machine model:** a low-poly chest-compression arch (made in Blender, 1072 triangles, `Assets/Models/CprMachine/`): dark back board with a grey pad, light grey arch with dark joints, orange feet and trim, control panel with a green screen, piston with a suction cup. One mesh, so the piston does not move yet. The pickup `CprMachine.prefab` is a standalone single object (mesh on the root, scale 1.4, about 0.9 m wide).
+  - **CPR machine inventory icon:** a render of the same model: `Assets/UI/InventorySprites/CprMachine.png`.
   - Values (`effect`, `useTime`, `healthAdd`, `speedMultiplier`, `effectDuration`) live in the `ConsumableData` assets. `staminaAdd` is unused (there is no stamina).
   - **Adrenaline model:** a low-poly auto-injector pen (made in Blender, 504 triangles, `Assets/Models/Adrenaline/`): light grey body, dark collar and clip, blue button, amber liquid window, orange band. The pickup `Adrenaline.prefab` is a standalone single object like the throwable pickups (mesh on the root, scale 4, about 0.6 m long) and lies on the ground with the window facing up.
   - **Adrenaline inventory icon:** a render of the same model: `Assets/UI/InventorySprites/Adrenaline.png`, set as `icon` in `Adrenaline.asset`. It is shown in the inventory and the consumable quick-use slot.
@@ -242,6 +255,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 
 ### 4.8 Quick-use slots [Implemented] (roadmap: January)
 - There are **two slots**: one for **throwables** and one for **consumables**.
+- The **CPR machine** is a consumable but is left out of the consumable slot (see 4.5).
 - The slots **do not hold items**. They only show an item type the player has in the inventory; using it takes one from the inventory.
 - Each slot has its **own swap keybind** (cycles through the matching items in the inventory) and its **own use keybind**.
 - That is four keybinds in total: swap throwable, use (throw) throwable, swap consumable, use consumable. All four need keyboard + mouse and gamepad bindings.
@@ -390,3 +404,5 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-19:** New models, pickups and inventory icons for the basic and advanced medkit (section 4.5). Healing values unchanged.
 - **2026-12-19:** Adrenaline shot model, pickup and inventory icon (section 4.5); it no longer uses the basic medkit's model and icon.
 - **2026-12-19:** Fix (section 6): the hotbar and inventory overlapped on screens wider than 16:9; the player UI now scales by the tighter screen side.
+- **2026-12-19:** CPR machine replaces the revive injection (sections 2.4, 4.1, 4.2, 4.5), [Planned]: attached to a downed partner, revives them on its own while the other player defends. No code or assets changed yet.
+- **2026-12-19:** CPR machine item, model, pickup and icon added, replacing the revive injection (sections 4.2, 4.5). It stays in the inventory and is left out of the quick-use slot (section 4.8, `QuickUseSlots.cs`). Reviving through a "Revive" prompt is [Planned] (section 2.4).
