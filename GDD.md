@@ -93,7 +93,7 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 ### 3.1 How shooting works
 - Hitscan: a ray is fired from the weapon's fire point. Anything with `IDamageable` that is hit takes the weapon's damage.
 - **Blocked muzzle:** if something (a wall, an enemy) is between the player's body and the fire point, the shot hits that instead, so a long barrel cannot shoot through a wall the player stands against. For shotguns this applies to every pellet.
-- **Spread:** random horizontal offset up to `spread`; vertical offset is 10x smaller.
+- **Spread:** random horizontal offset up to `spread`; vertical offset is 10x smaller. Today `spread` is the same for every shot; [Planned]: it grows while firing (see 3.6).
 - **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
 - Visuals: bullet trail (a shot that hits nothing ends its trail at the weapon's `range`), bullet hole decal (10 s), impact particles.
 - Every unsuppressed shot emits **noise** (see 5.3). Suppressors exist as a flag in code but nothing sets it yet.
@@ -129,6 +129,37 @@ Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot
 - One shot still uses **1 ammo** (one shotgun shell, see 4.2), emits noise once and waits the normal delay between shots.
 - Short range (8) and wide spread: up close almost every pellet hits, so a full shot (8 x 30 = 240) one-shots a Walker (200 HP) at close range; further away fewer pellets land.
 - Data: `ShotgunData` (inherits `WeaponData`, adds `pelletCount`). Code: `Shotgun.cs` (inherits `Weapon`, overrides the shooting logic). The Benelli M4 prefab uses the `Shotgun` component.
+
+### 3.6 Bloom (growing spread) [Planned]
+- The first shot is almost dead centre. Every shot adds to the spread, up to a maximum.
+- **Recovery:** spread does not recover while the player keeps firing at full speed. It starts shrinking `bloomRecoveryDelay` seconds after the weapon could fire again, back down to the starting spread.
+- Each weapon keeps its own bloom, and it keeps recovering while the weapon is put away or reloading.
+- **Fire modes:** every weapon fires automatically while Fire is held, so one rule covers them all. Tapping slowly lets the spread recover.
+- **Shotguns:** the starting spread is the pellet fan, so the first shot is as wide as before. Fast follow-up shots widen the fan. One shot adds bloom once, not once per pellet.
+- **Moving** does not affect spread.
+- There is no other recoil: the weapon and the shared camera do not kick.
+- **Spread marks:** two small marks in front of the player, in the player's colour (player 1 amber, player 2 teal), show the current spread. They move apart while firing and fade out when the player stops. They work the same for mouse and gamepad, and each player has their own.
+
+| Weapon | Starting spread (`spread`) | Added per shot (`bloomPerShot`) | Maximum (`maxSpread`) | Recovery delay (s) (`bloomRecoveryDelay`) | Recovery per second (`bloomRecovery`) | Maximum reached on |
+|---|---|---|---|---|---|---|
+| Glock 17 | 0.005 | 0.015 | 0.08 | 0.1 | 0.3 | shot 6 (1.25 s) |
+| M45A1 | 0.005 | 0.02 | 0.09 | 0.1 | 0.3 | shot 6 (1.5 s) |
+| MP7 | 0.005 | 0.008 | 0.08 | 0.1 | 0.3 | shot 11 (3 s) |
+| AK-12 | 0.005 | 0.012 | 0.12 | 0.1 | 0.3 | shot 11 (1.5 s) |
+| M5 SCW | 0.005 | 0.01 | 0.12 | 0.1 | 0.3 | shot 13 (1.2 s) |
+| Benelli M4 | 0.325 | 0.04 | 0.445 | 0.1 | 0.3 | shot 4 (3 s) |
+| _TestGun_ | 0.005 | 0.015 | 0.1 | 0.1 | 0.3 | shot 8 (2.1 s) |
+| _TestRifle_ | 0.005 | 0.01 | 0.1 | 0.1 | 0.3 | shot 11 (1 s) |
+
+A spread of 0.05 means up to 0.5 m to either side at 10 m.
+
+**Attachments that change bloom** (part of the weapon attachment system, see 9):
+
+| Attachment | Effect | Lvl 1 | Lvl 2 | Lvl 3 |
+|---|---|---|---|---|
+| Foregrip | Spread added per shot | -10% | -15% | -20% |
+| Compensator | Starting and maximum spread (also tightens the shotgun's fan) | -15% | -25% | -35% |
+| Red dot | Recovery per second | +15% | +25% | +35% |
 
 ---
 
@@ -406,3 +437,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-19:** Fix (section 6): the hotbar and inventory overlapped on screens wider than 16:9; the player UI now scales by the tighter screen side.
 - **2026-12-19:** CPR machine replaces the revive injection (sections 2.4, 4.1, 4.2, 4.5), [Planned]: attached to a downed partner, revives them on its own while the other player defends. No code or assets changed yet.
 - **2026-12-19:** CPR machine item, model, pickup and icon added, replacing the revive injection (sections 4.2, 4.5). It stays in the inventory and is left out of the quick-use slot (section 4.8, `QuickUseSlots.cs`). Reviving through a "Revive" prompt is [Planned] (section 2.4).
+- **2026-12-19:** Bloom added as [Planned] (section 3.6): spread starts almost at zero, grows with every shot and recovers after firing stops; spread marks in front of the player; foregrip, compensator and red dot effects. No code or assets changed yet.
