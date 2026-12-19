@@ -1278,7 +1278,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpreadIndicator
   _weaponController: {fileID: 294701169449119812}
-  _color: {r: 1, g: 0.7, b: 0.2, a: 0.9}
+  _color: {r: 1, g: 0.32, b: 0, a: 0.9}
   _distance: 3
   _markLength: 0.5
   _markWidth: 0.12

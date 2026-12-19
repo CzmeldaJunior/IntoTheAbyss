@@ -23,7 +23,7 @@ MonoBehaviour:
   ammoType: 0
   damage: 25
   reloadTime: 0.8
-  fireRate: 0.3
+  fireRate: 0.08
   magazineSize: 30
   range: 15
   spread: 0.005

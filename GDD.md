@@ -115,7 +115,7 @@ Values from `Assets/ScriptableObjects/Items/Weapons/`.
 |---|---|---|---|---|---|---|---|
 | Glock 17 | Light | 20 | 0.25 | 12 | 2 | 30 | 0.005 |
 | M45A1 | Light | 30 | 0.3 | 7 | 3 | 30 | 0.005 |
-| MP7 | Light | 25 | 0.3 | 30 | 0.8 | 15 | 0.005 |
+| MP7 | Light | 25 | 0.08 | 30 | 0.8 | 15 | 0.005 |
 | AK-12 | Medium | 50 | 0.15 | 35 | 3.5 | 30 | 0.005 |
 | M5 SCW | Medium | 45 | 0.1 | 30 | 3.5 | 30 | 0.005 |
 | Benelli M4 | Shotgun shells | 30 | 1.0 | 8 | 5 | 8 | 0.325 |
@@ -138,13 +138,13 @@ Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot
 - **Shotguns:** the starting spread is the pellet fan, so the first shot is as wide as before. Fast follow-up shots widen the fan. One shot adds bloom once, not once per pellet.
 - **Moving** does not affect spread.
 - There is no other recoil: the weapon and the shared camera do not kick.
-- **Spread marks:** two small marks in front of the player, in the player's colour (player 1 amber, player 2 teal), show the current spread. They move apart while firing and fade out when the player stops. They work the same for mouse and gamepad, and each player has their own.
+- **Spread marks:** two small marks in front of the player, in the player's colour (player 1 orange, player 2 teal), show the current spread. They move apart while firing and fade out when the player stops. They work the same for mouse and gamepad, and each player has their own.
 
 | Weapon | Starting spread (`spread`) | Added per shot (`bloomPerShot`) | Maximum (`maxSpread`) | Recovery delay (s) (`bloomRecoveryDelay`) | Recovery per second (`bloomRecovery`) | Maximum reached on |
 |---|---|---|---|---|---|---|
 | Glock 17 | 0.005 | 0.015 | 0.08 | 0.1 | 0.3 | shot 6 (1.25 s) |
 | M45A1 | 0.005 | 0.02 | 0.09 | 0.1 | 0.3 | shot 6 (1.5 s) |
-| MP7 | 0.005 | 0.008 | 0.08 | 0.1 | 0.3 | shot 11 (3 s) |
+| MP7 | 0.005 | 0.008 | 0.08 | 0.1 | 0.3 | shot 11 (0.8 s) |
 | AK-12 | 0.005 | 0.012 | 0.12 | 0.1 | 0.3 | shot 11 (1.5 s) |
 | M5 SCW | 0.005 | 0.01 | 0.12 | 0.1 | 0.3 | shot 13 (1.2 s) |
 | Benelli M4 | 0.325 | 0.04 | 0.445 | 0.1 | 0.3 | shot 4 (3 s) |
@@ -441,3 +441,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-19:** CPR machine item, model, pickup and icon added, replacing the revive injection (sections 4.2, 4.5). It stays in the inventory and is left out of the quick-use slot (section 4.8, `QuickUseSlots.cs`). Reviving through a "Revive" prompt is [Planned] (section 2.4).
 - **2026-12-19:** Bloom added as [Planned] (section 3.6): spread starts almost at zero, grows with every shot and recovers after firing stops; spread marks in front of the player; foregrip, compensator and red dot effects. No code or assets changed yet.
 - **2026-12-19:** Bloom implemented (sections 3.1, 3.4, 3.6): all weapons have bloom values, and all except the Benelli M4 now start at a spread of 0.005; spread marks on both players. The attachment effects stay [Planned].
+- **2026-12-19:** MP7 fires faster: delay between shots 0.3 -> 0.08 s (sections 3.4, 3.6). Player 1's spread marks are a deeper orange instead of amber (section 3.6).
