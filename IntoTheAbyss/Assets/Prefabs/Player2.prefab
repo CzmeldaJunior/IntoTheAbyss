@@ -1356,8 +1356,8 @@ MonoBehaviour:
   _color: {r: 0.2, g: 0.85, b: 0.78, a: 0.9}
   _distance: 3
   _markLength: 0.5
-  _markWidth: 0.06
-  _minHalfGap: 0.06
+  _markWidth: 0.12
+  _minHalfGap: 0.1
   _fadeTime: 0.2
 --- !u!1 &4062880458204582052
 GameObject:

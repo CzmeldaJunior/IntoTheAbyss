@@ -93,7 +93,7 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 ### 3.1 How shooting works
 - Hitscan: a ray is fired from the weapon's fire point. Anything with `IDamageable` that is hit takes the weapon's damage.
 - **Blocked muzzle:** if something (a wall, an enemy) is between the player's body and the fire point, the shot hits that instead, so a long barrel cannot shoot through a wall the player stands against. For shotguns this applies to every pellet.
-- **Spread:** random horizontal offset up to `spread`; vertical offset is 10x smaller. Today `spread` is the same for every shot; [Planned]: it grows while firing (see 3.6).
+- **Spread:** random horizontal offset up to the current spread; vertical offset is 10x smaller. The current spread starts at `spread` and grows while firing (see 3.6).
 - **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
 - Visuals: bullet trail (a shot that hits nothing ends its trail at the weapon's `range`), bullet hole decal (10 s), impact particles.
 - Every unsuppressed shot emits **noise** (see 5.3). Suppressors exist as a flag in code but nothing sets it yet.
@@ -111,18 +111,18 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 ### 3.4 Weapon list
 Values from `Assets/ScriptableObjects/Items/Weapons/`.
 
-| Weapon | Ammo | Damage | Delay between shots (s) | Magazine | Reload (s) | Range | Spread |
+| Weapon | Ammo | Damage | Delay between shots (s) | Magazine | Reload (s) | Range | Starting spread |
 |---|---|---|---|---|---|---|---|
-| Glock 17 | Light | 20 | 0.25 | 12 | 2 | 30 | 0.05 |
-| M45A1 | Light | 30 | 0.3 | 7 | 3 | 30 | 0.05 |
-| MP7 | Light | 25 | 0.3 | 30 | 0.8 | 15 | 0.05 |
-| AK-12 | Medium | 50 | 0.15 | 35 | 3.5 | 30 | 0.05 |
-| M5 SCW | Medium | 45 | 0.1 | 30 | 3.5 | 30 | 0.05 |
+| Glock 17 | Light | 20 | 0.25 | 12 | 2 | 30 | 0.005 |
+| M45A1 | Light | 30 | 0.3 | 7 | 3 | 30 | 0.005 |
+| MP7 | Light | 25 | 0.3 | 30 | 0.8 | 15 | 0.005 |
+| AK-12 | Medium | 50 | 0.15 | 35 | 3.5 | 30 | 0.005 |
+| M5 SCW | Medium | 45 | 0.1 | 30 | 3.5 | 30 | 0.005 |
 | Benelli M4 | Shotgun shells | 30 | 1.0 | 8 | 5 | 8 | 0.325 |
-| _TestGun_ | Light | 10 | 0.3 | 12 | 2 | 30 | 0.1 |
-| _TestRifle_ | Medium | 20 | 0.1 | 35 | 3 | 50 | 0.035 |
+| _TestGun_ | Light | 10 | 0.3 | 12 | 2 | 30 | 0.005 |
+| _TestRifle_ | Medium | 20 | 0.1 | 35 | 3 | 50 | 0.005 |
 
-Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot (see 3.5). Test weapons are for development only.
+Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot (see 3.5). Test weapons are for development only. How the spread grows while firing is in 3.6.
 
 ### 3.5 Shotguns [Implemented]
 - A shotgun shot fires several **pellets** at once (`pelletCount`, 8 on the Benelli M4). Each pellet is its own hitscan ray with its own random spread (same spread rules as 3.1) and deals the weapon's full `damage`.
@@ -130,7 +130,7 @@ Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot
 - Short range (8) and wide spread: up close almost every pellet hits, so a full shot (8 x 30 = 240) one-shots a Walker (200 HP) at close range; further away fewer pellets land.
 - Data: `ShotgunData` (inherits `WeaponData`, adds `pelletCount`). Code: `Shotgun.cs` (inherits `Weapon`, overrides the shooting logic). The Benelli M4 prefab uses the `Shotgun` component.
 
-### 3.6 Bloom (growing spread) [Planned]
+### 3.6 Bloom (growing spread) [Implemented]
 - The first shot is almost dead centre. Every shot adds to the spread, up to a maximum.
 - **Recovery:** spread does not recover while the player keeps firing at full speed. It starts shrinking `bloomRecoveryDelay` seconds after the weapon could fire again, back down to the starting spread.
 - Each weapon keeps its own bloom, and it keeps recovering while the weapon is put away or reloading.
@@ -153,7 +153,9 @@ Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot
 
 A spread of 0.05 means up to 0.5 m to either side at 10 m.
 
-**Attachments that change bloom** (part of the weapon attachment system, see 9):
+Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndicator.cs` (spread marks, on both player prefabs; color, distance and size are set there).
+
+**Attachments that change bloom** [Planned] (part of the weapon attachment system, see 9):
 
 | Attachment | Effect | Lvl 1 | Lvl 2 | Lvl 3 |
 |---|---|---|---|---|
@@ -438,3 +440,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-19:** CPR machine replaces the revive injection (sections 2.4, 4.1, 4.2, 4.5), [Planned]: attached to a downed partner, revives them on its own while the other player defends. No code or assets changed yet.
 - **2026-12-19:** CPR machine item, model, pickup and icon added, replacing the revive injection (sections 4.2, 4.5). It stays in the inventory and is left out of the quick-use slot (section 4.8, `QuickUseSlots.cs`). Reviving through a "Revive" prompt is [Planned] (section 2.4).
 - **2026-12-19:** Bloom added as [Planned] (section 3.6): spread starts almost at zero, grows with every shot and recovers after firing stops; spread marks in front of the player; foregrip, compensator and red dot effects. No code or assets changed yet.
+- **2026-12-19:** Bloom implemented (sections 3.1, 3.4, 3.6): all weapons have bloom values, and all except the Benelli M4 now start at a spread of 0.005; spread marks on both players. The attachment effects stay [Planned].

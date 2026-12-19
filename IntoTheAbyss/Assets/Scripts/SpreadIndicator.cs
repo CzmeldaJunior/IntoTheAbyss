@@ -15,11 +15,11 @@ public class SpreadIndicator : MonoBehaviour
     [SerializeField]
     private float _markLength = 0.5f;
     [SerializeField]
-    private float _markWidth = 0.06f;
+    private float _markWidth = 0.12f;
 
     // Keeps the two marks apart when the spread is almost zero.
     [SerializeField]
-    private float _minHalfGap = 0.06f;
+    private float _minHalfGap = 0.1f;
 
     [SerializeField]
     private float _fadeTime = 0.2f;
