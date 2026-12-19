@@ -24,9 +24,9 @@ MonoBehaviour:
   projectilePrefab: {fileID: 5788084011473868757, guid: 40822e05f678afe46acc3c8e5215fedf, type: 3}
   minThrowDistance: 3
   maxThrowDistance: 15
-  chargeTime: 1
   fuseTime: 0
   spin: 540
+  landingSpeedKept: 0.15
   triggerOnImpact: 1
   radius: 2.5
   damage: 10
