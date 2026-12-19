@@ -26,4 +26,8 @@ MonoBehaviour:
   fireRate: 0.3
   magazineSize: 12
   range: 30
-  spread: 0.1
+  spread: 0.005
+  bloomPerShot: 0.015
+  maxSpread: 0.1
+  bloomRecoveryDelay: 0.1
+  bloomRecovery: 0.3

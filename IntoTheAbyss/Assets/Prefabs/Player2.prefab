@@ -797,6 +797,7 @@ GameObject:
   - component: {fileID: 8348859472594949532}
   - component: {fileID: 531521710191374853}
   - component: {fileID: 9025445655856576640}
+  - component: {fileID: 4841355291375608356}
   m_Layer: 3
   m_Name: Player2
   m_TagString: Untagged
@@ -1339,6 +1340,25 @@ MonoBehaviour:
   _quickUseSlots: {fileID: 1966798549285435042}
   _consumableUser: {fileID: 8348859472594949532}
   _throwController: {fileID: 531521710191374853}
+--- !u!114 &4841355291375608356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2857579407730572089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa8fdd05df18ff84998872b972423518, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpreadIndicator
+  _weaponController: {fileID: 294701169449119812}
+  _color: {r: 0.2, g: 0.85, b: 0.78, a: 0.9}
+  _distance: 3
+  _markLength: 0.5
+  _markWidth: 0.06
+  _minHalfGap: 0.06
+  _fadeTime: 0.2
 --- !u!1 &4062880458204582052
 GameObject:
   m_ObjectHideFlags: 0

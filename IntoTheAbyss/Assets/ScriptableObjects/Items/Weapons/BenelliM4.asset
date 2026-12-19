@@ -27,4 +27,8 @@ MonoBehaviour:
   magazineSize: 8
   range: 8
   spread: 0.325
+  bloomPerShot: 0.04
+  maxSpread: 0.445
+  bloomRecoveryDelay: 0.1
+  bloomRecovery: 0.3
   pelletCount: 8
