@@ -29,6 +29,16 @@ public class Weapon : MonoBehaviour
     protected float _range;
     protected float _spread;
 
+    // GDD 3.6: bloom
+    private float _bloomPerShot;
+    private float _maxBloom;
+    private float _bloomRecoveryDelay;
+    private float _bloomRecovery;
+
+    // Spread added by shooting, as it was right after the last shot.
+    private float _bloomAfterShot;
+    private float _bloomRecoveryStart;
+
     private bool _isSupressed;
 
     private AmmoType _ammoType;
@@ -49,6 +59,36 @@ public class Weapon : MonoBehaviour
         _range = _weaponData.range;
         _spread = _weaponData.spread;
         _ammoType = _weaponData.ammoType;
+
+        _bloomPerShot = _weaponData.bloomPerShot;
+        _maxBloom = Mathf.Max(0f, _weaponData.maxSpread - _weaponData.spread);
+        _bloomRecoveryDelay = _weaponData.bloomRecoveryDelay;
+        _bloomRecovery = _weaponData.bloomRecovery;
+    }
+
+    // GDD 3.6: spread the next shot will have.
+    public float CurrentSpread
+    {
+        get { return _spread + GetBloom(); }
+    }
+
+    public bool HasBloom
+    {
+        get { return GetBloom() > 0f; }
+    }
+
+    // Counted from time instead of in Update, so it also recovers while the weapon is put away.
+    private float GetBloom()
+    {
+        float recoveryTime = Mathf.Max(0f, Time.time - _bloomRecoveryStart);
+
+        return Mathf.Max(0f, _bloomAfterShot - recoveryTime * _bloomRecovery);
+    }
+
+    private void AddBloom()
+    {
+        _bloomAfterShot = Mathf.Min(GetBloom() + _bloomPerShot, _maxBloom);
+        _bloomRecoveryStart = Time.time + _fireRate + _bloomRecoveryDelay;
     }
 
     private void OnEnable()
@@ -68,6 +108,7 @@ public class Weapon : MonoBehaviour
         _fireTime = Time.time + _fireRate;
 
         ShootingLogic();
+        AddBloom();
 
         if (!_isSupressed)
         {
@@ -124,8 +165,9 @@ public class Weapon : MonoBehaviour
     //nahodny smer strely v ramci spreadu (vertikalni spread je _verticalSpreadCoeficent-krat mensi)
     protected Vector3 GetSpreadDirection()
     {
-        float spreadX = Random.Range(-_spread, _spread);
-        float spreadY = Random.Range(-_spread / _verticalSpreadCoeficent, _spread / _verticalSpreadCoeficent);
+        float spread = CurrentSpread;
+        float spreadX = Random.Range(-spread, spread);
+        float spreadY = Random.Range(-spread / _verticalSpreadCoeficent, spread / _verticalSpreadCoeficent);
 
         Vector3 direction = firePoint.forward + firePoint.right * spreadX + firePoint.up * spreadY;
 
