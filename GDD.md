@@ -280,6 +280,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Reload progress indicator.
 - Out-of-ammo indicator.
 - Hotbar and inventory screen.
+- **Scaling:** [Implemented]. The player UI (hotbar and inventory) is designed for 1920x1080 and scales by whichever screen side is tighter, so it always fits and the hotbar and inventory never overlap, at any aspect ratio from 5:4 to 21:9. Set on the `PlayerCanvas` Canvas Scaler (Screen Match Mode: Expand) in `Player1.prefab` and `Player2.prefab`.
 - Missing: main menu, pause menu, death/game over screen, ammo counter (to be confirmed).
 
 ---
@@ -380,3 +381,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-19:** Throwable aiming redesigned (sections 2.5, 4.7): the mouse or right stick moves the landing point, Fire throws at once (no more charging, `chargeTime` removed), green arc and impact marker. Frag grenade and noise-maker roll much less after landing.
 - **2026-12-19:** Impact marker simplified (section 4.7): middle dot half as wide, lines around it removed.
 - **2026-12-19:** Fix (section 3.1, all weapons): shots no longer go through walls when the muzzle pokes into or past them, and the trail of a missed shot ends at the weapon's range instead of 100 m. Code: `Weapon.cs`.
+- **2026-12-19:** Fix (section 6): the hotbar and inventory overlapped on screens wider than 16:9; the player UI now scales by the tighter screen side.
