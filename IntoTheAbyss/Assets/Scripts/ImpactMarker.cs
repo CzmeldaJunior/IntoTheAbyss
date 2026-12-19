@@ -2,11 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // GDD 4.7: the orange-red marker on the ground that shows where an aimed throwable lands.
-// The outer ring is the real effect radius; the dot and the rays point at the center.
+// The outer ring is the real effect radius; the dot is the center.
 public class ImpactMarker : MonoBehaviour
 {
     private const int CircleSegments = 64;
-    private const int RayCount = 12;
 
     // Height above the ground so the marker does not flicker into it.
     private const float GroundOffset = 0.05f;
@@ -54,12 +53,7 @@ public class ImpactMarker : MonoBehaviour
     {
         AddRing(0f, 0.96f, FillColor);
         AddRing(0.96f, 1f, SolidColor);
-        AddRing(0f, 0.16f, SolidColor);
-
-        for (int i = 0; i < RayCount; i++)
-        {
-            AddRay(i * Mathf.PI * 2f / RayCount);
-        }
+        AddRing(0f, 0.08f, SolidColor);
 
         _mesh = new Mesh();
         _mesh.name = "ImpactMarker";
@@ -88,18 +82,6 @@ public class ImpactMarker : MonoBehaviour
 
             AddQuad(from * innerRadius, from * outerRadius, to * outerRadius, to * innerRadius, color);
         }
-    }
-
-    // A ray that gets wider away from the center.
-    private void AddRay(float angle)
-    {
-        Vector3 direction = GetDirection(angle);
-        Vector3 side = new Vector3(-direction.z, 0f, direction.x);
-
-        Vector3 inner = direction * 0.45f;
-        Vector3 outer = direction * 0.8f;
-
-        AddQuad(inner - side * 0.01f, outer - side * 0.035f, outer + side * 0.035f, inner + side * 0.01f, SolidColor);
     }
 
     private void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color color)

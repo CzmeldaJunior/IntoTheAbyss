@@ -212,7 +212,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - **Landing point, mouse:** it follows the cursor on the ground.
   - **Landing point, gamepad:** it starts in front of the player, halfway between the shortest and longest throw. The right stick moves it (12 m/s at full tilt) and it stays where it is on the ground when the stick is released. The player turns to face it.
   - The landing point always stays between `minThrowDistance` and `maxThrowDistance` from the player, also while the player walks.
-  - **Arc and impact marker:** a green arc shows the flight, and an orange-red marker on the ground shows where it lands. The outer ring of the marker is the real effect `radius`; the noise-maker has no radius and gets a small 0.5 m marker. If something (a wall, an enemy) is in the way, the arc stops there and the marker is shown on the ground below. Each player has their own arc and marker.
+  - **Arc and impact marker:** a green arc shows the flight, and an orange-red marker on the ground shows where it lands. The marker is a lightly filled circle with a small dot in the middle. Its outer ring is the real effect `radius`; the noise-maker has no radius and gets a small 0.5 m marker. If something (a wall, an enemy) is in the way, the arc stops there and the marker is shown on the ground below. Each player has their own arc and marker.
   - Press Throw again while aiming to **cancel**: nothing is thrown or used up.
   - **Landing:** throwables with a fuse (frag grenade, noise-maker) keep only `landingSpeedKept` (15%) of their speed at the first ground hit and roll only a little, so they go off close to the marker.
   - **Spin:** a thrown item tumbles end over end in the throw direction at `spin` degrees per second, randomly 20% faster or slower each throw (frag grenade and noise-maker 360, molotov 540).
@@ -377,3 +377,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-18:** Shotguns implemented (section 3.5): the Benelli M4 fires 8 pellets per shot, 30 damage each, short range. New `Shotgun` and `ShotgunData` classes inherit from `Weapon` / `WeaponData`.
 - **2026-12-18:** New ammo type: shotgun shells (sections 3.4, 3.5, 4.2) with its own model, pickup and icon. The Benelli M4 uses shells instead of Heavy ammo; Heavy ammo is currently unused. Code: `AmmoData.cs`, `AmmoManager.cs`.
 - **2026-12-19:** Throwable aiming redesigned (sections 2.5, 4.7): the mouse or right stick moves the landing point, Fire throws at once (no more charging, `chargeTime` removed), green arc and impact marker. Frag grenade and noise-maker roll much less after landing.
+- **2026-12-19:** Impact marker simplified (section 4.7): middle dot half as wide, lines around it removed.
