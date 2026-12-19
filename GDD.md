@@ -190,6 +190,10 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - While using, the player **can move** but **cannot shoot**.
   - Taking any damage cancels the use; nothing is used up. One item is taken from the backpack only when the use finishes.
   - Medkits heal by `healthAdd`, up to max HP. A medkit cannot be used at full health.
+  - **Medkit models:** stylized low-poly, made in Blender, both olive green with an orange zip pull or cords and no lettering. They lie on the ground with the symbol facing up and differ in size, shape and symbol. Pickups are single objects (mesh on the root, scale 4).
+    - Basic medkit: small zip pouch with a white cross, about 0.65 m wide, 1,416 triangles (`Assets/Models/BasicMedkit/`, pickup `SmallHeal.prefab`).
+    - Advanced medkit: large paramedic pack with a slanted pocket, handle and a white six-pointed medical star, about 1.1 m long, 1,788 triangles (`Assets/Models/AdvancedMedkit/`, pickup `MedKit.prefab`).
+  - **Medkit inventory icons:** renders of the same models, `BasicMedkit.png` and `AdvancedMedkit.png` in `Assets/UI/InventorySprites/`, set as `icon` in `HealKit.asset` and `Medkit.asset`.
   - Adrenaline multiplies movement speed by `speedMultiplier` for `effectDuration` seconds. Using another one restarts the timer (no stacking).
   - Revive injection: [Planned]. It exists as an item but cannot be used until 2.4 (co-op death) is implemented.
   - Values (`effect`, `useTime`, `healthAdd`, `speedMultiplier`, `effectDuration`) live in the `ConsumableData` assets. `staminaAdd` is unused (there is no stamina).
@@ -383,5 +387,6 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-19:** Throwable aiming redesigned (sections 2.5, 4.7): the mouse or right stick moves the landing point, Fire throws at once (no more charging, `chargeTime` removed), green arc and impact marker. Frag grenade and noise-maker roll much less after landing.
 - **2026-12-19:** Impact marker simplified (section 4.7): middle dot half as wide, lines around it removed.
 - **2026-12-19:** Fix (section 3.1, all weapons): shots no longer go through walls when the muzzle pokes into or past them, and the trail of a missed shot ends at the weapon's range instead of 100 m. Code: `Weapon.cs`.
+- **2026-12-19:** New models, pickups and inventory icons for the basic and advanced medkit (section 4.5). Healing values unchanged.
 - **2026-12-19:** Adrenaline shot model, pickup and inventory icon (section 4.5); it no longer uses the basic medkit's model and icon.
 - **2026-12-19:** Fix (section 6): the hotbar and inventory overlapped on screens wider than 16:9; the player UI now scales by the tighter screen side.
