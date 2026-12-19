@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: basic_medKit
   description: 
-  icon: {fileID: -8418488814099607730, guid: 021a70c2e17531d429d52f3536a1610f, type: 3}
+  icon: {fileID: 21300000, guid: 3bff2d313abb58e46bc3019b52e2a56e, type: 3}
   prefab: {fileID: 3117475395946458744, guid: bddc9d95a68773a47bb030721a11b6d7, type: 3}
   stackSize: 6
   itemType: 0
