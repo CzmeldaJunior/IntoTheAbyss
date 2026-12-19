@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: adrenaline_shot
   description: Speeds the player up for a short time.
-  icon: {fileID: -8418488814099607730, guid: 021a70c2e17531d429d52f3536a1610f, type: 3}
+  icon: {fileID: 21300000, guid: 3621a94f27961e043a467e3f2274893f, type: 3}
   prefab: {fileID: 6248421441460920709, guid: a37df2829fbf9de46846b973d57e6134, type: 3}
   stackSize: 3
   itemType: 0

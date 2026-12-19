@@ -193,6 +193,8 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - Adrenaline multiplies movement speed by `speedMultiplier` for `effectDuration` seconds. Using another one restarts the timer (no stacking).
   - Revive injection: [Planned]. It exists as an item but cannot be used until 2.4 (co-op death) is implemented.
   - Values (`effect`, `useTime`, `healthAdd`, `speedMultiplier`, `effectDuration`) live in the `ConsumableData` assets. `staminaAdd` is unused (there is no stamina).
+  - **Adrenaline model:** a low-poly auto-injector pen (made in Blender, 504 triangles, `Assets/Models/Adrenaline/`): light grey body, dark collar and clip, blue button, amber liquid window, orange band. The pickup `Adrenaline.prefab` is a standalone single object like the throwable pickups (mesh on the root, scale 4, about 0.6 m long) and lies on the ground with the window facing up.
+  - **Adrenaline inventory icon:** a render of the same model: `Assets/UI/InventorySprites/Adrenaline.png`, set as `icon` in `Adrenaline.asset`. It is shown in the inventory and the consumable quick-use slot.
 - Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `ApplySpeedBoost`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `EnemyHealthBar.cs` (bar can also go up).
 
 ### 4.6 Picking up [Implemented]
@@ -381,4 +383,5 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-19:** Throwable aiming redesigned (sections 2.5, 4.7): the mouse or right stick moves the landing point, Fire throws at once (no more charging, `chargeTime` removed), green arc and impact marker. Frag grenade and noise-maker roll much less after landing.
 - **2026-12-19:** Impact marker simplified (section 4.7): middle dot half as wide, lines around it removed.
 - **2026-12-19:** Fix (section 3.1, all weapons): shots no longer go through walls when the muzzle pokes into or past them, and the trail of a missed shot ends at the weapon's range instead of 100 m. Code: `Weapon.cs`.
+- **2026-12-19:** Adrenaline shot model, pickup and inventory icon (section 4.5); it no longer uses the basic medkit's model and icon.
 - **2026-12-19:** Fix (section 6): the hotbar and inventory overlapped on screens wider than 16:9; the player UI now scales by the tighter screen side.
