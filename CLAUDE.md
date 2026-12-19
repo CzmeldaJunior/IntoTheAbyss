@@ -53,7 +53,8 @@ Rules for Claude (and any AI assistant) working on **Into the Abyss**.
 - Third-party folders (`QuickOutline/`, `TextMesh Pro/`, `UI/Downloads/`, `Models/KayKit_*`) are not ours: do not modify them.
 
 ## Git (strict)
-- **Always create a new branch** for every change, push it, and stop there. **Do not open pull requests.** The designer opens PRs and merges them.
+- **Always create a new branch** for every change, push it, and stop there. By default, do not open pull requests: the designer opens PRs and merges them.
+- **Pull requests on request:** the default way is to make branches, but when the designer says to create a PR, create it.
 - **Branch names:** `Claude/<descriptive-word-for-the-feature>`, e.g. `Claude/aim-assist`. (Git branch names can't contain `:` or spaces, so "Claude: feature" is written as `Claude/feature`.)
 - **NEVER commit or push to `main` or to any other existing branch.** Only work on the new branch you created for the task.
 - **NEVER merge into `main` or push to `main` by yourself**, not even after the work is done. Only the designer gets changes into `main`.
