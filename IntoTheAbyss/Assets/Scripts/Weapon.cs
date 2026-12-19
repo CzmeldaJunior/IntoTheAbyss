@@ -142,7 +142,19 @@ public class Weapon : MonoBehaviour
 
         Vector3 endPoint;
 
-        if (Physics.Raycast(ray, out hit, _range, ~0, QueryTriggerInteraction.Ignore))
+        bool hasHit = IsMuzzleBlocked(out Vector3 bodyPoint, out hit);
+
+        if (hasHit)
+        {
+            //hlaven je ve zdi nebo za ni: strela zasahne prekazku pred hlavni
+            ray = new Ray(bodyPoint, firePoint.forward);
+        }
+        else
+        {
+            hasHit = Physics.Raycast(ray, out hit, _range, ~0, QueryTriggerInteraction.Ignore);
+        }
+
+        if (hasHit)
         {
             Debug.Log("Hit" + hit.collider.name);
 
@@ -160,11 +172,23 @@ public class Weapon : MonoBehaviour
         {
             Debug.DrawRay(ray.origin, ray.direction * _range, Color.green, 5f);
 
-            endPoint = ray.origin + ray.direction * 100f;
+            endPoint = ray.origin + ray.direction * _range;
         }
 
-        TrailRenderer trail = Instantiate(bulletTrail, firePoint.position, Quaternion.identity);
+        TrailRenderer trail = Instantiate(bulletTrail, ray.origin, Quaternion.identity);
         StartCoroutine(SpawnBulletTrail(trail, endPoint, hit));
+    }
+
+    //GDD 3.1: zjisti, zda je neco mezi telem hrace a hlavni (dlouha zbran muze procnivat skrz zed)
+    //bodyPoint lezi uvnitr collideru hrace, takze raycast vlastniho hrace nezasahne
+    private bool IsMuzzleBlocked(out Vector3 bodyPoint, out RaycastHit hit)
+    {
+        Vector3 bodyToMuzzle = firePoint.position - _ammoManager.transform.position;
+        float muzzleDistance = Vector3.Dot(bodyToMuzzle, firePoint.forward);
+
+        bodyPoint = firePoint.position - firePoint.forward * muzzleDistance;
+
+        return Physics.Raycast(bodyPoint, firePoint.forward, out hit, muzzleDistance, ~0, QueryTriggerInteraction.Ignore);
     }
 
     private IEnumerator SpawnBulletTrail(TrailRenderer trail, Vector3 endPoint, RaycastHit hit)

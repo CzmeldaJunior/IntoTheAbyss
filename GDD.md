@@ -90,9 +90,10 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 
 ### 3.1 How shooting works
 - Hitscan: a ray is fired from the weapon's fire point. Anything with `IDamageable` that is hit takes the weapon's damage.
+- **Blocked muzzle:** if something (a wall, an enemy) is between the player's body and the fire point, the shot hits that instead, so a long barrel cannot shoot through a wall the player stands against. For shotguns this applies to every pellet.
 - **Spread:** random horizontal offset up to `spread`; vertical offset is 10x smaller.
 - **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
-- Visuals: bullet trail, bullet hole decal (10 s), impact particles.
+- Visuals: bullet trail (a shot that hits nothing ends its trail at the weapon's `range`), bullet hole decal (10 s), impact particles.
 - Every unsuppressed shot emits **noise** (see 5.3). Suppressors exist as a flag in code but nothing sets it yet.
 - Code: `Weapon.cs`, `WeaponController.cs`, `WeaponInput.cs`. Weapon types with special shooting inherit from `Weapon` (see 3.5).
 
@@ -372,3 +373,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-18:** Fix (section 4.7): full-charge throws on gamepad were weak because releasing RT restarted the charge.
 - **2026-12-18:** Shotguns implemented (section 3.5): the Benelli M4 fires 8 pellets per shot, 30 damage each, short range. New `Shotgun` and `ShotgunData` classes inherit from `Weapon` / `WeaponData`.
 - **2026-12-18:** New ammo type: shotgun shells (sections 3.4, 3.5, 4.2) with its own model, pickup and icon. The Benelli M4 uses shells instead of Heavy ammo; Heavy ammo is currently unused. Code: `AmmoData.cs`, `AmmoManager.cs`.
+- **2026-12-19:** Fix (section 3.1, all weapons): shots no longer go through walls when the muzzle pokes into or past them, and the trail of a missed shot ends at the weapon's range instead of 100 m. Code: `Weapon.cs`.
