@@ -155,13 +155,52 @@ A spread of 0.05 means up to 0.5 m to either side at 10 m.
 
 Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndicator.cs` (spread marks, on both player prefabs; color, distance and size are set there).
 
-**Attachments that change bloom** [Planned] (part of the weapon attachment system, see 9):
+**Attachments that change bloom** [Planned]: see 3.7.
 
-| Attachment | Effect | Lvl 1 | Lvl 2 | Lvl 3 |
+### 3.7 Weapon attachments [Planned] (roadmap: January)
+- Four slots, one attachment in each: **magazine**, **barrel**, **optic**, **handguard**. Every attachment has 3 levels. Any attachment fits every weapon that has its slot.
+- Attachments are fitted and removed in the inventory, and stay on the weapon when it is stored, dropped or picked up.
+- If a smaller magazine leaves too many rounds in the weapon, the extra rounds go back to the inventory.
+- Bonuses to the same stat add up. Ammo capacity rounds up.
+- Maximum spread bonuses only reduce the growth above the starting spread, so the Benelli M4's first shot stays as wide as today.
+- Found in the world at any level, level 3 being the rarest. Upgrading with materials comes with crafting (March, see 4.4).
+
+**Slot roles**
+- Magazine: ammo capacity and reload speed.
+- Barrel: how fast spread climbs (spread added per shot, see 3.6).
+- Handguard: maximum spread.
+- Optic: how fast spread recovers and maximum spread.
+
+**Slots per weapon**
+
+| Weapon | Magazine | Barrel | Optic | Handguard |
 |---|---|---|---|---|
-| Foregrip | Spread added per shot | -10% | -15% | -20% |
-| Compensator | Starting and maximum spread (also tightens the shotgun's fan) | -15% | -25% | -35% |
-| Red dot | Recovery per second | +15% | +25% | +35% |
+| AK-12 | Yes | Yes | Yes | Yes |
+| M5 SCW | Yes | Yes | Yes | Yes |
+| MP7 | Yes | Yes | Yes | Yes |
+| Benelli M4 | Yes (a longer shell tube) | Yes | Yes | Yes |
+| Glock 17 | Yes | Yes | Yes | No |
+| M45A1 | Yes | Yes | Yes | No |
+
+**Attachments**
+
+| Slot | Attachment | Effect | Lvl 1 | Lvl 2 | Lvl 3 |
+|---|---|---|---|---|---|
+| Magazine | Extended mag | Ammo capacity | +25% | +50% | +75% |
+| Magazine | Fast mag | Reload time | -15% | -25% | -35% |
+| Magazine | Hybrid mag | Ammo capacity / reload time | +10% / -10% | +20% / -15% | +30% / -20% |
+| Barrel | Compensator | Spread added per shot | -15% | -25% | -35% |
+| Barrel | Long barrel | Spread added per shot / range | -8% / +10% | -12% / +20% | -16% / +30% |
+| Barrel | Suppressor | Spread added per shot / noise | -5% / -20% | -8% / -35% | -10% / -50% |
+| Handguard | Vertical grip | Maximum spread | -15% | -22% | -30% |
+| Handguard | Horizontal grip | Maximum spread / move speed | -5% / +5% | -8% / +10% | -12% / +15% |
+| Handguard | Laser | Maximum spread / aim line from the muzzle | -5% / 1/3 of range | -8% / 2/3 of range | -12% / full range |
+| Handguard | Flashlight | Maximum spread / light cone | -5% / small | -8% / wider | -12% / widest |
+| Optic | Red dot | Recovery per second | +30% | +60% | +100% |
+| Optic | Scope | Maximum spread | -10% | -15% | -20% |
+| Optic | Holographic | Recovery per second / maximum spread | +15% / -5% | +30% / -8% | +50% / -12% |
+
+Notes: the Flashlight is built last, together with the dark levels (February). The Laser numbers are a suggestion. Range, noise and move speed are the weapon's `range`, its noise (see 5.3) and the player's move speed (see 2.2).
 
 ---
 
@@ -177,7 +216,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
 | Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). CPR machine not usable yet |
 | Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
-| Attachment | [Planned]: type exists, no items or code |
+| Attachment | [Planned]: type exists, no items or code (see 3.7) |
 
 ### 4.2 Item list
 | Item | Type | Stack size | Notes |
@@ -359,7 +398,7 @@ All items start as **[Planned]**. More features will be added later.
 
 **January**
 1. Grenade system and usable items (see 4.5, 4.7, 4.8)
-2. Weapon attachment system
+2. Weapon attachment system (see 3.7)
    - 2.1 Magazine
    - 2.2 Barrel
    - 2.3 Optic
@@ -442,3 +481,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-19:** Bloom added as [Planned] (section 3.6): spread starts almost at zero, grows with every shot and recovers after firing stops; spread marks in front of the player; foregrip, compensator and red dot effects. No code or assets changed yet.
 - **2026-12-19:** Bloom implemented (sections 3.1, 3.4, 3.6): all weapons have bloom values, and all except the Benelli M4 now start at a spread of 0.005; spread marks on both players. The attachment effects stay [Planned].
 - **2026-12-19:** MP7 fires faster: delay between shots 0.3 -> 0.08 s (sections 3.4, 3.6). Player 1's spread marks are a deeper orange instead of amber (section 3.6).
+- **2026-12-19:** Weapon attachments added as [Planned] (section 3.7): four slots (magazine, barrel, optic, handguard), 13 attachments with 3 levels each, slots per weapon. The old planned attachment table in 3.6 (foregrip, compensator, red dot) is replaced by a link to 3.7. No code or assets changed yet.
