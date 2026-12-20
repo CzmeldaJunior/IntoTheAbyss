@@ -158,7 +158,7 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 **Attachments that change bloom** [Planned]: see 3.7.
 
 ### 3.7 Weapon attachments [Partial] (roadmap: January)
-- **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Attachment items, fitting them in the inventory and their bonuses are [Implemented], except the Flashlight. Attachments shown on the weapon, the Laser aim line and the Flashlight are [Planned].
+- **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Attachment items, fitting them in the inventory and their bonuses, attachments shown on the weapon and the Laser aim line are [Implemented]. The Flashlight is [Planned].
 - Four slots, one attachment in each: **magazine**, **barrel**, **optic**, **handguard**. Every attachment has 3 levels. Any attachment fits every weapon that has its slot, except magazines: each ammo type (light, medium, heavy, shotgun shells) has its own magazines, and they only fit weapons that use that ammo.
 - Attachments are fitted and removed in the inventory, and stay on the weapon when it is stored, dropped or picked up.
 - **Inventory screen:** under each of the 2 weapon slots is one small slot per attachment slot of the weapon in it (labels MAG, BARREL, OPTIC, GRIP while empty). Only weapons in the weapon slots can be changed, not weapons in the backpack.
@@ -173,7 +173,7 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 - It hides the original part it replaces: the magazine, the muzzle device, the iron sights, or the folding foregrip of the MP7. Parts that are one piece with the weapon stay.
 - Optics sit on the top rail, grips under the handguard, the Laser on the right side of the handguard. On the Benelli M4 the shell tube sits at the front end of the original tube and the spare shells on the right side of the receiver.
 - Attachments can be a little bigger or smaller on each weapon, so they fit its size.
-- **Barrel attachments** make the weapon longer: shots, bullet trails and noise start at the new tip. The blocked muzzle rule (3.1) uses the new tip too.
+- **Barrel attachments** move the muzzle to their tip: shots, bullet trails and noise start at the new tip. The blocked muzzle rule (3.1) uses the new tip too.
 - **Laser:** a thin red line from the muzzle straight ahead. It ends at the first thing it hits, or after 1/3, 2/3 or the full `range` of the weapon (with bonuses). It shows where the weapon points, not the spread. It is hidden while the muzzle is blocked.
 - Weapons lying on the ground show no attachments, because weapons cannot be dropped yet (see 4.3).
 - Bonuses to the same stat add up. Ammo capacity rounds up. A bigger magazine is not filled by itself, the player has to reload.
@@ -264,6 +264,8 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 
 **Data and code:** one `AttachmentData` asset per attachment and level in `Assets/ScriptableObjects/Items/Attachments/<Category>/` (63 items), with its slot, level, bonuses and, for magazines, ammo type. Which slots a weapon has is `attachmentSlots` in its `WeaponData`. Fitted attachments are stored on the weapon's `InventoryItem`. Code: `AttachmentData.cs`, `WeaponData.cs`, `InventoryItem.cs` (attachments, ammo capacity), `InventoryManager.cs` (fitting, removing, extra rounds), `Weapon.cs` (bonuses), `WeaponController.cs`, `PlayerInput.cs` (move speed), `InventoryUI.cs` and `InventoryUISlot.cs` (slots, prefab `Assets/UI/AttachmentSlot.prefab`).
 
+**On the weapon:** each weapon prefab has a `WeaponAttachmentView` with mount points (children of `AttachmentMounts`: position, angle and size of the attachment) and the original parts each one hides. The models to show, their mount and the point that touches the weapon are in `fittedParts` of each `AttachmentData`; the laser length is `laserLength`. The shotgun Hybrid is shown as two models (tube and shell holder, `Assets/Models/Attachments/Magazines/Fitted/`). The laser line is `LaserSight` on each player prefab. Code: `WeaponAttachmentView.cs`, `LaserSight.cs`, `Weapon.cs` (`TryGetLaserLine`).
+
 ---
 
 ## 4. Items and inventory
@@ -278,7 +280,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
 | Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). CPR machine not usable yet |
 | Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
-| Attachment | [Partial]: can be picked up and fitted, bonuses work. Not shown on the weapon yet, no Flashlight (see 3.7) |
+| Attachment | [Partial]: can be picked up and fitted, bonuses work, shown on the weapon. No Flashlight yet (see 3.7) |
 
 ### 4.2 Item list
 | Item | Type | Stack size | Notes |
@@ -550,3 +552,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** Handguard attachment models added (section 3.7): 12 models (vertical grip, horizontal grip, laser and flashlight, 3 levels each) with pickup prefabs and inventory icons. No items, code or bonuses yet.
 - **2026-12-20:** Magazine attachment models added (section 3.7): 36 models (light, medium, heavy and shotgun; Extended, Fast and Hybrid; 3 levels each) with pickup prefabs and inventory icons. Each ammo type has its own magazines. All 66 attachment models are done. No items, code or bonuses yet.
 - **2026-12-20:** Attachments can be picked up and fitted in the inventory, and their bonuses work (sections 3.1, 3.7, 4.1, 4.3, 5.3): 63 items, small attachment slots under each weapon slot, quieter shots with a suppressor. Items can now be moved to an empty inventory slot. Backpack size corrected to 12.
+- **2026-12-20:** Fitted attachments are shown on all 6 weapons and hide the parts they replace, barrel attachments move the muzzle to their tip, and the Laser has its aim line (sections 3.7, 4.1). Only the Flashlight is left.
