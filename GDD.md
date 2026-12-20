@@ -58,7 +58,7 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 - Code: `PlayerInput.cs`.
 
 ### 2.3 Health [Partial]
-- Players have **100 HP**. Taking damage updates the health bar. At 0 HP the player object is destroyed.
+- Players have **100 HP**. Health is shown on the player's HUD (see 6.1), not above the character. At 0 HP the player object is destroyed.
 - Medkits heal up to max HP (see 4.5).
 - Missing: death screen, game over.
 
@@ -85,6 +85,8 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 | Throw | Press to start aiming a throwable, press again to cancel (G / RB). While aiming, Look moves the landing point and Fire throws |
 | SwapConsumable | Select the next consumable (C / D-pad left) |
 | UseConsumable | Use the selected consumable (Q / Y) |
+| InspectStatus | Hold to show the details of active status effects on the HUD (left Alt / LT) |
+| PreviousTab, NextTab | Switch between the Backpack and Status tabs while the inventory is open (Q and E / LB and RB) |
 
 ---
 
@@ -161,7 +163,7 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 - **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Attachment items, fitting them in the inventory and their bonuses, attachments shown on the weapon and the Laser aim line are [Implemented]. The Flashlight is [Planned].
 - Four slots, one attachment in each: **magazine**, **barrel**, **optic**, **handguard**. Every attachment has 3 levels. Any attachment fits every weapon that has its slot, except magazines: each ammo type (light, medium, heavy, shotgun shells) has its own magazines, and they only fit weapons that use that ammo.
 - Attachments are fitted and removed in the inventory, and stay on the weapon when it is stored, dropped or picked up.
-- **Inventory screen:** under each of the 2 weapon slots is one small slot per attachment slot of the weapon in it (labels MAG, BARREL, OPTIC, GRIP while empty). Only weapons in the weapon slots can be changed, not weapons in the backpack.
+- **Inventory screen:** on each weapon's line, between its icon and its name, is one small slot per attachment slot of the weapon in it (magazine, barrel, optic, handguard). A weapon without a slot simply shows one fewer. An empty slot shows a dim symbol of what goes there, a filled slot shows the attachment's icon with a white line under it. Only weapons in the weapon slots can be changed, not weapons in the backpack.
 - **Fitting:** move an attachment from the backpack onto the weapon or any of its small slots (mouse drag or gamepad pick-and-place). It always goes into its own slot. If that slot is taken, the two attachments swap places.
 - **Removing:** move the attachment to a backpack slot. Placed on an attachment that fits the same slot, the two swap. An attachment can also be moved straight to the other weapon.
 - If a smaller magazine leaves too many rounds in the weapon, the extra rounds go back to the inventory.
@@ -310,7 +312,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - Each player has their own inventory. Each player's inventory screen is controlled only by that player's own devices (the prefab's PlayerInput is linked to its own UI input module).
 - Items can be moved/swapped between slots in the inventory screen (mouse drag or gamepad pick-and-place). An item moved to an empty slot goes to the first free slot of that list.
 - Attachments are fitted to weapons here too (see 3.7).
-- A hotbar shows the current items on screen.
+- The HUD shows the selected quick-use items (see 4.8 and 6.1). How the inventory looks: see 6.2.
 - If the backpack is full, the leftover amount stays on the ground.
 - No dropping items yet.
 - Code: `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `HotbarUI.cs`, `AmmoManager.cs`.
@@ -334,7 +336,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - **Stack size:** 1, because it is bulky and powerful.
 - Stack sizes are configured later.
 - **How it works now:**
-  - Press UseConsumable to use the consumable selected in the quick-use slot. A progress circle fills while using (like reloading).
+  - Press UseConsumable to use the consumable selected in the quick-use slot. A progress circle fills while using: the same circle arrow as reloading, with a medical cross inside.
   - While using, the player **can move** but **cannot shoot**.
   - Taking any damage cancels the use; nothing is used up. One item is taken from the backpack only when the use finishes.
   - Medkits heal by `healthAdd`, up to max HP. A medkit cannot be used at full health.
@@ -349,7 +351,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - Values (`effect`, `useTime`, `healthAdd`, `speedMultiplier`, `effectDuration`) live in the `ConsumableData` assets. `staminaAdd` is unused (there is no stamina).
   - **Adrenaline model:** a low-poly auto-injector pen (made in Blender, 504 triangles, `Assets/Models/Adrenaline/`): light grey body, dark collar and clip, blue button, amber liquid window, orange band. The pickup `Adrenaline.prefab` is a standalone single object like the throwable pickups (mesh on the root, scale 4, about 0.6 m long) and lies on the ground with the window facing up.
   - **Adrenaline inventory icon:** a render of the same model: `Assets/UI/InventorySprites/Adrenaline.png`, set as `icon` in `Adrenaline.asset`. It is shown in the inventory and the consumable quick-use slot.
-- Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `ApplySpeedBoost`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `EnemyHealthBar.cs` (bar can also go up).
+- Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `ApplySpeedBoost`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `StatusEffects.cs` (adrenaline on the HUD, see 6.3).
 
 ### 4.6 Picking up [Implemented]
 - The closest item within the interaction radius is highlighted with an outline.
@@ -433,12 +435,44 @@ State machine with 3 states (`EnemyAI.cs`):
 ---
 
 ## 6. UI [Partial]
-- Health bars (players and enemies).
-- Reload progress indicator.
-- Out-of-ammo indicator.
-- Hotbar and inventory screen.
-- **Scaling:** [Implemented]. The player UI (hotbar and inventory) is designed for 1920x1080 and scales by whichever screen side is tighter, so it always fits and the hotbar and inventory never overlap, at any aspect ratio from 5:4 to 21:9. Set on the `PlayerCanvas` Canvas Scaler (Screen Match Mode: Expand) in `Player1.prefab` and `Player2.prefab`.
-- Missing: main menu, pause menu, death/game over screen, ammo counter (to be confirmed).
+- **Style:** minimalist. No panels, thin lines, one font (Barlow Condensed) and our own icons. No default Unity or TextMesh Pro look. Items are shown with their real inventory icons.
+- **Player colours:** player 1 is amber and sits on the left, player 2 is teal and sits on the right. Red means danger.
+- **Scaling:** [Implemented]. The player UI is designed for 1920x1080 and scales by whichever screen side is tighter, so it always fits at any aspect ratio from 5:4 to 21:9. Set on the `PlayerCanvas` Canvas Scaler (Screen Match Mode: Expand) in `Player1.prefab` and `Player2.prefab`.
+- **Around the character:** the reload circle, the consumable use circle (same circle arrow with a medical cross inside) and the out-of-ammo icon. There is no health bar above players. Enemies keep theirs.
+- Missing: pause menu (April), settings (May), death/game over screen.
+
+### 6.1 HUD [Planned] (roadmap: February)
+- One block per player in the bottom corner: player 1 left, player 2 right (mirrored).
+- **Health:** a number with a thin line under it. At 35% or less both turn red.
+- **Weapon in hand:** a white silhouette, the rounds in the magazine and, smaller, the matching ammo in the backpack. The rounds turn red at 25% of the magazine or less. While reloading, "Reloading" with a progress line replaces the numbers. Hidden without a weapon.
+- **Quick-use slots:** throwable and consumable (see 4.8) with the item's icon, total amount and the key that uses it. A line fills under the consumable while it is being used. An empty slot shows a dash and 0.
+- **Status effects:** one ring per active effect next to the weapon. The ring empties as the effect runs out (see 6.3).
+- A player's whole HUD is hidden while their own inventory is open. The other player's HUD stays.
+- Code: `PlayerHUD.cs`, `HotbarUI.cs`, `HotbarUISlot.cs`.
+
+### 6.2 Inventory screen [Planned] (roadmap: February)
+- Opens on the player's own side over a soft dark fade, so the other player can keep playing.
+- Two tabs: **Backpack** and **Status**. It always opens on Backpack.
+- **Backpack tab:** 2 weapon lines (icon, attachment slots, name, ammo as `28/35`), then the 12 backpack slots in rows of 4. The weapon in hand is bright, the other one dimmed.
+- The selected slot has a line in the player's colour, and the item's name, stack (`4/6`) and description are shown at the bottom. With a mouse, pointing at a slot selects it.
+- While moving an item its old slot is dimmed. With a mouse the target slot gets a white line.
+- **Status tab:** health and the list of active status effects (see 6.3).
+- The bottom line shows the controls for the player's own device.
+- Code: `InventoryUI.cs`, `InventoryUISlot.cs`.
+
+### 6.3 Status effects on screen [Planned]
+- Each effect has a ring with an icon, a name, a short description and the time left. The effect that ends soonest is first.
+- Holding InspectStatus shows these rows above the HUD, without stopping play. The same rows are in the Status tab.
+- The time of a harmful effect turns red in its last 5 seconds.
+- **Effects now:** adrenaline (blue), see 4.5. Using another shot restarts its time.
+- Code: `StatusEffects.cs`, `StatusEffectData.cs`, `StatusEffectList.cs`, `StatusEffectRow.cs`.
+
+### 6.4 Main menu [Planned] (roadmap: February)
+- The game opens in the main menu (`MainMenu.unity`): title, **Start**, **Settings** and **Quit**.
+- Works with mouse, keyboard and gamepad.
+- Start loads the test level (`TestingArea`), where players join as in 2.1.
+- Settings is greyed out until its contents exist (May).
+- Code: `MainMenu.cs`, `MenuButton.cs`.
 
 ---
 
