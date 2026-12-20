@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: TestRifle
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   itemId: 
-  itemName: testRifle
-  description: 
+  itemName: Test rifle
+  description: Uses medium ammo.
   icon: {fileID: -4204846510771658817, guid: fcf3f7e6ecd8e31489fc81ffd54f6556, type: 3}
   prefab: {fileID: 6461497790381830641, guid: 30b9096ebea47bb4da18792a992da658, type: 3}
   stackSize: 1
   itemType: 2
   canSpawnMultiple: 0
+  hudIcon: {fileID: 0}
   ammoType: 1
   damage: 20
   reloadTime: 3
@@ -31,3 +32,4 @@ MonoBehaviour:
   maxSpread: 0.1
   bloomRecoveryDelay: 0.1
   bloomRecovery: 0.3
+  attachmentSlots: 00000000010000000200000003000000i

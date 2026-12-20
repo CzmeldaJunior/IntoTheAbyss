@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: AK12
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   itemId: 
-  itemName: ak12
-  description: 
-  icon: {fileID: -5263747580873257424, guid: 31c4f47b43f60e144bd09567a2008878, type: 3}
+  itemName: AK-12
+  description: Automatic rifle. Uses medium ammo.
+  icon: {fileID: 21300000, guid: a082b004b5c0ae54390450d353b433f1, type: 3}
   prefab: {fileID: 4518215125925843019, guid: 7ea8ffc3620a6c24d80b5d2d841ee20c, type: 3}
   stackSize: 1
   itemType: 2
   canSpawnMultiple: 0
+  hudIcon: {fileID: 21300000, guid: 816be38739f07ba4eb8baabfb4b5a34e, type: 3}
   ammoType: 1
   damage: 50
   reloadTime: 3.5

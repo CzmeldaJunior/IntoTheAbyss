@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LongBarrelLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: long_barrel_lvl1
+  itemName: Long barrel 1
   description: -8% spread added per shot, +10% range.
   icon: {fileID: 21300000, guid: 4406dca04a0130149ba2ee93e8b2d9f2, type: 3}
   prefab: {fileID: 704916831219874272, guid: f81435899bbe3cc4a879d560392f0e71, type: 3}

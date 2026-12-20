@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: ElComponents
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemId: 
-  itemName: 
-  description: 
+  itemName: Electronic components
+  description: Crafting material.
   icon: {fileID: 0}
   prefab: {fileID: 0}
   stackSize: 10

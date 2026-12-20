@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: VerticalGripLvl2
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: vertical_grip_lvl2
+  itemName: Vertical grip 2
   description: -22% maximum spread.
   icon: {fileID: 21300000, guid: d62bb8473e6cb924b87f2d3f352c604c, type: 3}
   prefab: {fileID: 3291292602730169392, guid: 11b675d2c922fdf4f915e4773be785f9, type: 3}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HolographicLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: holographic_lvl3
+  itemName: Holographic 3
   description: -12% maximum spread, +50% spread recovery.
   icon: {fileID: 21300000, guid: 638e36fcb092d1542a1783c344a0f58a, type: 3}
   prefab: {fileID: 9218348534818877615, guid: c9afb48361758d64aa97bd58ffc2cc2f, type: 3}

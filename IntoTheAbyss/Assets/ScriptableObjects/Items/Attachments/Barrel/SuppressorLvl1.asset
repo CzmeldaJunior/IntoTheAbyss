@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SuppressorLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: suppressor_lvl1
+  itemName: Suppressor 1
   description: -5% spread added per shot, -20% noise.
   icon: {fileID: 21300000, guid: 793650a9224259a44bcc49c534cf520e, type: 3}
   prefab: {fileID: 2457980965189573648, guid: 8bdb299073657d74ba6c8df70ff5001d, type: 3}

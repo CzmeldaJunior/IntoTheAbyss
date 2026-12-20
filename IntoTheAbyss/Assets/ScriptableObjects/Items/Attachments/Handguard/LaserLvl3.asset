@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LaserLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: laser_lvl3
+  itemName: Laser 3
   description: -12% maximum spread.
   icon: {fileID: 21300000, guid: 814689c8f5530d343bbdd2254098f9c2, type: 3}
   prefab: {fileID: 5414619628143005285, guid: 52d7e89112ba7f345b1a5cd816cc24f0, type: 3}

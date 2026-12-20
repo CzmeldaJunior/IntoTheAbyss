@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: HealKit
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
   itemId: 
-  itemName: basic_medKit
-  description: 
+  itemName: Basic medkit
+  description: Heals 25 HP. Takes 2 seconds to use.
   icon: {fileID: 21300000, guid: 3bff2d313abb58e46bc3019b52e2a56e, type: 3}
   prefab: {fileID: 3117475395946458744, guid: bddc9d95a68773a47bb030721a11b6d7, type: 3}
   stackSize: 6
@@ -26,3 +26,4 @@ MonoBehaviour:
   useTime: 2
   speedMultiplier: 1.5
   effectDuration: 8
+  statusEffect: {fileID: 0}

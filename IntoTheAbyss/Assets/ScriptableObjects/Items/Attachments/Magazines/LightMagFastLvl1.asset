@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LightMagFastLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: light_mag_fast_lvl1
+  itemName: Light fast mag 1
   description: -15% reload time.
   icon: {fileID: 21300000, guid: cb3d4a5fffa54df4b98561191447d305, type: 3}
   prefab: {fileID: 8997512555166472689, guid: f0ca185d0b5d89d4db827237899a8847, type: 3}

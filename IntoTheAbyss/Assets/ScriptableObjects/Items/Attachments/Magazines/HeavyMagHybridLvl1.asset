@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HeavyMagHybridLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: heavy_mag_hybrid_lvl1
+  itemName: Heavy hybrid mag 1
   description: +10% ammo capacity, -10% reload time.
   icon: {fileID: 21300000, guid: 8cac63a34ea7f7c4c98766dc55bc7745, type: 3}
   prefab: {fileID: 2801955846221124517, guid: 5c7c514349d3c664e9b5ce0ef40c9eab, type: 3}

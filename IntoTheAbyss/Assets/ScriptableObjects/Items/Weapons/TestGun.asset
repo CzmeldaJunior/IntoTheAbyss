@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: TestGun
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   itemId: 
-  itemName: testGun
-  description: 
+  itemName: Test gun
+  description: Uses light ammo.
   icon: {fileID: -7351497889628635928, guid: 871748f80f970d141a9968434a220bd3, type: 3}
   prefab: {fileID: 860310065568237838, guid: 0345db8fa5d55704f9c466826bad4aa1, type: 3}
   stackSize: 1
   itemType: 2
   canSpawnMultiple: 0
+  hudIcon: {fileID: 0}
   ammoType: 0
   damage: 10
   reloadTime: 2
@@ -31,3 +32,4 @@ MonoBehaviour:
   maxSpread: 0.1
   bloomRecoveryDelay: 0.1
   bloomRecovery: 0.3
+  attachmentSlots: 00000000010000000200000003000000i

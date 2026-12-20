@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: ScrapMetal
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemId: 2
-  itemName: scrap_metal
-  description: Rusted metal
+  itemName: Scrap metal
+  description: Crafting material.
   icon: {fileID: -6807013845068219220, guid: 96021bcbb6edef74191caee9b66b66b9, type: 3}
   prefab: {fileID: 6078228808127426842, guid: d920a61a16a55e54a9f2b49ac07db451, type: 3}
   stackSize: 30

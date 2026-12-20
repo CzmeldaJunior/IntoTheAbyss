@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LightMagExtendedLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: light_mag_extended_lvl1
+  itemName: Light extended mag 1
   description: +25% ammo capacity.
   icon: {fileID: 21300000, guid: 80985c20428ea4e4799e8c67ba7c2ae2, type: 3}
   prefab: {fileID: 415389402828655695, guid: 2308b55fd362a434fb4b679033c394d6, type: 3}

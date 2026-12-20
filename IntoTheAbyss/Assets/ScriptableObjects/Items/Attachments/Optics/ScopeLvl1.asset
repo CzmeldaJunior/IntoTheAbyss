@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ScopeLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: scope_lvl1
+  itemName: Scope 1
   description: -10% maximum spread.
   icon: {fileID: 21300000, guid: 81b799881a0c0a34caf45c201fb0c07c, type: 3}
   prefab: {fileID: 3996163629516485090, guid: b5d36531676fb674485ba89cd567dcbc, type: 3}

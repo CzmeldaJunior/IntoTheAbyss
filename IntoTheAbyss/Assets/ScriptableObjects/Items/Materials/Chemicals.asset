@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Chemicals
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemId: 1
-  itemName: chemical
-  description: Some chemicals
+  itemName: Chemicals
+  description: Crafting material.
   icon: {fileID: -318911390704657791, guid: 8398f76f4524f924c9bcecb88d86ad0c, type: 3}
   prefab: {fileID: 5298895857060681272, guid: 40e5121cdee2358408bc6e02c57bd377, type: 3}
   stackSize: 20

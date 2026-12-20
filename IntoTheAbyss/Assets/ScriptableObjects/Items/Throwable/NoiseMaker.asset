@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: NoiseMaker
   m_EditorClassIdentifier: Assembly-CSharp::ThrowableData
   itemId: 
-  itemName: noise_maker
+  itemName: Noise-maker
   description: Makes noise for a few seconds where it lands to lure enemies away.
   icon: {fileID: -8933305410254569968, guid: 0007ab04d06eef046acfae7b6ea62250, type: 3}
   prefab: {fileID: 4889457081796141880, guid: d8a3501a601af7548a0428261fa0880b, type: 3}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ShellTubeFastLvl2
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: shell_tube_fast_lvl2
+  itemName: Fast shell tube 2
   description: -25% reload time.
   icon: {fileID: 21300000, guid: 9f095ef800614674aab55ea4b8df9687, type: 3}
   prefab: {fileID: 8457684570373315514, guid: fdfdf51188ab2a941b838b1ce80a377a, type: 3}

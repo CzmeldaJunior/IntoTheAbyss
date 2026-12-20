@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Molotov
   m_EditorClassIdentifier: Assembly-CSharp::ThrowableData
   itemId: 
-  itemName: molotov
+  itemName: Molotov
   description: Breaks on impact and sets the ground on fire. Burns players too.
   icon: {fileID: -2298701250832646626, guid: 891da6b2731ab2141bafc451d0160e29, type: 3}
   prefab: {fileID: 8195803694889387972, guid: eb94d99610b42f2498e1ddb5b8a56280, type: 3}

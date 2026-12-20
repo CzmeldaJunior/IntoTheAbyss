@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: Glock17
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   itemId: 
-  itemName: glock17
-  description: 
-  icon: {fileID: -5263747580873257424, guid: ed8ea155bdbc5f64ead93961ab41eded, type: 3}
+  itemName: Glock 17
+  description: Uses light ammo.
+  icon: {fileID: 21300000, guid: 83fb0d0729fa5134f8890e48bff7ece3, type: 3}
   prefab: {fileID: 3797038416403077468, guid: 7067a8efc8dda8846832a96bb10ce0b4, type: 3}
   stackSize: 1
   itemType: 2
   canSpawnMultiple: 0
+  hudIcon: {fileID: 21300000, guid: 2544c6c90fde18644bf7ae42fd872ffb, type: 3}
   ammoType: 0
   damage: 20
   reloadTime: 2

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Adrenaline
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
   itemId: 
-  itemName: adrenaline_shot
-  description: Speeds the player up for a short time.
+  itemName: Adrenaline shot
+  description: 1.5x movement speed for 8 seconds. Takes 1 second to use.
   icon: {fileID: 21300000, guid: 3621a94f27961e043a467e3f2274893f, type: 3}
   prefab: {fileID: 6248421441460920709, guid: a37df2829fbf9de46846b973d57e6134, type: 3}
   stackSize: 3
@@ -26,3 +26,4 @@ MonoBehaviour:
   useTime: 1
   speedMultiplier: 1.5
   effectDuration: 8
+  statusEffect: {fileID: 11400000, guid: ecd792ec471d39447999145e58225fac, type: 2}

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: ShotgunShells
   m_EditorClassIdentifier: Assembly-CSharp::AmmoData
   itemId: 
-  itemName: shotgun_shells
-  description: 12 gauge
+  itemName: Shotgun shells
+  description: 12 gauge, for shotguns.
   icon: {fileID: 21300000, guid: bf78f1857fb378c41b7cd8d25071be91, type: 3}
   prefab: {fileID: 5863743283717968316, guid: da83233ca25741e46b7116c1105c2c12, type: 3}
   stackSize: 20

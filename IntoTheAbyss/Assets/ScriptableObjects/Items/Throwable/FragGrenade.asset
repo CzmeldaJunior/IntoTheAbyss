@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FragGrenade
   m_EditorClassIdentifier: Assembly-CSharp::ThrowableData
   itemId: 
-  itemName: frag_grenade
+  itemName: Frag grenade
   description: Explodes 3 s after it is thrown. Hurts everyone nearby, players too.
   icon: {fileID: -5407366175986363271, guid: da98220601af77f4ea8b1073d41f4e93, type: 3}
   prefab: {fileID: 5950031139734484534, guid: eb55b2786ac14b54b85511f7e84c0818, type: 3}

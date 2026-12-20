@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MediumMagHybridLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: medium_mag_hybrid_lvl3
+  itemName: Medium hybrid mag 3
   description: +30% ammo capacity, -20% reload time.
   icon: {fileID: 21300000, guid: 062528457641ea94d8a567c8a81faa12, type: 3}
   prefab: {fileID: 5863585293809020292, guid: 161fb4baf234ae741b211bc03f3933f2, type: 3}

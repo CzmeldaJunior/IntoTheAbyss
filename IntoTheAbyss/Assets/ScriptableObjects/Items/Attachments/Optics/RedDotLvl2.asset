@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RedDotLvl2
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: red_dot_lvl2
+  itemName: Red dot 2
   description: +60% spread recovery.
   icon: {fileID: 21300000, guid: 5079725e38efdc74cb809e3bee9bae45, type: 3}
   prefab: {fileID: 9031079619308522330, guid: 7269b6b49b96cbc478487f63266fc001, type: 3}

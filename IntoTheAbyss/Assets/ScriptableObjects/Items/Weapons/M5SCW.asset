@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: M5SCW
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   itemId: 
-  itemName: M5_scw
-  description: 
-  icon: {fileID: 2763432489635352953, guid: 0e3d92c645652504e9afcaa7344af238, type: 3}
+  itemName: M5 SCW
+  description: Uses medium ammo.
+  icon: {fileID: 21300000, guid: abf115a1e7088c24c90de9ecace23a5f, type: 3}
   prefab: {fileID: 7087896402383487755, guid: 0d1d3c1a89d23fb4786ba69cd67b3017, type: 3}
   stackSize: 1
   itemType: 2
   canSpawnMultiple: 0
+  hudIcon: {fileID: 21300000, guid: 1a40a52fedfa2044d9cd6bab3a8f06ac, type: 3}
   ammoType: 1
   damage: 45
   reloadTime: 3.5

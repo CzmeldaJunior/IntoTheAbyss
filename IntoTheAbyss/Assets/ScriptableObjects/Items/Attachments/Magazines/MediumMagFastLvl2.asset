@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MediumMagFastLvl2
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: medium_mag_fast_lvl2
+  itemName: Medium fast mag 2
   description: -25% reload time.
   icon: {fileID: 21300000, guid: a577923d9ae9d544780071dd86877210, type: 3}
   prefab: {fileID: 744752849079084923, guid: 81355f10c72ba2b4daf805176649ad46, type: 3}

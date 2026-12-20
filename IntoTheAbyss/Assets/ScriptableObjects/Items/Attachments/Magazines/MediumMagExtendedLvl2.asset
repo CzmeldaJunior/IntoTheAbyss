@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MediumMagExtendedLvl2
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: medium_mag_extended_lvl2
+  itemName: Medium extended mag 2
   description: +50% ammo capacity.
   icon: {fileID: 21300000, guid: 40aa940b4149b044a8a0876baa9595ae, type: 3}
   prefab: {fileID: 8996411119032615906, guid: c0c3245554349de4598c8127e0d45ca9, type: 3}

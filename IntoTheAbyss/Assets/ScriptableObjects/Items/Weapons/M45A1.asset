@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: M45A1
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   itemId: 
-  itemName: m45a1
-  description: 
-  icon: {fileID: -2649834772632489915, guid: 8de711872d0284c438996f38c5cc60ad, type: 3}
+  itemName: M45A1
+  description: Uses light ammo.
+  icon: {fileID: 21300000, guid: 074ac758ab9092d48b702fc6f47a9df0, type: 3}
   prefab: {fileID: 1439223792383843332, guid: 030febc43adc8344599d93c3792bad62, type: 3}
   stackSize: 1
   itemType: 2
   canSpawnMultiple: 0
+  hudIcon: {fileID: 21300000, guid: 9e72abadb9444ce4c999e5d938c3d9f7, type: 3}
   ammoType: 0
   damage: 30
   reloadTime: 3

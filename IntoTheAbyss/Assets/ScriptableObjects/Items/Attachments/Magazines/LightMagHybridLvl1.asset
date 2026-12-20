@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LightMagHybridLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: light_mag_hybrid_lvl1
+  itemName: Light hybrid mag 1
   description: +10% ammo capacity, -10% reload time.
   icon: {fileID: 21300000, guid: 967746375685b994abb12ed4645c2193, type: 3}
   prefab: {fileID: 6249082097091578765, guid: a75c9611e7d7df143ad1c3eca8835331, type: 3}

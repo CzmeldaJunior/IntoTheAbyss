@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: CprMachine
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
   itemId: 
-  itemName: cpr_machine
-  description: Chest-compression machine. Revives a downed partner. Not usable yet (needs GDD 2.4).
+  itemName: CPR machine
+  description: Chest-compression machine. Revives a downed partner. Not usable yet.
   icon: {fileID: 21300000, guid: cda52a4f2459a134fad0bdfe046b9964, type: 3}
   prefab: {fileID: 6424995660436264765, guid: 37e01be5d0f138442bf7b6769307b2e1, type: 3}
   stackSize: 1
@@ -26,3 +26,4 @@ MonoBehaviour:
   useTime: 3
   speedMultiplier: 1.5
   effectDuration: 8
+  statusEffect: {fileID: 0}

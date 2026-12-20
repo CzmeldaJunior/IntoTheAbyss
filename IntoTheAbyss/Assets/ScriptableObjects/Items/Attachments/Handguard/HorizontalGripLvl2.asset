@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HorizontalGripLvl2
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: horizontal_grip_lvl2
+  itemName: Horizontal grip 2
   description: -8% maximum spread, +10% move speed.
   icon: {fileID: 21300000, guid: 9e412d0934ab83d4996a64b09d9332a8, type: 3}
   prefab: {fileID: 4630252445426928924, guid: c470b3ce1cf135e45999d05ee6402684, type: 3}

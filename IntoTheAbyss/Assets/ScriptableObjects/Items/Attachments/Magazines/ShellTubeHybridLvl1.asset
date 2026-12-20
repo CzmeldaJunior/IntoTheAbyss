@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ShellTubeHybridLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: shell_tube_hybrid_lvl1
+  itemName: Hybrid shell tube 1
   description: +10% ammo capacity, -10% reload time.
   icon: {fileID: 21300000, guid: 59821a0d113d2e247b380e419e567717, type: 3}
   prefab: {fileID: 3688141535964630229, guid: df7a9656910eee94584205d3e0ebde4a, type: 3}

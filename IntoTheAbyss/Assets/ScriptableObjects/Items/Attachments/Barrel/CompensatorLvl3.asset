@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CompensatorLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: compensator_lvl3
+  itemName: Compensator 3
   description: -35% spread added per shot.
   icon: {fileID: 21300000, guid: 721c5373b97abd342b929c085cafba11, type: 3}
   prefab: {fileID: 828722179460149323, guid: bad4cf2c8aeeb7d4587d47a28f74ab06, type: 3}

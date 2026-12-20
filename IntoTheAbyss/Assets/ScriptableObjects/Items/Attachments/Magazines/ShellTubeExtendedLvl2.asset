@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ShellTubeExtendedLvl2
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
   itemId: 
-  itemName: shell_tube_extended_lvl2
+  itemName: Extended shell tube 2
   description: +50% ammo capacity.
   icon: {fileID: 21300000, guid: 6afbf9965d978d04d9dd97ca854234b5, type: 3}
   prefab: {fileID: 3940659535194226264, guid: 1ea1c54adf59f18479060ce4e827466b, type: 3}
