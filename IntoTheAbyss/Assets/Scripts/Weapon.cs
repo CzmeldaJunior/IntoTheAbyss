@@ -17,6 +17,9 @@ public class Weapon : MonoBehaviour
     public event Action<float> OnReloadProgress;
     public event Action OnNoAmmo;
 
+    // GDD 6.1: the rounds in the magazine or its size changed.
+    public event Action OnAmmoChanged;
+
 
     private float bulletSpeed = 150f;
     private float _verticalSpreadCoeficent = 10f;
@@ -52,6 +55,21 @@ public class Weapon : MonoBehaviour
 
     // The inventory item this weapon was spawned from. Null for a weapon lying on the ground.
     private InventoryItem _item;
+
+    public InventoryItem Item
+    {
+        get { return _item; }
+    }
+
+    public WeaponData Data
+    {
+        get { return _weaponData; }
+    }
+
+    public int MagazineSize
+    {
+        get { return _magazineSize; }
+    }
 
     private AmmoType _ammoType;
 
@@ -111,6 +129,8 @@ public class Weapon : MonoBehaviour
         {
             _attachmentView.Show(_item.attachments);
         }
+
+        OnAmmoChanged?.Invoke();
     }
 
     private void SetCurrentAmmo(int ammo)
@@ -121,6 +141,8 @@ public class Weapon : MonoBehaviour
         {
             _item.currentAmmo = ammo;
         }
+
+        OnAmmoChanged?.Invoke();
     }
 
     // GDD 3.6: spread the next shot will have.

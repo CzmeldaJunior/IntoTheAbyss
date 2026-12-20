@@ -11,6 +11,8 @@ public class ConsumableUser : MonoBehaviour
     private QuickUseSlots _quickUseSlots;
     [SerializeField]
     private PlayerInput _player;
+    [SerializeField]
+    private StatusEffects _statusEffects;
 
     // 0..1 while using, 1 when finished or cancelled (same idea as Weapon.OnReloadProgress).
     public event Action<float> OnUseProgress;
@@ -95,6 +97,7 @@ public class ConsumableUser : MonoBehaviour
         else if (consumable.effect == ConsumableEffect.SpeedBoost)
         {
             _player.ApplySpeedBoost(consumable.speedMultiplier, consumable.effectDuration);
+            _statusEffects.Add(consumable.statusEffect, consumable.speedMultiplier, consumable.effectDuration);
         }
     }
 

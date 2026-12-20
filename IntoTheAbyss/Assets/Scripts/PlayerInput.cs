@@ -16,10 +16,9 @@ public class PlayerInput : MonoBehaviour, IDamageable
     // GDD 4.7: while aiming a throwable, Look moves its landing point.
     private ThrowController _throwController;
 
-    //----Little patch----
-
+    // GDD 6.1
     [SerializeField]
-    private EnemyHealthBar _showingHealthBar;
+    private PlayerHUD _hud;
 
     [SerializeField]
     private LayerMask _groundMask;
@@ -27,6 +26,13 @@ public class PlayerInput : MonoBehaviour, IDamageable
     public float maxHp = 100f;
 
     float _currentHp;
+
+    public float CurrentHp
+    {
+        get { return _currentHp; }
+    }
+
+    public event Action OnHealthChanged;
 
     private bool _isGamepad = false;
 
@@ -96,12 +102,14 @@ public class PlayerInput : MonoBehaviour, IDamageable
         if(context.performed && menuOpened)
         {
             _inventoryUI.ToggleInventory(false);
+            _hud.SetVisible(true);
             menuOpened = false;
             _inputSystemPlayerInput.SwitchCurrentActionMap("Gameplay");
         }
         else if (context.performed && !menuOpened)
         {
             _inventoryUI.ToggleInventory(true);
+            _hud.SetVisible(false);
             menuOpened = true;
             _inputSystemPlayerInput.SwitchCurrentActionMap("UI");
         }
@@ -201,7 +209,7 @@ public class PlayerInput : MonoBehaviour, IDamageable
     {
         _currentHp -= damageToTake;
 
-        _showingHealthBar.SetHealth(_currentHp, maxHp);
+        OnHealthChanged?.Invoke();
 
         OnDamaged?.Invoke();
 
@@ -222,7 +230,7 @@ public class PlayerInput : MonoBehaviour, IDamageable
     {
         _currentHp = Mathf.Min(_currentHp + amount, maxHp);
 
-        _showingHealthBar.SetHealth(_currentHp, maxHp);
+        OnHealthChanged?.Invoke();
     }
 
     // GDD 4.5: adrenaline shot. Using another one restarts the timer (it does not stack).

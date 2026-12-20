@@ -1,4 +1,4 @@
-using NUnit;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,7 +11,8 @@ public enum InventorySlotType
     Attachment
 }
 
-public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, ISelectHandler, IDeselectHandler, ISubmitHandler
+// GDD 6.2: one slot of the inventory screen (backpack, weapon or attachment).
+public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler, ISubmitHandler
 {
 
     public string itemName;
@@ -22,28 +23,51 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     private TMP_Text quantityText;
     [SerializeField]
     private Image itemIcon;
-
-    // GDD 3.7: name of an attachment slot, shown while it is empty. Other slots have none.
     [SerializeField]
-    private TMP_Text _emptyLabel;
+    private Vector2 _iconSize = new Vector2(84f, 64f);
 
+    // GDD 3.7: symbol of an attachment slot, shown while it is empty. Other slots have none.
+    [SerializeField]
+    private Image _emptySymbol;
+
+    // Shown while the slot has an item in it. Only attachment slots have it.
+    [SerializeField]
+    private GameObject _filledLine;
+
+    // Line in the player's colour.
     public GameObject selectedPanel;
 
-    public GameObject pickedPanel;
+    // White line under the slot a dragged item would go to.
+    [SerializeField]
+    private GameObject _dropTargetLine;
+
+    [Header("--ONLY IN WEAPON SLOTS--")]
 
     [SerializeField]
+    private TMP_Text _nameText;
+    [SerializeField]
+    private TMP_Text _ammoText;
+
+    [Header("--DIMMING--")]
+
+    // An item that is being moved.
+    [SerializeField]
+    private float _pickedAlpha = 0.3f;
+    // A weapon that is not in hand.
+    [SerializeField]
+    private float _notInHandAlpha = 0.5f;
+
     private InventoryManager _inventoryManager;
 
-    private Canvas _canvas;
+    // A dragged icon moves here, so it closes together with the inventory.
+    private Transform _dragLayer;
 
     public CanvasGroup canvasGroup;
     public RectTransform visualRoot;
 
-    private Transform originalParent;
-
-    private InventoryUISlot _fromSlot;
-    private InventoryUISlot _toSlot;
-
+    private Vector2 _visualPosition;
+    private bool _isInHand = true;
+    private bool _isPicked;
 
     public int slotIndex;
 
@@ -52,10 +76,33 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     // Only for attachment slots; their slotIndex is the index of the weapon slot they belong to.
     public AttachmentSlot attachmentSlot;
 
+    // Item in the slot, null when it is empty.
+    public InventoryItem Item { get; private set; }
+
+    public event Action<InventoryUISlot> OnSelected;
+
     private void Awake()
     {
-        _canvas = GetComponentInParent<Canvas>();
+        _dragLayer = GetComponentInParent<InventoryUI>().transform;
         _inventoryManager = GetComponentInParent<InventoryManager>();
+        _visualPosition = visualRoot.anchoredPosition;
+    }
+
+    // Closing the inventory in the middle of a drag leaves the icon where it was.
+    private void OnEnable()
+    {
+        ReturnVisual();
+    }
+
+    private void OnDisable()
+    {
+        SetSelected(false);
+        _dropTargetLine.SetActive(false);
+    }
+
+    public void SetAccentColor(Color color)
+    {
+        selectedPanel.GetComponent<Image>().color = color;
     }
 
     public void SetSlot(InventoryItem item)
@@ -66,7 +113,7 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
             return;
         }
 
-        ShowEmptyLabel(false);
+        Item = item;
 
         itemName = item.itemData.itemName;
 
@@ -74,61 +121,110 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         icon = item.itemData.icon;
 
-        itemIcon.sprite = icon;
+        IconFitter.Fit(itemIcon, icon, _iconSize);
 
-        if (itemIcon.sprite != null)
-        {
-            itemIcon.enabled = true;
-        }
+        ShowEmpty(false);
 
-        if (quantity == 1)
-        {
-            quantityText.text = string.Empty;
-        }
-        else
+        if (quantityText != null)
         {
             quantityText.text = quantity.ToString();
         }
-        quantityText.enabled = true;
-    }
 
-    public void SetEmptyLabel(string label)
-    {
-        _emptyLabel.text = label;
-    }
-
-    private void ShowEmptyLabel(bool isShown)
-    {
-        if (_emptyLabel != null)
+        if (_nameText != null)
         {
-            _emptyLabel.enabled = isShown;
+            _nameText.text = itemName;
         }
     }
 
     public void ClearSlot()
     {
-        ShowEmptyLabel(true);
+        Item = null;
+
+        itemName = string.Empty;
 
         quantity = 0;
 
         icon = null;
 
-        if (itemIcon != null)
-        {
-            itemIcon.sprite = null;
-            itemIcon.enabled = false;
-        }
+        IconFitter.Fit(itemIcon, null, _iconSize);
+
+        ShowEmpty(true);
 
         if (quantityText != null)
         {
             quantityText.text = string.Empty;
-            quantityText.enabled = false;
+        }
+
+        if (_nameText != null)
+        {
+            _nameText.text = string.Empty;
+        }
+
+        if (_ammoText != null)
+        {
+            _ammoText.text = string.Empty;
+        }
+    }
+
+    private void ShowEmpty(bool isEmpty)
+    {
+        if (_emptySymbol != null)
+        {
+            _emptySymbol.enabled = isEmpty;
+        }
+
+        if (_filledLine != null)
+        {
+            _filledLine.SetActive(!isEmpty);
+        }
+    }
+
+    public void SetEmptySymbol(Sprite symbol)
+    {
+        _emptySymbol.sprite = symbol;
+    }
+
+    // GDD 6.2: rounds as "28/35", the weapon that is not in hand is dimmed.
+    public void SetWeaponState(string ammo, bool isInHand)
+    {
+        _ammoText.text = ammo;
+        _isInHand = isInHand;
+
+        if (_isInHand)
+        {
+            _nameText.alpha = 1f;
+            _ammoText.alpha = 1f;
+        }
+        else
+        {
+            _nameText.alpha = _notInHandAlpha;
+            _ammoText.alpha = _notInHandAlpha;
+        }
+
+        UpdateDimming();
+    }
+
+    private void UpdateDimming()
+    {
+        if (_isPicked)
+        {
+            canvasGroup.alpha = _pickedAlpha;
+        }
+        else if (!_isInHand)
+        {
+            canvasGroup.alpha = _notInHandAlpha;
+        }
+        else
+        {
+            canvasGroup.alpha = 1f;
         }
     }
 
     public void SetPicked(bool picked)
     {
-        pickedPanel.SetActive(picked);
+        _isPicked = picked;
+
+        UpdateDimming();
     }
 
     public void SetSelected(bool selected)
@@ -138,10 +234,14 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        if (Item == null)
+        {
+            // Nothing to drag.
+            eventData.pointerDrag = null;
+            return;
+        }
 
-        originalParent = visualRoot.parent;
-
-        visualRoot.SetParent(_canvas.transform);
+        visualRoot.SetParent(_dragLayer);
         canvasGroup.blocksRaycasts = false;
     }
 
@@ -152,9 +252,16 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        ReturnVisual();
+    }
+
+    private void ReturnVisual()
+    {
+        if (visualRoot.parent == transform) return;
+
         visualRoot.SetParent(this.transform);
 
-        visualRoot.localPosition = Vector3.zero;
+        visualRoot.anchoredPosition = _visualPosition;
         visualRoot.SetAsFirstSibling();
 
         canvasGroup.blocksRaycasts = true;
@@ -162,25 +269,42 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public void OnDrop(PointerEventData eventData)
     {
+        _dropTargetLine.SetActive(false);
+
+        if (eventData.pointerDrag == null) return;
+
         InventoryUISlot otherSlot = eventData.pointerDrag.GetComponent<InventoryUISlot>();
         if (otherSlot == null || otherSlot == this || this == null) return;
 
         _inventoryManager.MoveBetweenSlots(otherSlot, this);
     }
 
-    public void OnPointerClick(PointerEventData eventData)
+    // GDD 6.2: pointing at a slot selects it; while dragging it only marks where the item would go.
+    public void OnPointerEnter(PointerEventData eventData)
     {
-        switch (eventData.button)
+        // Set from the press, so a fast first move does not select the slot it lands on.
+        if (eventData.pointerDrag != null)
         {
-            case PointerEventData.InputButton.Left:
-
-                break;
+            _dropTargetLine.SetActive(true);
+            return;
         }
+
+        // Dragging from an empty slot.
+        if (eventData.dragging) return;
+
+        eventData.currentInputModule.GetComponent<EventSystem>().SetSelectedGameObject(gameObject);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        _dropTargetLine.SetActive(false);
     }
 
     public void OnSelect(BaseEventData eventData)
     {
         SetSelected(true);
+
+        OnSelected?.Invoke(this);
     }
 
     public void OnDeselect(BaseEventData eventData)

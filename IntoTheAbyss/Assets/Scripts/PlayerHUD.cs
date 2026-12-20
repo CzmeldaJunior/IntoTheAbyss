@@ -1,0 +1,227 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+// GDD 6.1: health, weapon in hand and the hold-to-inspect rows of one player.
+// The quick-use slots are HotbarUI, the status rings are StatusEffectList.
+public class PlayerHUD : MonoBehaviour
+{
+    private const float LowHealth = 0.35f;
+    private const float LowMagazine = 0.25f;
+    private const float HealthLineSpeed = 3f;
+
+    [SerializeField]
+    private PlayerInput _player;
+    [SerializeField]
+    private WeaponController _weaponController;
+    [SerializeField]
+    private AmmoManager _ammoManager;
+    [SerializeField]
+    private InventoryManager _inventoryManager;
+
+    // Everything that disappears while this player's inventory is open.
+    [SerializeField]
+    private GameObject _content;
+
+    [Header("--HEALTH--")]
+
+    [SerializeField]
+    private TMP_Text _healthText;
+    [SerializeField]
+    private Image _healthLine;
+
+    [Header("--WEAPON--")]
+
+    [SerializeField]
+    private GameObject _weaponRoot;
+    [SerializeField]
+    private Image _weaponIcon;
+    [SerializeField]
+    private Vector2 _weaponIconSize = new Vector2(150f, 56f);
+    [SerializeField]
+    private GameObject _ammoRoot;
+    [SerializeField]
+    private TMP_Text _magazineText;
+    [SerializeField]
+    private TMP_Text _reserveText;
+    [SerializeField]
+    private GameObject _reloadRoot;
+    [SerializeField]
+    private RectTransform _reloadLine;
+
+    [Header("--STATUS--")]
+
+    [SerializeField]
+    private GameObject _statusDetails;
+
+    [Header("--COLORS--")]
+
+    [SerializeField]
+    private Color _playerColor = Color.white;
+    [SerializeField]
+    private Color _textColor = Color.white;
+    [SerializeField]
+    private Color _dangerColor = Color.red;
+
+    private Weapon _weapon;
+
+    // Refreshed in LateUpdate, after the weapon and ammo scripts have handled the same event.
+    private bool _isDirty;
+
+    private void OnEnable()
+    {
+        _player.OnHealthChanged += SetDirty;
+        _weaponController.OnCurrentWeaponChanged += SetDirty;
+        _inventoryManager.OnInventoryChange += SetDirty;
+
+        _statusDetails.SetActive(false);
+        _weaponRoot.SetActive(false);
+
+        SetDirty();
+    }
+
+    private void OnDisable()
+    {
+        _player.OnHealthChanged -= SetDirty;
+        _weaponController.OnCurrentWeaponChanged -= SetDirty;
+        _inventoryManager.OnInventoryChange -= SetDirty;
+
+        SetWeapon(null);
+    }
+
+    private void SetDirty()
+    {
+        _isDirty = true;
+    }
+
+    public void SetVisible(bool isVisible)
+    {
+        _content.SetActive(isVisible);
+        _statusDetails.SetActive(false);
+    }
+
+    // GDD 6.3: the rows are shown only while the button is held.
+    public void OnInspectStatus(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            _statusDetails.SetActive(true);
+        }
+        else if (context.canceled)
+        {
+            _statusDetails.SetActive(false);
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (_isDirty)
+        {
+            _isDirty = false;
+
+            SetWeapon(_weaponController.currentWeapon);
+            UpdateHealth();
+            UpdateAmmo();
+        }
+
+        MoveHealthLine();
+    }
+
+    private void UpdateHealth()
+    {
+        _healthText.text = Mathf.CeilToInt(_player.CurrentHp).ToString();
+
+        if (IsLowHealth(_player))
+        {
+            _healthText.color = _dangerColor;
+            _healthLine.color = _dangerColor;
+        }
+        else
+        {
+            _healthText.color = _textColor;
+            _healthLine.color = _playerColor;
+        }
+    }
+
+    private void MoveHealthLine()
+    {
+        float target = Mathf.Clamp01(_player.CurrentHp / _player.maxHp);
+        float current = Mathf.MoveTowards(_healthLine.rectTransform.anchorMax.x, target, HealthLineSpeed * Time.deltaTime);
+
+        SetLine(_healthLine.rectTransform, current);
+    }
+
+    private void SetLine(RectTransform line, float fill)
+    {
+        line.anchorMax = new Vector2(fill, 1f);
+    }
+
+    private void SetWeapon(Weapon weapon)
+    {
+        if (_weapon == weapon) return;
+
+        if (_weapon != null)
+        {
+            _weapon.OnAmmoChanged -= SetDirty;
+            _weapon.OnReloadProgress -= ShowReload;
+        }
+
+        _weapon = weapon;
+
+        ShowReload(1f);
+        _weaponRoot.SetActive(_weapon != null);
+
+        if (_weapon == null) return;
+
+        _weapon.OnAmmoChanged += SetDirty;
+        _weapon.OnReloadProgress += ShowReload;
+
+        Sprite icon = _weapon.Data.hudIcon;
+
+        if (icon == null)
+        {
+            icon = _weapon.Data.icon;
+        }
+
+        IconFitter.Fit(_weaponIcon, icon, _weaponIconSize);
+    }
+
+    private void UpdateAmmo()
+    {
+        if (_weapon == null) return;
+
+        _magazineText.text = _weapon.currentAmmo.ToString();
+        _reserveText.text = _ammoManager.GetAmmo(_weapon.Data.ammoType).ToString();
+
+        if (IsLowMagazine(_weapon.currentAmmo, _weapon.MagazineSize))
+        {
+            _magazineText.color = _dangerColor;
+        }
+        else
+        {
+            _magazineText.color = _textColor;
+        }
+    }
+
+    // Both are also used by the inventory.
+    public static bool IsLowHealth(PlayerInput player)
+    {
+        return player.CurrentHp <= player.maxHp * LowHealth;
+    }
+
+    public static bool IsLowMagazine(int ammo, int magazineSize)
+    {
+        return ammo <= magazineSize * LowMagazine;
+    }
+
+    private void ShowReload(float progress)
+    {
+        bool isReloading = progress < 1f;
+
+        _reloadRoot.SetActive(isReloading);
+        _ammoRoot.SetActive(!isReloading);
+
+        SetLine(_reloadLine, Mathf.Clamp01(progress));
+    }
+}

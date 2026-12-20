@@ -27,4 +27,7 @@ public class ConsumableData : ItemData
     public float speedMultiplier = 1.5f;
 
     public float effectDuration = 8f;
+
+    // GDD 6.3: how the effect is shown on the HUD.
+    public StatusEffectData statusEffect;
 }

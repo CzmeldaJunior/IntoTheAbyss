@@ -4,6 +4,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "WeaponData", menuName = "Scriptable Objects/WeaponData")]
 public class WeaponData : ItemData
 {
+    // GDD 6.1: white silhouette for the HUD. Without one the HUD shows the icon.
+    public Sprite hudIcon;
+
     [Header("--WEAPON SETTINGS--")]
 
     public AmmoType ammoType;
