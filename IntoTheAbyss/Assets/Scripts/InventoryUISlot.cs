@@ -37,6 +37,14 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     // Line in the player's colour.
     public GameObject selectedPanel;
 
+    [Header("--RARITY--")]
+
+    // GDD 6.2: triangle in the bottom right corner in the colour of the item's rarity.
+    [SerializeField]
+    private Image _rarityCorner;
+    [SerializeField]
+    private RarityColors _rarityColors;
+
     // White line under the slot a dragged item would go to.
     [SerializeField]
     private GameObject _dropTargetLine;
@@ -125,6 +133,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         ShowEmpty(false);
 
+        SetRarity(item.itemData.rarity);
+
         if (quantityText != null)
         {
             quantityText.text = quantity.ToString();
@@ -149,6 +159,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         IconFitter.Fit(itemIcon, null, _iconSize);
 
         ShowEmpty(true);
+
+        SetRarity(ItemRarity.None);
 
         if (quantityText != null)
         {
@@ -176,6 +188,24 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         if (_filledLine != null)
         {
             _filledLine.SetActive(!isEmpty);
+        }
+    }
+
+    // GDD 6.2: a triangle in the rarity colour in the bottom right corner. Hidden for an empty slot or no rarity.
+    private void SetRarity(ItemRarity rarity)
+    {
+        if (_rarityCorner == null) return;
+
+        Color color;
+
+        if (_rarityColors != null && _rarityColors.TryGetColor(rarity, out color))
+        {
+            _rarityCorner.color = color;
+            _rarityCorner.enabled = true;
+        }
+        else
+        {
+            _rarityCorner.enabled = false;
         }
     }
 

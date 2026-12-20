@@ -11,6 +11,17 @@ public enum ItemType
     Attachment
 }
 
+// GDD 4.9: None means the item has no rarity and shows no colour.
+public enum ItemRarity
+{
+    None,
+    Common,
+    Uncommon,
+    Rare,
+    Epic,
+    Legendary
+}
+
 [CreateAssetMenu(fileName = "ItemData", menuName = "Scriptable Objects/ItemData")]
 public class ItemData : ScriptableObject
 {
@@ -26,6 +37,9 @@ public class ItemData : ScriptableObject
     public int stackSize = 1;
 
     public ItemType itemType;
+
+    // GDD 4.9
+    public ItemRarity rarity;
 
     public bool canSpawnMultiple;
 }

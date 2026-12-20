@@ -32,6 +32,14 @@ public class HotbarUISlot : MonoBehaviour
     [SerializeField]
     private float _emptyAlpha = 0.35f;
 
+    [Header("--RARITY--")]
+
+    // GDD 6.1: triangle in the bottom right corner of the icon in the colour of the item's rarity.
+    [SerializeField]
+    private Image _rarityCorner;
+    [SerializeField]
+    private RarityColors _rarityColors;
+
     public void SetSlot(InventoryItem item)
     {
         if (item == null || item.itemData == null || item.amount <= 0)
@@ -50,6 +58,8 @@ public class HotbarUISlot : MonoBehaviour
 
         _emptyDash.SetActive(false);
         _textGroup.alpha = 1f;
+
+        SetRarity(item.itemData.rarity);
     }
 
     public void ClearSlot()
@@ -64,6 +74,26 @@ public class HotbarUISlot : MonoBehaviour
 
         _emptyDash.SetActive(true);
         _textGroup.alpha = _emptyAlpha;
+
+        SetRarity(ItemRarity.None);
+    }
+
+    // GDD 6.1: a triangle in the rarity colour in the bottom right corner. Hidden for an empty slot or no rarity.
+    private void SetRarity(ItemRarity rarity)
+    {
+        if (_rarityCorner == null) return;
+
+        Color color;
+
+        if (_rarityColors != null && _rarityColors.TryGetColor(rarity, out color))
+        {
+            _rarityCorner.color = color;
+            _rarityCorner.enabled = true;
+        }
+        else
+        {
+            _rarityCorner.enabled = false;
+        }
     }
 
     public void SetKey(string key)
