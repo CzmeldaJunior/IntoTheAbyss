@@ -485,9 +485,10 @@ State machine with 3 states (`EnemyAI.cs`):
 - **Look:** no panel. A thin line in the player's colour (player 1 amber, player 2 teal) runs down the left side, over the same soft dark fade as the inventory. The text uses the HUD font and colours.
 - **Placement:** player 1's tooltip opens to the left of the item, player 2's to the right, so two tooltips on one item do not cover each other. It follows the item while the camera moves and is kept inside the screen.
 - **Animation:** when the item changes, the colour line grows in first (about 0.1 s), then each text line is written in letter by letter from left to right, each starting a moment after the one above. The whole tooltip is written in about 0.3 s. When the player walks away it disappears at once.
+- **Both players on one item:** the two tooltips merge into one. Player 1's tooltip shows it (on player 1's side) and player 2's hides. The colour line is split: the top half amber, the bottom half teal. Each player has their own pickup line in their colour (`[E] Pick up`, then `[A] Pick up`). A player with no room gets `Inventory full` in their own colour, not red, so it is clear whose it is. When the second player joins, only the line splits and their pickup line is written in; the rest is not written again. When one of them leaves, it goes back to a single tooltip. If player 1's inventory is open, player 2 gets their normal tooltip.
 - Hidden while the player's own inventory is open, together with the rest of their HUD.
 - Files: `Assets/UI/ItemTooltip.prefab`, placed in the HUD of `Player1.prefab` and `Player2.prefab`.
-- Code: `ItemTooltip.cs`; `InteractionManager.cs` tells it when the highlighted item changes (`OnTargetChanged`) and whether it can be picked up (`CanPickUpTarget`).
+- Code: `ItemTooltip.cs` (keeps a list of all players' tooltips to find a shared item; the lower player number shows it); `InteractionManager.cs` tells it when the highlighted item changes (`OnTargetChanged`) and whether it can be picked up (`CanPickUpTarget`).
 
 ---
 
@@ -605,3 +606,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** Attachment pickups are bigger, about the size of the ammo boxes (section 3.7): optics 1.4x, barrel 1.7x, handguard 1.6x, magazines 2x. Attachments on the weapons keep their size.
 - **2026-12-20:** New HUD, inventory screen with Backpack and Status tabs, status effects on screen and main menu implemented (sections 2.3, 2.5, 3.7, 4.3, 4.5, 6). The health bar above players is gone, using a consumable shows a medical cross in the circle arrow, all items have readable names and descriptions. Settings in the main menu is greyed out until May.
 - **2026-12-20:** Item tooltip implemented (sections 4.6, 6.5): the highlighted item on the ground shows its icon, name, amount, type, description and the player's pickup key next to it, written in from left to right; red `Inventory full` when there is no room.
+- **2026-12-20:** Item tooltip (section 6.5): when both players are on the same item, one tooltip shows both, with the colour line split amber/teal and a pickup line per player.

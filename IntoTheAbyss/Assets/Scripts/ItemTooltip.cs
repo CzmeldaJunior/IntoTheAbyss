@@ -1,15 +1,20 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 // GDD 6.5: tooltip of the item a player would pick up. It floats next to the item and is written in from left to right.
 // Sits in the player's HUD content, so it is hidden together with the HUD while the inventory is open.
+// When two players highlight the same item, the first player's tooltip shows both of them and the other one hides.
 public class ItemTooltip : MonoBehaviour
 {
+    // Every tooltip that is on, one per player. Used only to find another player on the same item.
+    private static readonly List<ItemTooltip> _tooltips = new List<ItemTooltip>();
+
     [SerializeField]
     private InteractionManager _interactionManager;
 
-    // Only to read the player's own key bindings.
+    // Only to read the player's own key bindings and player number.
     [SerializeField]
     private UnityEngine.InputSystem.PlayerInput _input;
 
@@ -22,9 +27,12 @@ public class ItemTooltip : MonoBehaviour
 
     [Header("--CONTENT--")]
 
-    // Pivot at the top, so it grows downwards.
+    // Pivot at the top, so it grows downwards. In a shared tooltip it is the top half.
     [SerializeField]
     private RectTransform _line;
+    // Bottom half of the line in a shared tooltip, in the other player's colour. Pivot at the bottom.
+    [SerializeField]
+    private RectTransform _partnerLine;
     [SerializeField]
     private Image _icon;
     [SerializeField]
@@ -39,6 +47,9 @@ public class ItemTooltip : MonoBehaviour
     private TMP_Text _descriptionText;
     [SerializeField]
     private TMP_Text _promptText;
+    // The other player's pickup line in a shared tooltip.
+    [SerializeField]
+    private TMP_Text _partnerPromptText;
 
     [Header("--PLACEMENT--")]
 
@@ -59,6 +70,9 @@ public class ItemTooltip : MonoBehaviour
     private float _rowDelay = 0.05f;
     [SerializeField]
     private float _rowWriteTime = 0.12f;
+    // How long the line takes to split when the other player joins.
+    [SerializeField]
+    private float _splitTime = 0.15f;
 
     [Header("--COLORS--")]
 
@@ -73,7 +87,19 @@ public class ItemTooltip : MonoBehaviour
     private bool _canPickUp;
     private int _shownAmount;
 
+    // Hidden because another player's tooltip shows this item for both.
+    private bool _isHiddenByPartner;
+    // The other player shown in this tooltip, or null.
+    private ItemTooltip _partner;
+    private bool _partnerCanPickUp;
+    private float _partnerTime;
+
     private TMP_Text[][] _rows;
+
+    private int PlayerNumber
+    {
+        get { return _input.playerIndex; }
+    }
 
     private void Awake()
     {
@@ -91,6 +117,7 @@ public class ItemTooltip : MonoBehaviour
 
     private void OnEnable()
     {
+        _tooltips.Add(this);
         _interactionManager.OnTargetChanged += Show;
 
         Show(_interactionManager.Target);
@@ -98,6 +125,7 @@ public class ItemTooltip : MonoBehaviour
 
     private void OnDisable()
     {
+        _tooltips.Remove(this);
         _interactionManager.OnTargetChanged -= Show;
 
         Show(null);
@@ -106,6 +134,8 @@ public class ItemTooltip : MonoBehaviour
     private void Show(WorldItem item)
     {
         _item = item;
+        _isHiddenByPartner = false;
+        SetPartner(null);
 
         if (_item == null)
         {
@@ -125,6 +155,9 @@ public class ItemTooltip : MonoBehaviour
         _shownAmount = _item.amount;
 
         _canPickUp = _interactionManager.CanPickUpTarget;
+
+        // Another player may already be on this item.
+        UpdatePartner();
         SetPrompt();
 
         foreach (TMP_Text[] row in _rows)
@@ -139,8 +172,13 @@ public class ItemTooltip : MonoBehaviour
         LayoutRebuilder.ForceRebuildLayoutImmediate(_root);
 
         _shownTime = Time.unscaledTime;
-        Animate();
-        Place();
+        _partnerTime = _shownTime;
+
+        if (!_isHiddenByPartner)
+        {
+            Animate();
+            Place();
+        }
     }
 
     private string GetAmountText()
@@ -165,25 +203,144 @@ public class ItemTooltip : MonoBehaviour
         return string.Empty;
     }
 
+    // In a shared tooltip "Inventory full" is in the player's colour, so it is clear whose it is. Alone it is red.
     private void SetPrompt()
     {
         if (_canPickUp)
         {
-            _promptText.text = "[" + KeyNames.Get(_input, "Gameplay/Interact") + "] Pick up";
+            _promptText.text = GetPickUpText(_input);
             _promptText.color = _playerColor;
         }
         else
         {
             _promptText.text = "Inventory full";
-            _promptText.color = _dangerColor;
+
+            if (_partner != null)
+            {
+                _promptText.color = _playerColor;
+            }
+            else
+            {
+                _promptText.color = _dangerColor;
+            }
         }
 
         _promptText.ForceMeshUpdate();
     }
 
+    private void SetPartnerPrompt()
+    {
+        if (_partner == null) return;
+
+        if (_partnerCanPickUp)
+        {
+            _partnerPromptText.text = GetPickUpText(_partner._input);
+        }
+        else
+        {
+            _partnerPromptText.text = "Inventory full";
+        }
+
+        _partnerPromptText.color = _partner._playerColor;
+        _partnerPromptText.ForceMeshUpdate();
+    }
+
+    private static string GetPickUpText(UnityEngine.InputSystem.PlayerInput input)
+    {
+        return "[" + KeyNames.Get(input, "Gameplay/Interact") + "] Pick up";
+    }
+
+    private ItemTooltip FindPartner()
+    {
+        foreach (ItemTooltip other in _tooltips)
+        {
+            if (other != this && other._item != null && other._item == _item)
+            {
+                return other;
+            }
+        }
+
+        return null;
+    }
+
+    // GDD 6.5: the player with the lower number shows the shared tooltip, the other one hides theirs.
+    private void UpdatePartner()
+    {
+        ItemTooltip other = FindPartner();
+
+        bool hide = other != null && other.PlayerNumber < PlayerNumber;
+
+        if (hide != _isHiddenByPartner)
+        {
+            _isHiddenByPartner = hide;
+
+            // Shown again after the other player left: written in as new.
+            if (!hide)
+            {
+                _shownTime = Time.unscaledTime;
+            }
+        }
+
+        ItemTooltip partner = null;
+
+        if (other != null && !hide)
+        {
+            partner = other;
+        }
+
+        if (partner != _partner)
+        {
+            SetPartner(partner);
+            SetPrompt();
+        }
+
+        if (_partner != null)
+        {
+            bool partnerCanPickUp = _partner._interactionManager.CanPickUpTarget;
+
+            if (partnerCanPickUp != _partnerCanPickUp)
+            {
+                _partnerCanPickUp = partnerCanPickUp;
+                SetPartnerPrompt();
+            }
+        }
+    }
+
+    private void SetPartner(ItemTooltip partner)
+    {
+        _partner = partner;
+
+        bool isShared = _partner != null;
+
+        _partnerPromptText.gameObject.SetActive(isShared);
+        _partnerLine.gameObject.SetActive(isShared);
+
+        if (isShared)
+        {
+            _partnerTime = Time.unscaledTime;
+            _partnerCanPickUp = _partner._interactionManager.CanPickUpTarget;
+            _partnerLine.GetComponent<Image>().color = _partner._playerColor;
+            SetPartnerPrompt();
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(_root);
+    }
+
     private void LateUpdate()
     {
         if (_item == null)
+        {
+            if (_root.gameObject.activeSelf)
+            {
+                _root.gameObject.SetActive(false);
+            }
+
+            return;
+        }
+
+        UpdatePartner();
+
+        if (_isHiddenByPartner)
         {
             if (_root.gameObject.activeSelf)
             {
@@ -214,31 +371,44 @@ public class ItemTooltip : MonoBehaviour
     }
 
     // GDD 6.5: the line grows in, then each row is written letter by letter, each a moment after the one above.
+    // When the other player joins, the line splits and only their pickup line is written in.
     private void Animate()
     {
         float time = Time.unscaledTime - _shownTime;
 
-        float lineProgress = 1f;
+        float lineProgress = Progress(time, _lineTime);
+        float split = 0f;
 
-        if (_lineTime > 0f)
+        if (_partner != null)
         {
-            lineProgress = Mathf.Clamp01(time / _lineTime);
+            split = Progress(Time.unscaledTime - _partnerTime, _splitTime);
         }
 
-        _line.localScale = new Vector3(1f, lineProgress, 1f);
+        _line.localScale = new Vector3(1f, lineProgress * (1f - 0.5f * split), 1f);
+        _partnerLine.localScale = new Vector3(1f, lineProgress * 0.5f * split, 1f);
 
         for (int i = 0; i < _rows.Length; i++)
         {
             float rowStart = _lineTime + i * _rowDelay;
-            float progress = 1f;
 
-            if (_rowWriteTime > 0f)
-            {
-                progress = Mathf.Clamp01((time - rowStart) / _rowWriteTime);
-            }
-
-            WriteRow(_rows[i], progress);
+            WriteRow(_rows[i], Progress(time - rowStart, _rowWriteTime));
         }
+
+        if (_partner != null)
+        {
+            // After the own rows when both arrive together, otherwise right as the line starts to split.
+            float partnerStart = Mathf.Max(_partnerTime - _shownTime, _lineTime + _rows.Length * _rowDelay);
+            float progress = Progress(time - partnerStart, _rowWriteTime);
+
+            _partnerPromptText.maxVisibleCharacters = Mathf.FloorToInt(progress * _partnerPromptText.textInfo.characterCount);
+        }
+    }
+
+    private float Progress(float time, float duration)
+    {
+        if (duration <= 0f) return 1f;
+
+        return Mathf.Clamp01(time / duration);
     }
 
     // The row's texts are written one after another, as one line.
