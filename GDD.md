@@ -268,6 +268,30 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 
 **On the weapon:** each weapon prefab has a `WeaponAttachmentView` with mount points (children of `AttachmentMounts`: position, angle and size of the attachment) and the original parts each one hides. The models to show, their mount and the point that touches the weapon are in `fittedParts` of each `AttachmentData`; the laser length is `laserLength`. The shotgun Hybrid is shown as two models (tube and shell holder, `Assets/Models/Attachments/Magazines/Fitted/`). The laser line is `LaserSight` on each player prefab. Code: `WeaponAttachmentView.cs`, `LaserSight.cs`, `Weapon.cs` (`TryGetLaserLine`).
 
+### 3.8 Weapon durability [Planned]
+- Only **weapons** have durability. Attachments, backpacks and other items do not.
+- Durability goes from **100** (new) to **0**.
+- **Wear:** every shot has a **25% chance** to take 1 durability point (about 400 shots from 100 to 0). A shotgun shot counts as one shot, not one per pellet.
+- **Below 50:**
+  - The weapon can **jam**. The chance grows as durability drops: 0% at 50, up to 10% per shot near 0. A jammed weapon cannot fire until the player does the **reload action**, which clears the jam.
+  - **Spread climbs faster** (spread added per shot, see 3.6).
+- **At 0:** the weapon **stops working** until it is repaired.
+- **Repairs** only happen in the **stash** between runs, never during a run. The cost depends on the weapon's rarity (see 4.9) and how much durability is missing, paid in materials such as Scrap metal, Springs and Precision parts (see 4.4). Exact costs are decided later.
+- **Found weapons** spawn with a random durability from 30 to 100.
+- Shown values (where durability appears in the HUD and inventory) are decided later.
+
+### 3.9 Calibrated weapons [Planned]
+- Every weapon has a fixed base rarity (see 4.9). In the **stash**, a weapon can be upgraded into its **Calibrated** version.
+- **Cost:** one **Balance matrix** artifact plus some epic materials (see 4.4). Exact amounts are decided later.
+- A Calibrated weapon has **legendary** rarity, a **small flat bonus** to its stats and one **special ability** of its own.
+- Ideas for the abilities (not decided yet):
+  - Glock 17: every 5th shot in quick succession costs no ammo.
+  - MP7: reloading an empty magazine is much faster.
+  - M5 SCW: its shots are not heard by enemies past a set distance.
+  - Benelli M4: pellets go through the first enemy.
+  - AK-12: spread resets at once after a short pause in firing.
+- Sizes of the flat bonus and the M45A1's ability are decided later.
+
 ---
 
 ## 4. Items and inventory
@@ -283,6 +307,8 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). CPR machine not usable yet |
 | Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
 | Attachment | [Partial]: can be picked up and fitted, bonuses work, shown on the weapon. No Flashlight yet (see 3.7) |
+| Backpack | [Planned]: three tiers, each adds 4 backpack slots (see 4.10) |
+| Artifact | [Planned]: rare legendary items, e.g. the Balance matrix used to calibrate weapons (see 3.9, 4.11) |
 
 ### 4.2 Item list
 | Item | Type | Stack size | Notes |
@@ -307,7 +333,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 Stackable world pickups spawn with a random amount of 1 to 19.
 
 ### 4.3 Inventory [Implemented]
-- **Backpack:** 12 slots (`inventorySize` on the player prefabs), items stack up to their stack size.
+- **Backpack:** 12 slots (`inventorySize` on the player prefabs), items stack up to their stack size. Backpack items will add up to 12 more slots ([Planned], see 4.10).
 - **Weapon slots:** 2, weapons only.
 - Each player has their own inventory. Each player's inventory screen is controlled only by that player's own devices (the prefab's PlayerInput is linked to its own UI input module).
 - Items can be moved/swapped between slots in the inventory screen (mouse drag or gamepad pick-and-place). An item moved to an empty slot goes to the first free slot of that list.
@@ -319,6 +345,32 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 
 ### 4.4 Crafting [Planned]
 - Materials are crafted into weapon mods, medkits, grenades and similar items.
+- Weapon **repairs** (see 3.8) and **calibration** (see 3.9) also happen in the stash and cost materials.
+- Recipes and amounts are decided later.
+
+**Materials** [Planned]: the existing five plus eleven new ones, sorted by rarity (see 4.9). "Found in" and "Used for" are the intended direction, not final recipes.
+
+| Material | Rarity | What it is | Found in | Used for |
+|---|---|---|---|---|
+| Scrap metal | Common | Bent metal and junk | Almost everywhere | Repairs, most metal parts |
+| Plastic | Common | Broken plastic parts | Almost everywhere | Attachments, cases |
+| Cloth | Common | Rags and fabric | Almost everywhere | Medkits, backpacks |
+| Duct tape (new) | Common | Holds everything together | Toolboxes, workbenches | Most recipes in small amounts |
+| Glass bottle (new) | Common | An empty bottle | Kitchens, storage rooms | Molotov |
+| Chemicals | Uncommon | Mixed chemicals | Labs, storage rooms | Grenades, medkits |
+| Electronic components | Uncommon | Small electronic parts | Electronics, offices | Noise-maker, optics, laser |
+| Alcohol (new) | Uncommon | Spirit or disinfectant | Kitchens, medical rooms | Molotov, basic medkit |
+| Gunpowder (new) | Uncommon | Loose powder from old rounds | Ammo crates, ranged enemies | Frag grenade, ammo |
+| Springs (new) | Uncommon | Small steel springs | Weapon racks, workbenches | Magazines, repairs |
+| Battery (new) | Rare | A rechargeable cell | Electronics, offices | Noise-maker, laser, CPR machine |
+| Medical supplies (new) | Rare | Gauze, sutures, syringes | Medical rooms, medic lockers | Advanced medkit, adrenaline shot |
+| Lens (new) | Rare | A ground glass lens | Optics cases, labs | Red dot, holographic and scope sights |
+| Precision parts (new) | Rare | Machined pins and bolts | Weapon lockers, stronger enemies | Level 2 attachments, full repairs |
+| Military circuit board (new) | Epic | Hardened electronics | Secure rooms, elite enemies | CPR machine, level 3 attachments, calibration |
+| Stim compound (new) | Epic | A concentrated stimulant | Labs, rare medical loot | Adrenaline shot, revive gear, calibration |
+
+- Chemicals and Electronic components are uncommon, the other three existing materials are common.
+- Stack sizes of the new materials are decided later.
 
 ### 4.5 Consumables [Partial] (roadmap: January)
 - Consumables: basic medkit, advanced medkit, adrenaline shot (speeds the player up) and CPR machine.
@@ -405,6 +457,52 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - Swapping cycles through the different items of that type in backpack order.
 - Code: `QuickUseSlots.cs` (selection, per player), `QuickUseInput.cs` (input), `HotbarUI.cs` / `HotbarUISlot.cs` (display), `InventoryManager.RemoveFromInventory` / `CountItem`.
 
+### 4.9 Rarity [Planned]
+- **Every item** has a rarity. There are five, each with its own colour:
+
+| Rarity | Colour | Used for |
+|---|---|---|
+| Common | Gray | Only common materials |
+| Uncommon | Green | Usable items and materials |
+| Rare | Blue | Usable items and materials |
+| Epic | Purple | Usable items and materials |
+| Legendary | Orange | Only a few artifacts and Calibrated weapons (see 3.9, 4.11) |
+
+- All usable items (weapons, ammo, consumables, throwables, attachments, backpacks) are uncommon or higher.
+- **Where the colour shows:** the background of the item's inventory slot (see 6.2), and next to the item type in the pickup tooltip (see 6.5).
+
+**Rarity per item**
+
+| Items | Rarity |
+|---|---|
+| Glock 17, M45A1, MP7 | Uncommon |
+| M5 SCW, Benelli M4 | Rare |
+| AK-12 | Epic |
+| Calibrated version of any weapon | Legendary |
+| All ammo | Uncommon |
+| Basic medkit | Uncommon |
+| Advanced medkit, adrenaline shot | Rare |
+| CPR machine | Epic |
+| Noise-maker, molotov | Uncommon |
+| Frag grenade | Rare |
+| Attachments level 1 / 2 / 3 | Uncommon / Rare / Epic |
+| Backpack tier 1 / 2 / 3 | Uncommon / Rare / Epic |
+| Materials | See the table in 4.4 |
+| Artifacts | Legendary |
+
+- Weapon rarities are fixed for now and may change. The M45A1 is put with the other pistol as uncommon (assumption). Test weapons have no rarity.
+
+### 4.10 Backpacks [Planned]
+- The backpack has **12 slots** without a backpack item.
+- There are **three tiers** of backpack. Each tier gives **4 extra slots**, so the best backpack gives 24 slots in total.
+- Rarity: tier 1 uncommon, tier 2 rare, tier 3 epic.
+- How a backpack is worn, found or crafted, and what happens to it on death, is decided later. The inventory screen (6.2) must grow to show up to 24 slots.
+
+### 4.11 Artifacts [Planned]
+- A few rare, **legendary** items.
+- **Balance matrix:** used in the stash to turn a weapon into its Calibrated version (see 3.9).
+- A few other artifacts give **passive bonuses**. Which ones and what they do is decided later.
+
 ---
 
 ## 5. Enemies
@@ -457,6 +555,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Two tabs: **Backpack** and **Status**. It always opens on Backpack.
 - **Backpack tab:** 2 weapon lines (icon, attachment slots, name, ammo as `28/35`), then the 12 backpack slots in rows of 4. The weapon in hand is bright, the other one dimmed.
 - The selected slot has a line in the player's colour, and the item's name, stack (`4/6`) and description are shown at the bottom. With a mouse, pointing at a slot selects it.
+- **Rarity:** [Planned]. Each slot's background takes the colour of its item's rarity (see 4.9).
 - While moving an item its old slot is dimmed. With a mouse the target slot gets a white line.
 - **Status tab:** health and the list of active status effects (see 6.3).
 - With a stick or keys: a weapon is left of its attachment slots, the backpack is below the weapons.
@@ -481,6 +580,7 @@ State machine with 3 states (`EnemyAI.cs`):
 ### 6.5 Item tooltip [Implemented]
 - When a player is in interact range of an item on the ground, the item they would pick up (the one with the outline, see 4.6) gets a small tooltip that floats next to it on screen. Each player has their own.
 - **Shows:** the item's icon, its name, the amount (`x12` for a stack, rounds in the magazine like `28/30` for a weapon), the item type in small capitals (Ammo, Weapon, Consumable, Throwable, Material, Attachment), the item's description, and a pickup line with the player's own Interact key, e.g. `[E] Pick up`. Weapons show no stats.
+- **Rarity:** [Planned]. The item's rarity is shown in its colour next to the item type (see 4.9), and the tooltip **no longer shows the description**.
 - **Can't pick up:** when the outline is red (no room, see 4.6), the pickup line is red and says `Inventory full`.
 - **Look:** no panel. A thin line in the player's colour (player 1 amber, player 2 teal) runs down the left side, over the same soft dark fade as the inventory. The text uses the HUD font and colours.
 - **Placement:** player 1's tooltip opens to the left of the item, player 2's to the right, so two tooltips on one item do not cover each other. It follows the item while the camera moves and is kept inside the screen.
@@ -607,3 +707,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** New HUD, inventory screen with Backpack and Status tabs, status effects on screen and main menu implemented (sections 2.3, 2.5, 3.7, 4.3, 4.5, 6). The health bar above players is gone, using a consumable shows a medical cross in the circle arrow, all items have readable names and descriptions. Settings in the main menu is greyed out until May.
 - **2026-12-20:** Item tooltip implemented (sections 4.6, 6.5): the highlighted item on the ground shows its icon, name, amount, type, description and the player's pickup key next to it, written in from left to right; red `Inventory full` when there is no room.
 - **2026-12-20:** Item tooltip (section 6.5): when both players are on the same item, one tooltip shows both, with the colour line split amber/teal and a pickup line per player.
+- **2026-12-21:** Added as [Planned]: five item rarities with colours and a rarity for every item (4.9), eleven new crafting materials (4.4), backpack tiers (4.10), artifacts (4.11), weapon durability with jams and stash repairs (3.8), Calibrated weapons (3.9), rarity colour on inventory slots (6.2) and in the pickup tooltip, which drops the description (6.5). No code or assets changed yet.
