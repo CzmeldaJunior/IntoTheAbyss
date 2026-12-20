@@ -356,6 +356,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 | Scrap metal | Common |
 | Plastic | Common |
 | Chemicals | Uncommon |
+| Electronic components | Rare |
 
 ### 4.5 Consumables [Partial] (roadmap: January)
 - Consumables: basic medkit, advanced medkit, adrenaline shot (speeds the player up) and CPR machine.
