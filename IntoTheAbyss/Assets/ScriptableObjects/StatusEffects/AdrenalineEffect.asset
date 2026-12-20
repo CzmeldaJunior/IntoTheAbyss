@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AdrenalineEffect
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectData
   effectName: Adrenaline
-  description: '{0}x movement speed.'
+  description: Sprinting costs no stamina.
   icon: {fileID: 21300000, guid: 2c7164feb8926474d922056d15dcde80, type: 3}
   color: {r: 0.30980393, g: 0.6156863, b: 0.9607843, a: 1}
   isHarmful: 0
