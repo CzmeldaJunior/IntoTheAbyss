@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "WeaponData", menuName = "Scriptable Objects/WeaponData")]
@@ -33,5 +34,24 @@ public class WeaponData : ItemData
     [Min(0f)]
     public float bloomRecovery;
 
+    [Header("--ATTACHMENTS (GDD 3.7)--")]
+
+    public List<AttachmentSlot> attachmentSlots = new List<AttachmentSlot>
+    {
+        AttachmentSlot.Magazine,
+        AttachmentSlot.Barrel,
+        AttachmentSlot.Optic,
+        AttachmentSlot.Handguard
+    };
+
+    public bool CanFit(AttachmentData attachment)
+    {
+        if (!attachmentSlots.Contains(attachment.slot)) return false;
+
+        if (attachment.slot == AttachmentSlot.Magazine)
+            return attachment.ammoType == ammoType;
+
+        return true;
+    }
 
 }

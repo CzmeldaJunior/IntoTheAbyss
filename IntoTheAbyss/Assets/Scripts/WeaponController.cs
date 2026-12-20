@@ -8,7 +8,6 @@ public class WeaponController : MonoBehaviour
     private InventoryManager _inventoryManager;
     private List<InventoryItem> _inventoryWeapons = new List<InventoryItem>();
 
-    [SerializeField]
     private Dictionary<InventoryItem, Weapon> _spawnedWeapons = new Dictionary<InventoryItem, Weapon>();
     public Weapon currentWeapon;
 
@@ -74,7 +73,12 @@ public class WeaponController : MonoBehaviour
         foreach (InventoryItem item in _inventoryWeapons)
         {
             // pokud uz je zbran spawnuta tak ji preskocime
-            if (_spawnedWeapons.ContainsKey(item)) continue;
+            // GDD 3.7: jen se obnovi jeji attachmenty a naboje
+            if (_spawnedWeapons.ContainsKey(item))
+            {
+                _spawnedWeapons[item].RefreshFromItem();
+                continue;
+            }
 
             GameObject created = Instantiate(item.itemData.prefab, transform);
 
@@ -82,7 +86,7 @@ public class WeaponController : MonoBehaviour
 
             Weapon weapon = created.GetComponent<Weapon>();
 
-            weapon.currentAmmo = item.currentAmmo;
+            weapon.SetItem(item);
 
             _spawnedWeapons.Add(item, weapon);
         }

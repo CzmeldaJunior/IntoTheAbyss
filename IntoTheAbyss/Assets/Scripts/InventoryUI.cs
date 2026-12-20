@@ -36,6 +36,14 @@ public class InventoryUI : MonoBehaviour
     [SerializeField]
     private List<InventoryUISlot> _weaponUIslots = new List<InventoryUISlot>();
 
+    // GDD 3.7: one container per weapon slot, filled with one small slot per attachment slot.
+    [SerializeField]
+    private InventoryUISlot _UIAttachmentSlot;
+    [SerializeField]
+    private List<GameObject> _UIattachmentSlotContainers = new List<GameObject>();
+
+    private List<InventoryUISlot> _attachmentUIslots = new List<InventoryUISlot>();
+
     private void Awake()
     {
         InitializateSlots();
@@ -61,6 +69,7 @@ public class InventoryUI : MonoBehaviour
     {
         _inventoryUIslots.Clear();
         _weaponUIslots.Clear();
+        _attachmentUIslots.Clear();
 
         for (int i = 0; i < _inventoryManager.inventorySize; i++)
         {
@@ -81,6 +90,71 @@ public class InventoryUI : MonoBehaviour
             createdSlot.slotIndex = i;
             createdSlot.slotType = InventorySlotType.Weapon;
             _weaponUIslots.Add(createdSlot);
+
+            CreateAttachmentSlots(i);
+        }
+    }
+
+    private void CreateAttachmentSlots(int weaponIndex)
+    {
+        if (weaponIndex >= _UIattachmentSlotContainers.Count) return;
+
+        foreach (AttachmentSlot attachmentSlot in Enum.GetValues(typeof(AttachmentSlot)))
+        {
+            InventoryUISlot createdSlot = Instantiate(_UIAttachmentSlot, _UIattachmentSlotContainers[weaponIndex].transform);
+            createdSlot.slotIndex = weaponIndex;
+            createdSlot.slotType = InventorySlotType.Attachment;
+            createdSlot.attachmentSlot = attachmentSlot;
+            createdSlot.SetEmptyLabel(GetAttachmentSlotLabel(attachmentSlot));
+            _attachmentUIslots.Add(createdSlot);
+        }
+    }
+
+    private string GetAttachmentSlotLabel(AttachmentSlot attachmentSlot)
+    {
+        switch (attachmentSlot)
+        {
+            case AttachmentSlot.Magazine:
+                return "MAG";
+            case AttachmentSlot.Barrel:
+                return "BARREL";
+            case AttachmentSlot.Optic:
+                return "OPTIC";
+            default:
+                return "GRIP";
+        }
+    }
+
+    // Only the slots the weapon really has are shown.
+    private void UpdateAttachmentSlots()
+    {
+        foreach (InventoryUISlot slot in _attachmentUIslots)
+        {
+            InventoryItem weapon = null;
+
+            if (slot.slotIndex < _inventoryManager.weaponSlots.Count)
+            {
+                weapon = _inventoryManager.weaponSlots[slot.slotIndex];
+            }
+
+            bool hasSlot = weapon != null
+                && weapon.itemData is WeaponData weaponData
+                && weaponData.attachmentSlots.Contains(slot.attachmentSlot);
+
+            slot.gameObject.SetActive(hasSlot);
+
+            if (!hasSlot) continue;
+
+            AttachmentData attachment = weapon.GetAttachment(slot.attachmentSlot);
+
+            if (attachment == null)
+            {
+                slot.ClearSlot();
+            }
+            else
+            {
+                slot.SetSlot(new InventoryItem(attachment, 1));
+            }
         }
     }
 
@@ -111,6 +185,8 @@ public class InventoryUI : MonoBehaviour
             }
 
         }
+
+        UpdateAttachmentSlots();
     }
 
     public void ToggleInventory(bool isOpened)

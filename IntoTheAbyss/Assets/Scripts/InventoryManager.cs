@@ -13,6 +13,10 @@ public class InventoryManager : MonoBehaviour
 
     public int weaponSlotsSize = 2;
 
+    // GDD 3.7: ammo items, to give back the rounds that do not fit a smaller magazine.
+    [SerializeField]
+    private List<AmmoData> _ammoItems = new List<AmmoData>();
+
     private InventoryUISlot _fromSlot;
 
     public event Action OnInventoryChange;
@@ -188,7 +192,6 @@ public class InventoryManager : MonoBehaviour
         List<InventoryItem> toList = GetList(toType);
 
         if (fromIndex >= fromList.Count) return;
-        if (toIndex >= toList.Count) return;
 
         InventoryItem fromItem = fromList[fromIndex];
 
@@ -220,6 +223,209 @@ public class InventoryManager : MonoBehaviour
         OnInventoryChange?.Invoke();
     }
 
+    // Moves between any two slots of the inventory screen.
+    public void MoveBetweenSlots(InventoryUISlot from, InventoryUISlot to)
+    {
+        if (from.slotType == InventorySlotType.Attachment)
+        {
+            if (to.slotType == InventorySlotType.Normal)
+            {
+                RemoveAttachment(from.slotIndex, from.attachmentSlot, to.slotIndex);
+            }
+            else
+            {
+                MoveAttachment(from.slotIndex, to.slotIndex, from.attachmentSlot);
+            }
+
+            return;
+        }
+
+        bool isAttachment = from.slotType == InventorySlotType.Normal
+            && from.slotIndex < inventory.Count
+            && inventory[from.slotIndex].itemData is AttachmentData;
+
+        if (isAttachment && to.slotType != InventorySlotType.Normal)
+        {
+            FitAttachment(from.slotIndex, to.slotIndex);
+            return;
+        }
+
+        if (to.slotType == InventorySlotType.Attachment) return;
+
+        TryMoveItem(from.slotType, from.slotIndex, to.slotType, to.slotIndex);
+    }
+
+    // GDD 3.7: backpack -> weapon. An attachment that is already there takes its place in the backpack.
+    private void FitAttachment(int backpackIndex, int weaponIndex)
+    {
+        if (weaponIndex >= weaponSlots.Count) return;
+
+        InventoryItem weapon = weaponSlots[weaponIndex];
+        AttachmentData attachment = (AttachmentData)inventory[backpackIndex].itemData;
+
+        if (!CanFit(weapon, attachment)) return;
+
+        AttachmentData oldAttachment = weapon.GetAttachment(attachment.slot);
+        int freeSlots = inventorySize - inventory.Count;
+
+        if (oldAttachment == null)
+        {
+            freeSlots++;
+        }
+
+        weapon.SetAttachment(attachment.slot, attachment);
+
+        if (!HasRoomForExtraRounds(weapon, freeSlots))
+        {
+            weapon.SetAttachment(attachment.slot, oldAttachment);
+            return;
+        }
+
+        if (oldAttachment == null)
+        {
+            inventory.RemoveAt(backpackIndex);
+        }
+        else
+        {
+            inventory[backpackIndex] = new InventoryItem(oldAttachment, 1);
+        }
+
+        ReturnExtraRounds(weapon);
+        OnInventoryChange?.Invoke();
+    }
+
+    // GDD 3.7: weapon -> backpack. Placed on an attachment that fits the same slot, the two swap.
+    private void RemoveAttachment(int weaponIndex, AttachmentSlot slot, int backpackIndex)
+    {
+        if (weaponIndex >= weaponSlots.Count) return;
+
+        InventoryItem weapon = weaponSlots[weaponIndex];
+        AttachmentData attachment = weapon.GetAttachment(slot);
+
+        if (attachment == null) return;
+
+        if (backpackIndex < inventory.Count && inventory[backpackIndex].itemData is AttachmentData other)
+        {
+            if (other.slot == slot && CanFit(weapon, other))
+            {
+                FitAttachment(backpackIndex, weaponIndex);
+                return;
+            }
+        }
+
+        int freeSlots = inventorySize - inventory.Count - 1;
+
+        if (freeSlots < 0) return;
+
+        weapon.SetAttachment(slot, null);
+
+        if (!HasRoomForExtraRounds(weapon, freeSlots))
+        {
+            weapon.SetAttachment(slot, attachment);
+            return;
+        }
+
+        inventory.Add(new InventoryItem(attachment, 1));
+
+        ReturnExtraRounds(weapon);
+        OnInventoryChange?.Invoke();
+    }
+
+    // GDD 3.7: weapon -> other weapon.
+    private void MoveAttachment(int fromWeaponIndex, int toWeaponIndex, AttachmentSlot slot)
+    {
+        if (fromWeaponIndex == toWeaponIndex) return;
+        if (fromWeaponIndex >= weaponSlots.Count || toWeaponIndex >= weaponSlots.Count) return;
+
+        InventoryItem fromWeapon = weaponSlots[fromWeaponIndex];
+        InventoryItem toWeapon = weaponSlots[toWeaponIndex];
+        AttachmentData attachment = fromWeapon.GetAttachment(slot);
+        AttachmentData otherAttachment = toWeapon.GetAttachment(slot);
+
+        if (attachment == null || !CanFit(toWeapon, attachment)) return;
+        if (otherAttachment != null && !CanFit(fromWeapon, otherAttachment)) return;
+
+        fromWeapon.SetAttachment(slot, otherAttachment);
+        toWeapon.SetAttachment(slot, attachment);
+
+        int freeSlots = inventorySize - inventory.Count;
+
+        // When one magazine gets smaller the other gets bigger, so only one of these two can need room.
+        if (!HasRoomForExtraRounds(fromWeapon, freeSlots) || !HasRoomForExtraRounds(toWeapon, freeSlots))
+        {
+            fromWeapon.SetAttachment(slot, attachment);
+            toWeapon.SetAttachment(slot, otherAttachment);
+            return;
+        }
+
+        ReturnExtraRounds(fromWeapon);
+        ReturnExtraRounds(toWeapon);
+        OnInventoryChange?.Invoke();
+    }
+
+    private bool CanFit(InventoryItem weapon, AttachmentData attachment)
+    {
+        return weapon.itemData is WeaponData weaponData && weaponData.CanFit(attachment);
+    }
+
+    private int GetExtraRounds(InventoryItem weapon)
+    {
+        return Mathf.Max(0, weapon.currentAmmo - weapon.GetMagazineSize());
+    }
+
+    private AmmoData GetAmmoItem(InventoryItem weapon)
+    {
+        AmmoType ammoType = ((WeaponData)weapon.itemData).ammoType;
+
+        return _ammoItems.Find(ammo => ammo.ammoType == ammoType);
+    }
+
+    private bool HasRoomForExtraRounds(InventoryItem weapon, int freeSlots)
+    {
+        int extraRounds = GetExtraRounds(weapon);
+
+        if (extraRounds == 0) return true;
+
+        AmmoData ammoItem = GetAmmoItem(weapon);
+
+        if (ammoItem == null)
+        {
+            Debug.LogWarning(name + ": no ammo item for " + weapon.itemData.name + " in Ammo Items.");
+            return false;
+        }
+
+        int room = freeSlots * ammoItem.stackSize;
+
+        foreach (InventoryItem item in inventory)
+        {
+            if (item.itemData == ammoItem)
+            {
+                room += ammoItem.stackSize - item.amount;
+            }
+        }
+
+        return room >= extraRounds;
+    }
+
+    private void ReturnExtraRounds(InventoryItem weapon)
+    {
+        int extraRounds = GetExtraRounds(weapon);
+
+        if (extraRounds == 0) return;
+
+        weapon.currentAmmo -= extraRounds;
+
+        int left = extraRounds;
+        int leftBefore = extraRounds + 1;
+
+        // AddToInventory fills one started stack per call.
+        while (left > 0 && left < leftBefore)
+        {
+            leftBefore = left;
+            left = AddToInventory(GetAmmoItem(weapon), left);
+        }
+    }
+
     public void PickSlot(InventoryUISlot slot)
     {
         if (_fromSlot == null)
@@ -235,7 +441,7 @@ public class InventoryManager : MonoBehaviour
 
         if (_fromSlot != slot)
         {
-            TryMoveItem(_fromSlot.slotType, _fromSlot.slotIndex, slot.slotType, slot.slotIndex);
+            MoveBetweenSlots(_fromSlot, slot);
         }
 
         CancelPick();

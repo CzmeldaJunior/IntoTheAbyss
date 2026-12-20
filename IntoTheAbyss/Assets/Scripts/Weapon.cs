@@ -39,7 +39,14 @@ public class Weapon : MonoBehaviour
     private float _bloomAfterShot;
     private float _bloomRecoveryStart;
 
-    private bool _isSupressed;
+    // GDD 5.3: loudness of a shot, 1 without a suppressor.
+    private float _noiseLoudness = 1f;
+
+    // GDD 3.7: multiplies the player's speed while this weapon is in hand.
+    public float MoveSpeedMultiplier { get; private set; } = 1f;
+
+    // The inventory item this weapon was spawned from. Null for a weapon lying on the ground.
+    private InventoryItem _item;
 
     private AmmoType _ammoType;
 
@@ -64,6 +71,43 @@ public class Weapon : MonoBehaviour
         _maxBloom = Mathf.Max(0f, _weaponData.maxSpread - _weaponData.spread);
         _bloomRecoveryDelay = _weaponData.bloomRecoveryDelay;
         _bloomRecovery = _weaponData.bloomRecovery;
+    }
+
+    // GDD 3.7: connects the weapon to its inventory item, which holds its ammo and attachments.
+    public void SetItem(InventoryItem item)
+    {
+        _item = item;
+
+        RefreshFromItem();
+    }
+
+    // Called again whenever the inventory changes.
+    public void RefreshFromItem()
+    {
+        currentAmmo = _item.currentAmmo;
+
+        _magazineSize = _item.GetMagazineSize();
+        _reloadTime = _weaponData.reloadTime * (1f + _item.SumBonus(attachment => attachment.reloadTimeBonus));
+        _range = _weaponData.range * (1f + _item.SumBonus(attachment => attachment.rangeBonus));
+
+        // GDD 3.7: only the growth above the starting spread gets smaller.
+        float maxBloom = Mathf.Max(0f, _weaponData.maxSpread - _weaponData.spread);
+        _maxBloom = maxBloom * (1f + _item.SumBonus(attachment => attachment.maxSpreadBonus));
+        _bloomPerShot = _weaponData.bloomPerShot * (1f + _item.SumBonus(attachment => attachment.bloomPerShotBonus));
+        _bloomRecovery = _weaponData.bloomRecovery * (1f + _item.SumBonus(attachment => attachment.bloomRecoveryBonus));
+
+        _noiseLoudness = 1f + _item.SumBonus(attachment => attachment.noiseBonus);
+        MoveSpeedMultiplier = 1f + _item.SumBonus(attachment => attachment.moveSpeedBonus);
+    }
+
+    private void SetCurrentAmmo(int ammo)
+    {
+        currentAmmo = ammo;
+
+        if (_item != null)
+        {
+            _item.currentAmmo = ammo;
+        }
     }
 
     // GDD 3.6: spread the next shot will have.
@@ -110,12 +154,9 @@ public class Weapon : MonoBehaviour
         ShootingLogic();
         AddBloom();
 
-        if (!_isSupressed)
-        {
-            NoiseSystem.EmitSound(firePoint.position);
-        }
+        NoiseSystem.EmitSound(firePoint.position, _noiseLoudness);
 
-        currentAmmo--;
+        SetCurrentAmmo(currentAmmo - 1);
     }
 
     public void Reload()
@@ -150,7 +191,7 @@ public class Weapon : MonoBehaviour
 
         int ammoRemoved = _ammoManager.RemoveAmmo(_ammoType, neededAmmo);
 
-        currentAmmo += ammoRemoved;
+        SetCurrentAmmo(currentAmmo + ammoRemoved);
 
         _isReloading = false;
 

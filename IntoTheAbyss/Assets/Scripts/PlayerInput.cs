@@ -49,6 +49,9 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
     private Coroutine _speedBoostRoutine;
 
+    // GDD 3.7: the weapon in hand can change the move speed (horizontal grip).
+    private WeaponController _weaponController;
+
 
     private void Awake()
     {
@@ -56,6 +59,7 @@ public class PlayerInput : MonoBehaviour, IDamageable
         _inputSystemPlayerInput = GetComponent<UnityEngine.InputSystem.PlayerInput>();
         _mainCamera = Camera.main;
         _throwController = GetComponent<ThrowController>();
+        _weaponController = GetComponentInChildren<WeaponController>();
 
         _currentHp = maxHp;
     }
@@ -109,7 +113,7 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
     private void Update()
     {
-        Vector3 move = new Vector3(_moveInput.x, 0, _moveInput.y) * _speed * _speedMultiplier;
+        Vector3 move = new Vector3(_moveInput.x, 0, _moveInput.y) * _speed * _speedMultiplier * GetWeaponSpeedMultiplier();
 
         move.y = -2f;
 
@@ -124,6 +128,14 @@ public class PlayerInput : MonoBehaviour, IDamageable
             LookHandelerMouse();
         }
     }
+
+    private float GetWeaponSpeedMultiplier()
+    {
+        if (_weaponController == null || _weaponController.currentWeapon == null) return 1f;
+
+        return _weaponController.currentWeapon.MoveSpeedMultiplier;
+    }
+
     private void LookHandelerGamepad()
     {
         if (IsAimingThrowable())

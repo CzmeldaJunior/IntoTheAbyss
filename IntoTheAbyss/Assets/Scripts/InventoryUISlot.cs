@@ -7,7 +7,8 @@ using UnityEngine.UI;
 public enum InventorySlotType
 {
     Normal,
-    Weapon
+    Weapon,
+    Attachment
 }
 
 public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, ISelectHandler, IDeselectHandler, ISubmitHandler
@@ -21,6 +22,10 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     private TMP_Text quantityText;
     [SerializeField]
     private Image itemIcon;
+
+    // GDD 3.7: name of an attachment slot, shown while it is empty. Other slots have none.
+    [SerializeField]
+    private TMP_Text _emptyLabel;
 
     public GameObject selectedPanel;
 
@@ -44,6 +49,9 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     public InventorySlotType slotType;
 
+    // Only for attachment slots; their slotIndex is the index of the weapon slot they belong to.
+    public AttachmentSlot attachmentSlot;
+
     private void Awake()
     {
         _canvas = GetComponentInParent<Canvas>();
@@ -57,6 +65,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
             ClearSlot();
             return;
         }
+
+        ShowEmptyLabel(false);
 
         itemName = item.itemData.itemName;
 
@@ -82,8 +92,23 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         quantityText.enabled = true;
     }
 
+    public void SetEmptyLabel(string label)
+    {
+        _emptyLabel.text = label;
+    }
+
+    private void ShowEmptyLabel(bool isShown)
+    {
+        if (_emptyLabel != null)
+        {
+            _emptyLabel.enabled = isShown;
+        }
+    }
+
     public void ClearSlot()
     {
+        ShowEmptyLabel(true);
+
         quantity = 0;
 
         icon = null;
@@ -140,7 +165,7 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         InventoryUISlot otherSlot = eventData.pointerDrag.GetComponent<InventoryUISlot>();
         if (otherSlot == null || otherSlot == this || this == null) return;
 
-        _inventoryManager.TryMoveItem(otherSlot.slotType, otherSlot.slotIndex, this.slotType, this.slotIndex);
+        _inventoryManager.MoveBetweenSlots(otherSlot, this);
     }
 
     public void OnPointerClick(PointerEventData eventData)
