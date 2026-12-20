@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class InteractionManager : MonoBehaviour
@@ -16,6 +17,20 @@ public class InteractionManager : MonoBehaviour
     private WorldItem _target;
 
     private Color _targetNormalColor;
+
+    // GDD 6.5: the item tooltip follows the highlighted item.
+    public event Action<WorldItem> OnTargetChanged;
+
+    public WorldItem Target
+    {
+        get { return _target; }
+    }
+
+    // GDD 4.6, 6.5: false when the inventory has no room for the highlighted item (red outline, "Inventory full").
+    public bool CanPickUpTarget
+    {
+        get { return _target != null && _inventoryManager.HasRoomFor(_target.itemData); }
+    }
 
     public void TryInteract()
     {
@@ -37,6 +52,9 @@ public class InteractionManager : MonoBehaviour
             Debug.LogWarning("Znicit item");
 
             Destroy(_target.gameObject);
+
+            _target = null;
+            OnTargetChanged?.Invoke(null);
         }
         else
         {
@@ -80,6 +98,8 @@ public class InteractionManager : MonoBehaviour
             _target = closestItem;
 
             SetOutline(_target, true);
+
+            OnTargetChanged?.Invoke(_target);
         }
 
         UpdateOutlineColor();
