@@ -276,7 +276,7 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
   - The weapon can **jam**. The chance grows as durability drops: 0% at 50, up to 10% per shot near 0. A jammed weapon cannot fire until the player does the **reload action**, which clears the jam.
   - **Spread climbs faster** (spread added per shot, see 3.6).
 - **At 0:** the weapon **stops working** until it is repaired.
-- **Repairs** only happen in the **stash** between runs, never during a run. The cost depends on the weapon's rarity (see 4.9) and how much durability is missing, paid in materials such as Scrap metal, Springs and Precision parts (see 4.4). Exact costs are decided later.
+- **Repairs** only happen in the **stash** between runs, never during a run. The cost depends on the weapon's rarity (see 4.9) and how much durability is missing, paid in materials (see 4.4). Exact costs are decided later.
 - **Found weapons** spawn with a random durability from 30 to 100.
 - Shown values (where durability appears in the HUD and inventory) are decided later.
 
@@ -348,29 +348,14 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - Weapon **repairs** (see 3.8) and **calibration** (see 3.9) also happen in the stash and cost materials.
 - Recipes and amounts are decided later.
 
-**Materials** [Planned]: the existing five plus eleven new ones, sorted by rarity (see 4.9). "Found in" and "Used for" are the intended direction, not final recipes.
+**Materials** [Planned]: more materials will be added later. For now:
 
-| Material | Rarity | What it is | Found in | Used for |
-|---|---|---|---|---|
-| Scrap metal | Common | Bent metal and junk | Almost everywhere | Repairs, most metal parts |
-| Plastic | Common | Broken plastic parts | Almost everywhere | Attachments, cases |
-| Cloth | Common | Rags and fabric | Almost everywhere | Medkits, backpacks |
-| Duct tape (new) | Common | Holds everything together | Toolboxes, workbenches | Most recipes in small amounts |
-| Glass bottle (new) | Common | An empty bottle | Kitchens, storage rooms | Molotov |
-| Chemicals | Uncommon | Mixed chemicals | Labs, storage rooms | Grenades, medkits |
-| Electronic components | Uncommon | Small electronic parts | Electronics, offices | Noise-maker, optics, laser |
-| Alcohol (new) | Uncommon | Spirit or disinfectant | Kitchens, medical rooms | Molotov, basic medkit |
-| Gunpowder (new) | Uncommon | Loose powder from old rounds | Ammo crates, ranged enemies | Frag grenade, ammo |
-| Springs (new) | Uncommon | Small steel springs | Weapon racks, workbenches | Magazines, repairs |
-| Battery (new) | Rare | A rechargeable cell | Electronics, offices | Noise-maker, laser, CPR machine |
-| Medical supplies (new) | Rare | Gauze, sutures, syringes | Medical rooms, medic lockers | Advanced medkit, adrenaline shot |
-| Lens (new) | Rare | A ground glass lens | Optics cases, labs | Red dot, holographic and scope sights |
-| Precision parts (new) | Rare | Machined pins and bolts | Weapon lockers, stronger enemies | Level 2 attachments, full repairs |
-| Military circuit board (new) | Epic | Hardened electronics | Secure rooms, elite enemies | CPR machine, level 3 attachments, calibration |
-| Stim compound (new) | Epic | A concentrated stimulant | Labs, rare medical loot | Adrenaline shot, revive gear, calibration |
-
-- Chemicals and Electronic components are uncommon, the other three existing materials are common.
-- Stack sizes of the new materials are decided later.
+| Material | Rarity |
+|---|---|
+| Cloth | Common |
+| Scrap metal | Common |
+| Plastic | Common |
+| Chemicals | Uncommon |
 
 ### 4.5 Consumables [Partial] (roadmap: January)
 - Consumables: basic medkit, advanced medkit, adrenaline shot (speeds the player up) and CPR machine.
@@ -707,4 +692,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** New HUD, inventory screen with Backpack and Status tabs, status effects on screen and main menu implemented (sections 2.3, 2.5, 3.7, 4.3, 4.5, 6). The health bar above players is gone, using a consumable shows a medical cross in the circle arrow, all items have readable names and descriptions. Settings in the main menu is greyed out until May.
 - **2026-12-20:** Item tooltip implemented (sections 4.6, 6.5): the highlighted item on the ground shows its icon, name, amount, type, description and the player's pickup key next to it, written in from left to right; red `Inventory full` when there is no room.
 - **2026-12-20:** Item tooltip (section 6.5): when both players are on the same item, one tooltip shows both, with the colour line split amber/teal and a pickup line per player.
-- **2026-12-21:** Added as [Planned]: five item rarities with colours and a rarity for every item (4.9), eleven new crafting materials (4.4), backpack tiers (4.10), artifacts (4.11), weapon durability with jams and stash repairs (3.8), Calibrated weapons (3.9), rarity colour on inventory slots (6.2) and in the pickup tooltip, which drops the description (6.5). No code or assets changed yet.
+- **2026-12-21:** Added as [Planned]: five item rarities with colours and a rarity for every item (4.9), rarities of the materials (4.4), backpack tiers (4.10), artifacts (4.11), weapon durability with jams and stash repairs (3.8), Calibrated weapons (3.9), rarity colour on inventory slots (6.2) and in the pickup tooltip, which drops the description (6.5). No code or assets changed yet.
