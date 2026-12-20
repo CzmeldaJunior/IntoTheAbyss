@@ -451,7 +451,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 | Legendary | Orange | Only a few artifacts and Calibrated weapons (see 3.9, 4.11) |
 
 - All usable items (weapons, ammo, consumables, throwables, attachments, backpacks) are uncommon or higher.
-- **Where the colour shows:** [Implemented]. The background of the item's inventory slot (see 6.2), the background of the icon in the HUD quick-use slots (see 4.8, 6.1), and next to the item type in the pickup tooltip (see 6.5).
+- **Where the colour shows:** [Implemented]. The background of the item's inventory slot (see 6.2), the background of the icon in the HUD quick-use slots (see 4.8, 6.1), and in the bottom right corner of the pickup tooltip (see 6.5).
 - **Colours:** [Implemented]. Common `#9A9A9A`, uncommon `#4CAF50`, rare `#3D8BF2`, epic `#A64DF0`, legendary `#F28C28`. Kept in one asset, `Assets/ScriptableObjects/UI/RarityColors.asset`, used by all slots and tooltips.
 - **Data:** each item asset has a `rarity` field (`ItemData.rarity`). `None` means no rarity and no colour; nothing in the game is left on `None` now.
 
@@ -564,8 +564,8 @@ State machine with 3 states (`EnemyAI.cs`):
 
 ### 6.5 Item tooltip [Implemented]
 - When a player is in interact range of an item on the ground, the item they would pick up (the one with the outline, see 4.6) gets a small tooltip that floats next to it on screen. Each player has their own.
-- **Shows:** the item's icon, its name, the amount (`x12` for a stack, rounds in the magazine like `28/30` for a weapon), the item's rarity and type in small capitals, and a pickup line with the player's own Interact key, e.g. `[E] Pick up`. Weapons show no stats.
-- **Rarity:** [Implemented]. The rarity word is written in its colour before the type, e.g. `RARE  ·  WEAPON` (types: Ammo, Weapon, Consumable, Throwable, Material, Attachment). An item without a rarity shows only the type. The tooltip **no longer shows the description** (its text object is turned off in `ItemTooltip.prefab`).
+- **Shows:** the item's icon, its name, the amount (`x12` for a stack, rounds in the magazine like `28/30` for a weapon), the item type in small capitals, a pickup line with the player's own Interact key, e.g. `[E] Pick up`. Weapons show no stats.
+- **Rarity:** [Implemented]. The rarity word (e.g. `RARE`) sits in the **bottom right corner** of the tooltip, in its colour and the same small capitals as the type. The type line shows only the type (Ammo, Weapon, Consumable, Throwable, Material, Attachment). It is written in right after the pickup line. An item without a rarity shows nothing there. In a shared tooltip it stays in the bottom right corner, next to the second pickup line. The tooltip **no longer shows the description** (its text object is turned off in `ItemTooltip.prefab`).
 - **Can't pick up:** when the outline is red (no room, see 4.6), the pickup line is red and says `Inventory full`.
 - **Look:** no panel. A thin line in the player's colour (player 1 amber, player 2 teal) runs down the left side, over the same soft dark fade as the inventory. The text uses the HUD font and colours.
 - **Placement:** player 1's tooltip opens to the left of the item, player 2's to the right, so two tooltips on one item do not cover each other. It follows the item while the camera moves and is kept inside the screen.
@@ -694,3 +694,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** Item tooltip (section 6.5): when both players are on the same item, one tooltip shows both, with the colour line split amber/teal and a pickup line per player.
 - **2026-12-21:** Added as [Planned]: five item rarities with colours and a rarity for every item (4.9), rarities of the materials (4.4), backpack tiers (4.10), artifacts (4.11), weapon durability with jams and stash repairs (3.8), Calibrated weapons (3.9), rarity colour on inventory slots (6.2) and in the pickup tooltip, which drops the description (6.5). No code or assets changed yet.
 - **2026-12-21:** Item rarity colours implemented (sections 3.4, 4.4, 4.8, 4.9, 6.1, 6.2, 6.5): every item in the game has its rarity, inventory slots and the HUD quick-use slots get a background in the rarity colour, the pickup tooltip shows the rarity in colour before the type and no longer shows the description. Colours in `RarityColors.asset`. Test weapons TestGun and TestRifle deleted.
+- **2026-12-21:** Pickup tooltip (section 6.5): the rarity word moved from the type line to the bottom right corner of the tooltip (`Rarity` text in `ItemTooltip.prefab`).
