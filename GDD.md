@@ -434,7 +434,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - Each slot has its **own swap keybind** (cycles through the matching items in the inventory) and its **own use keybind**.
 - That is four keybinds in total: swap throwable, use (throw) throwable, swap consumable, use consumable. All four need keyboard + mouse and gamepad bindings.
 - Bindings: swap throwable **T / D-pad right**, throw **G / RB**, swap consumable **C / D-pad left**, use consumable **Q / Y** (see 2.5).
-- The slot shows the selected item's icon and the **total amount** the player has across all stacks. The background behind the icon takes the colour of the item's rarity (see 4.9).
+- The slot shows the selected item's icon and the **total amount** the player has across all stacks. A small triangle in the item's rarity colour sits in the bottom right corner of the icon (see 4.9).
 - The selection stays while the player still has that item; when it runs out, the first matching item in the backpack is selected (backpack order). With none, the slot is empty.
 - Swapping cycles through the different items of that type in backpack order.
 - Code: `QuickUseSlots.cs` (selection, per player), `QuickUseInput.cs` (input), `HotbarUI.cs` / `HotbarUISlot.cs` (display), `InventoryManager.RemoveFromInventory` / `CountItem`.
@@ -451,7 +451,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 | Legendary | Orange | Only a few artifacts and Calibrated weapons (see 3.9, 4.11) |
 
 - All usable items (weapons, ammo, consumables, throwables, attachments, backpacks) are uncommon or higher.
-- **Where the colour shows:** [Implemented]. The background of the item's inventory slot (see 6.2), the background of the icon in the HUD quick-use slots (see 4.8, 6.1), and next to the item type in the pickup tooltip (see 6.5).
+- **Where the colour shows:** [Implemented]. A small triangle in the bottom right corner of the item's inventory slot (see 6.2) and of the icon in the HUD quick-use slots (see 4.8, 6.1), and next to the item type in the pickup tooltip (see 6.5).
 - **Colours:** [Implemented]. Common `#9A9A9A`, uncommon `#4CAF50`, rare `#3D8BF2`, epic `#A64DF0`, legendary `#F28C28`. Kept in one asset, `Assets/ScriptableObjects/UI/RarityColors.asset`, used by all slots and tooltips.
 - **Data:** each item asset has a `rarity` field (`ItemData.rarity`). `None` means no rarity and no colour; nothing in the game is left on `None` now.
 
@@ -529,7 +529,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - One block per player in the bottom corner: player 1 left, player 2 right (mirrored).
 - **Health:** a number with a thin line under it. At 35% or less both turn red.
 - **Weapon in hand:** a white silhouette, the rounds in the magazine and, smaller, the matching ammo in the backpack. The rounds turn red at 25% of the magazine or less. While reloading, "Reloading" with a progress line replaces the numbers. Hidden without a weapon.
-- **Quick-use slots:** throwable and consumable (see 4.8) with the item's icon on a background in its rarity colour (see 4.9), total amount and the key that uses it. A line fills under the consumable while it is being used. An empty slot shows a dash and 0.
+- **Quick-use slots:** throwable and consumable (see 4.8) with the item's icon and a small triangle in its rarity colour in the icon's bottom right corner (see 4.9), total amount and the key that uses it. A line fills under the consumable while it is being used. An empty slot shows a dash and 0.
 - **Status effects:** one ring per active effect next to the weapon. The ring empties as the effect runs out (see 6.3).
 - A player's whole HUD is hidden while their own inventory is open. The other player's HUD stays.
 - Files: font in `Assets/UI/Fonts/` (Barlow Condensed, Open Font License), symbols in `Assets/UI/Icons/`, weapon silhouettes (`hudIcon`) and brighter weapon icons (`icon`) in `Assets/UI/InventorySprites/Hud/`. Both weapon pictures are made from the old weapon icons, which are kept.
@@ -540,7 +540,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Two tabs: **Backpack** and **Status**. It always opens on Backpack.
 - **Backpack tab:** 2 weapon lines (icon, attachment slots, name, ammo as `28/35`), then the 12 backpack slots in rows of 4. The weapon in hand is bright, the other one dimmed.
 - The selected slot has a line in the player's colour, and the item's name, stack (`4/6`) and description are shown at the bottom. With a mouse, pointing at a slot selects it.
-- **Rarity:** [Implemented]. Each slot's background takes the colour of its item's rarity (see 4.9) at 25% strength; an empty slot goes back to its own background. This applies to backpack, weapon and attachment slots. The amount (`_rarityTintAlpha`) is set on the slot prefabs `Assets/UI/ItemSlot.prefab`, `WeaponSlot.prefab`, `AttachmentSlot.prefab`; attachment slots have a solid dark background, so the colour is mixed into it.
+- **Rarity:** [Implemented]. A small triangle in the item's rarity colour (full strength, see 4.9) sits in the bottom right corner of the slot, just above the slot's line. The slot background stays as it is. The triangle is hidden while the slot is empty or the item has no rarity. This applies to backpack, weapon and attachment slots. The triangle is the `RarityCorner` object in `Assets/UI/ItemSlot.prefab`, `WeaponSlot.prefab` (16 px) and `AttachmentSlot.prefab` (10 px); the quick-use slots have a 12 px one. Sprite: `Assets/UI/Icons/RarityCorner.png`.
 - While moving an item its old slot is dimmed. With a mouse the target slot gets a white line.
 - **Status tab:** health and the list of active status effects (see 6.3).
 - With a stick or keys: a weapon is left of its attachment slots, the backpack is below the weapons.
@@ -693,4 +693,5 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** Item tooltip implemented (sections 4.6, 6.5): the highlighted item on the ground shows its icon, name, amount, type, description and the player's pickup key next to it, written in from left to right; red `Inventory full` when there is no room.
 - **2026-12-20:** Item tooltip (section 6.5): when both players are on the same item, one tooltip shows both, with the colour line split amber/teal and a pickup line per player.
 - **2026-12-21:** Added as [Planned]: five item rarities with colours and a rarity for every item (4.9), rarities of the materials (4.4), backpack tiers (4.10), artifacts (4.11), weapon durability with jams and stash repairs (3.8), Calibrated weapons (3.9), rarity colour on inventory slots (6.2) and in the pickup tooltip, which drops the description (6.5). No code or assets changed yet.
-- **2026-12-21:** Item rarity colours implemented (sections 3.4, 4.4, 4.8, 4.9, 6.1, 6.2, 6.5): every item in the game has its rarity, inventory slots and the HUD quick-use slots get a background in the rarity colour, the pickup tooltip shows the rarity in colour before the type and no longer shows the description. Colours in `RarityColors.asset`. Test weapons TestGun and TestRifle deleted.
+- **2026-12-21:** Item rarity colours implemented (sections 3.4, 4.4, 4.8, 4.9, 6.1, 6.2, 6.5): every item in the game has its rarity, inventory slots and the HUD quick-use slots show the rarity colour, the pickup tooltip shows the rarity in colour before the type and no longer shows the description. Colours in `RarityColors.asset`. Test weapons TestGun and TestRifle deleted.
+- **2026-12-21:** Rarity on slots (sections 4.8, 4.9, 6.1, 6.2): instead of colouring the whole slot background, inventory and quick-use slots show a small triangle in the rarity colour in their bottom right corner. The pickup tooltip is unchanged.

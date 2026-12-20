@@ -35,18 +35,4 @@ public class RarityColors : ScriptableObject
                 return false;
         }
     }
-
-    // GDD 6.2: the rarity colour laid over a slot background at the given alpha.
-    // Over a see-through background it is the rarity colour at that alpha; over a solid one it mixes into it.
-    public static Color Tint(Color background, Color rarityColor, float alpha)
-    {
-        float outAlpha = alpha + background.a * (1f - alpha);
-
-        if (outAlpha <= 0f) return Color.clear;
-
-        Color mixed = (rarityColor * alpha + background * background.a * (1f - alpha)) / outAlpha;
-        mixed.a = outAlpha;
-
-        return mixed;
-    }
 }

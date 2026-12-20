@@ -34,22 +34,11 @@ public class HotbarUISlot : MonoBehaviour
 
     [Header("--RARITY--")]
 
-    // GDD 6.1: background behind the icon that takes the colour of the item's rarity.
+    // GDD 6.1: triangle in the bottom right corner of the icon in the colour of the item's rarity.
     [SerializeField]
-    private Image _rarityBackground;
+    private Image _rarityCorner;
     [SerializeField]
     private RarityColors _rarityColors;
-    [SerializeField]
-    private float _rarityTintAlpha = 0.25f;
-
-    // The background's own colour, shown when the slot has no rarity.
-    private Color _backgroundColor;
-    private bool _hasBackgroundColor;
-
-    private void Awake()
-    {
-        StoreBackgroundColor();
-    }
 
     public void SetSlot(InventoryItem item)
     {
@@ -89,31 +78,21 @@ public class HotbarUISlot : MonoBehaviour
         SetRarity(ItemRarity.None);
     }
 
-    // The HUD may fill the slot before Awake, so the colour is also stored on first use.
-    private void StoreBackgroundColor()
-    {
-        if (_hasBackgroundColor || _rarityBackground == null) return;
-
-        _backgroundColor = _rarityBackground.color;
-        _hasBackgroundColor = true;
-    }
-
-    // GDD 6.1: the background takes the rarity colour; no rarity gives back its own colour.
+    // GDD 6.1: a triangle in the rarity colour in the bottom right corner. Hidden for an empty slot or no rarity.
     private void SetRarity(ItemRarity rarity)
     {
-        if (_rarityBackground == null) return;
-
-        StoreBackgroundColor();
+        if (_rarityCorner == null) return;
 
         Color color;
 
         if (_rarityColors != null && _rarityColors.TryGetColor(rarity, out color))
         {
-            _rarityBackground.color = RarityColors.Tint(_backgroundColor, color, _rarityTintAlpha);
+            _rarityCorner.color = color;
+            _rarityCorner.enabled = true;
         }
         else
         {
-            _rarityBackground.color = _backgroundColor;
+            _rarityCorner.enabled = false;
         }
     }
 

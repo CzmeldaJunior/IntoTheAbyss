@@ -39,13 +39,11 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     [Header("--RARITY--")]
 
-    // GDD 6.2: background that takes the colour of the item's rarity.
+    // GDD 6.2: triangle in the bottom right corner in the colour of the item's rarity.
     [SerializeField]
-    private Image _rarityBackground;
+    private Image _rarityCorner;
     [SerializeField]
     private RarityColors _rarityColors;
-    [SerializeField]
-    private float _rarityTintAlpha = 0.25f;
 
     // White line under the slot a dragged item would go to.
     [SerializeField]
@@ -79,10 +77,6 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     private bool _isInHand = true;
     private bool _isPicked;
 
-    // The background's own colour, shown when the slot has no rarity.
-    private Color _backgroundColor;
-    private bool _hasBackgroundColor;
-
     public int slotIndex;
 
     public InventorySlotType slotType;
@@ -100,8 +94,6 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         _dragLayer = GetComponentInParent<InventoryUI>().transform;
         _inventoryManager = GetComponentInParent<InventoryManager>();
         _visualPosition = visualRoot.anchoredPosition;
-
-        StoreBackgroundColor();
     }
 
     // Closing the inventory in the middle of a drag leaves the icon where it was.
@@ -199,31 +191,21 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         }
     }
 
-    // Slots of a closed inventory have not run Awake yet, so the colour is also stored on first use.
-    private void StoreBackgroundColor()
-    {
-        if (_hasBackgroundColor || _rarityBackground == null) return;
-
-        _backgroundColor = _rarityBackground.color;
-        _hasBackgroundColor = true;
-    }
-
-    // GDD 6.2: the background takes the rarity colour; no rarity gives back its own colour.
+    // GDD 6.2: a triangle in the rarity colour in the bottom right corner. Hidden for an empty slot or no rarity.
     private void SetRarity(ItemRarity rarity)
     {
-        if (_rarityBackground == null) return;
-
-        StoreBackgroundColor();
+        if (_rarityCorner == null) return;
 
         Color color;
 
         if (_rarityColors != null && _rarityColors.TryGetColor(rarity, out color))
         {
-            _rarityBackground.color = RarityColors.Tint(_backgroundColor, color, _rarityTintAlpha);
+            _rarityCorner.color = color;
+            _rarityCorner.enabled = true;
         }
         else
         {
-            _rarityBackground.color = _backgroundColor;
+            _rarityCorner.enabled = false;
         }
     }
 
