@@ -157,7 +157,8 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 
 **Attachments that change bloom** [Planned]: see 3.7.
 
-### 3.7 Weapon attachments [Planned] (roadmap: January)
+### 3.7 Weapon attachments [Partial] (roadmap: January)
+- **Status:** models, pickup prefabs and inventory icons exist for the optics (see "Attachment models" below). Fitting attachments and their bonuses are [Planned].
 - Four slots, one attachment in each: **magazine**, **barrel**, **optic**, **handguard**. Every attachment has 3 levels. Any attachment fits every weapon that has its slot.
 - Attachments are fitted and removed in the inventory, and stay on the weapon when it is stored, dropped or picked up.
 - If a smaller magazine leaves too many rounds in the weapon, the extra rounds go back to the inventory.
@@ -202,6 +203,20 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 
 Notes: the Flashlight is built last, together with the dark levels (February). The Laser numbers are a suggestion. Range, noise and move speed are the weapon's `range`, its noise (see 5.3) and the player's move speed (see 2.2).
 
+**Attachment models** [Partial]: optics done; barrel, handguard and magazines to follow.
+- Every level of every attachment has its own model: stylized low-poly, dark metal and polymer, made in Blender, no real logos.
+- Optic glass shows the level: light blue = level 1, green = level 2, orange = level 3.
+
+| Optic | Lvl 1 | Lvl 2 | Lvl 3 |
+|---|---|---|---|
+| Red dot | Small open sight | Open sight with a hooded window | Tube sight on a raised mount |
+| Holographic | Short sight | Long sight with a battery housing | Short sight with a magnifier flipped out 45 degrees |
+| Scope | ACOG with a red light strip | Scope in a one-piece mount, with a magnification lever | Large scope with flip-up lens covers |
+
+- Files: models in `Assets/Models/Attachments/Optics/`, shared materials in `Assets/Models/Attachments/Materials/`, pickups in `Assets/Prefabs/Attachments/Optics/`, icons in `Assets/UI/InventorySprites/`. Names follow `RedDotLvl1`.
+- 712 to 4,156 triangles each. The meshes are sized to match the weapons in the game. Pickups are single objects that lie on their side and are enlarged by the root scale (red dots 2.2, holographic 1.8, scopes 1.5) so they are easier to see.
+- The pickups have no item data yet, so they cannot be placed in a level until the attachment code exists.
+
 ---
 
 ## 4. Items and inventory
@@ -216,7 +231,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
 | Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). CPR machine not usable yet |
 | Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
-| Attachment | [Planned]: type exists, no items or code (see 3.7) |
+| Attachment | [Planned]: type exists, optic models and pickups exist, no items or code (see 3.7) |
 
 ### 4.2 Item list
 | Item | Type | Stack size | Notes |
@@ -482,3 +497,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-19:** Bloom implemented (sections 3.1, 3.4, 3.6): all weapons have bloom values, and all except the Benelli M4 now start at a spread of 0.005; spread marks on both players. The attachment effects stay [Planned].
 - **2026-12-19:** MP7 fires faster: delay between shots 0.3 -> 0.08 s (sections 3.4, 3.6). Player 1's spread marks are a deeper orange instead of amber (section 3.6).
 - **2026-12-19:** Weapon attachments added as [Planned] (section 3.7): four slots (magazine, barrel, optic, handguard), 13 attachments with 3 levels each, slots per weapon. The old planned attachment table in 3.6 (foregrip, compensator, red dot) is replaced by a link to 3.7. No code or assets changed yet.
+- **2026-12-20:** Optic attachment models added (section 3.7): 9 models (red dot, holographic and scope, 3 levels each) with materials, pickup prefabs and inventory icons. No items, code or bonuses yet.
