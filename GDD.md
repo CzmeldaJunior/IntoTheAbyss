@@ -50,11 +50,11 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 - Code: `InputManager.cs`.
 
 ### 2.2 Movement and aiming [Implemented]
-- Move on the ground plane with WASD / left stick at a fixed speed (set on the prefab).
+- Move on the ground plane with WASD / left stick at a fixed speed (set on the prefab). Walk speed is **7** [Planned] (now 10), so Walkers (speed 5) are still slower than a walking player.
 - **Mouse:** the player turns to face the point under the cursor.
 - **Gamepad:** the player turns toward the right-stick direction.
 - **Aim assist:** [Planned]. For both mouse and gamepad: aiming slows down around an enemy's collider.
-- No sprint, dodge or jump.
+- **Sprint:** [Planned], uses stamina, see 2.6. No dodge or jump.
 - Code: `PlayerInput.cs`.
 
 ### 2.3 Health [Partial]
@@ -68,6 +68,18 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 - Reviving needs a **CPR machine** (see 4.5). It is the only way to revive.
 - **Revive prompt:** when a player who carries a CPR machine goes near the downed partner, a "Revive" prompt appears. Pressing it (Interact) starts attaching the machine.
 - A downed player can be dragged to an extraction spot or to safety, but not while a CPR machine is running on them.
+
+### 2.6 Stamina and sprint [Planned]
+- Each player has their own **stamina**, 100 at most. Sprinting is the only thing that uses it. There is no dodge roll.
+- **Sprint:** hold Sprint (left Shift / LT) while moving. Sprinting is **1.5x** walk speed (10.5), and multiplies with the weapon's move speed bonus (3.7).
+  - Sprinting drains **20 stamina per second** (a full bar lasts 5 s). Standing still while holding Sprint does not drain it.
+  - **No shooting while sprinting.** The player can fire again as soon as they stop sprinting.
+- **Regeneration:** **25 per second**, starting **1 s** after the player stops sprinting.
+- **Exhausted:** when stamina reaches 0, the player cannot sprint until it refills to **30%**, and regeneration starts after **2 s** instead of 1 s. Exhausted shows as a harmful (red) status effect (see 6.3).
+- **Adrenaline** (see 4.5): while it is active, sprinting costs no stamina. Using a shot also refills stamina to full and ends Exhausted.
+- **HUD:** a thin line under the health line (see 6.1).
+- **Later status effects** can change how fast stamina drains and regenerates (a drain multiplier and a regen multiplier), for example an injury or a heavy load. None exist yet.
+- **Data:** the values (max stamina, sprint multiplier, drain, regen, regen delay, exhausted delay, exhausted threshold) live in a `StaminaData` asset, not in the scripts.
 
 ### 2.5 Controls [Implemented]
 Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and **UI**.
@@ -85,7 +97,8 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 | Throw | Press to start aiming a throwable, press again to cancel (G / RB). While aiming, Look moves the landing point and Fire throws |
 | SwapConsumable | Select the next consumable (C / D-pad left) |
 | UseConsumable | Use the selected consumable (Q / Y) |
-| InspectStatus | Hold to show the details of active status effects on the HUD (left Alt / LT) |
+| InspectStatus | Hold to show the details of active status effects on the HUD (left Alt / D-pad up). [Planned]: moves from LT to D-pad up, because LT becomes Sprint |
+| Sprint | [Planned] Hold to sprint (left Shift / LT), see 2.6 |
 | PreviousTab, NextTab | Switch between the Backpack and Status tabs while the inventory is open (Q and E / LB and RB) |
 
 ---
@@ -180,7 +193,7 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 - Weapons lying on the ground show no attachments, because weapons cannot be dropped yet (see 4.3).
 - Bonuses to the same stat add up. Ammo capacity rounds up. A bigger magazine is not filled by itself, the player has to reload.
 - Maximum spread bonuses only reduce the growth above the starting spread, so the Benelli M4's first shot stays as wide as today.
-- Move speed only counts while the weapon is in the player's hands, and multiplies with adrenaline.
+- Move speed only counts while the weapon is in the player's hands, and multiplies with sprint (2.6).
 - Found in the world at any level, level 3 being the rarest. Upgrading with materials comes with crafting (March, see 4.4).
 
 **Slot roles**
@@ -298,7 +311,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Electronic components | Material | 10 | |
 | Plastic | Material | 40 | |
 | Scrap metal | Material | 30 | |
-| Adrenaline shot | Consumable | 3 | 1.5x movement speed for 8 s, 1 s to use |
+| Adrenaline shot | Consumable | 3 | [Planned] Sprinting costs no stamina for 8 s, and stamina refills to full (see 2.6). No speed boost. 1 s to use |
 | CPR machine | Consumable | 1 | [Partial] Item, model and pickup exist; reviving needs downed players (2.4). 3 s to attach, then runs on its own for 10 s (see 4.5). Inventory only, not in the quick-use slot |
 | Frag grenade | Throwable | 3 | 80 damage in a 4 m radius, 3 s fuse, heard 2x as far as a gunshot |
 | Noise-maker | Throwable | 3 | After 1 s, a gunshot-loud noise every 1 s for 6 s where it lies |
@@ -321,7 +334,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - Materials are crafted into weapon mods, medkits, grenades and similar items.
 
 ### 4.5 Consumables [Partial] (roadmap: January)
-- Consumables: basic medkit, advanced medkit, adrenaline shot (speeds the player up) and CPR machine.
+- Consumables: basic medkit, advanced medkit, adrenaline shot (free sprinting, see 2.6) and CPR machine.
 - **Consumable slot:** see 4.8. The consumable slot shows which consumable will be used.
 - **Using a consumable** takes a short time and is interrupted if the player takes damage, so healing mid-fight is a risk.
 - **CPR machine** [Partial]: item, model and icon exist, reviving is [Planned] (replaces the revive injection): a chest-compression machine that revives a downed partner (see 2.4) by itself.
@@ -345,10 +358,11 @@ Stackable world pickups spawn with a random amount of 1 to 19.
     - Advanced medkit: large paramedic pack with a slanted pocket, handle and a white six-pointed medical star, about 1.1 m long, 1,788 triangles (`Assets/Models/AdvancedMedkit/`, pickup `MedKit.prefab`).
   - **Medkit inventory icons:** renders of the same models, `BasicMedkit.png` and `AdvancedMedkit.png` in `Assets/UI/InventorySprites/`, set as `icon` in `HealKit.asset` and `Medkit.asset`.
   - Adrenaline multiplies movement speed by `speedMultiplier` for `effectDuration` seconds. Using another one restarts the timer (no stacking).
+  - **Adrenaline with stamina** [Planned]: no more speed boost (`speedMultiplier` removed). For `effectDuration` (8 s) sprinting costs no stamina, and using it refills stamina by `staminaAdd` (100, so to full) and ends Exhausted (see 2.6). Using another one restarts the timer.
   - CPR machine: can be picked up and carried, but reviving is [Planned] and needs 2.4 (co-op death). Item: `CprMachine.asset` (effect `Revive`).
   - **CPR machine model:** a low-poly chest-compression arch (made in Blender, 1072 triangles, `Assets/Models/CprMachine/`): dark back board with a grey pad, light grey arch with dark joints, orange feet and trim, control panel with a green screen, piston with a suction cup. One mesh, so the piston does not move yet. The pickup `CprMachine.prefab` is a standalone single object (mesh on the root, scale 1.4, about 0.9 m wide).
   - **CPR machine inventory icon:** a render of the same model: `Assets/UI/InventorySprites/CprMachine.png`.
-  - Values (`effect`, `useTime`, `healthAdd`, `speedMultiplier`, `effectDuration`) live in the `ConsumableData` assets. `staminaAdd` is unused (there is no stamina).
+  - Values (`effect`, `useTime`, `healthAdd`, `speedMultiplier`, `effectDuration`) live in the `ConsumableData` assets. `staminaAdd` is unused until stamina is built (2.6).
   - **Adrenaline model:** a low-poly auto-injector pen (made in Blender, 504 triangles, `Assets/Models/Adrenaline/`): light grey body, dark collar and clip, blue button, amber liquid window, orange band. The pickup `Adrenaline.prefab` is a standalone single object like the throwable pickups (mesh on the root, scale 4, about 0.6 m long) and lies on the ground with the window facing up.
   - **Adrenaline inventory icon:** a render of the same model: `Assets/UI/InventorySprites/Adrenaline.png`, set as `icon` in `Adrenaline.asset`. It is shown in the inventory and the consumable quick-use slot.
 - Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `ApplySpeedBoost`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `StatusEffects.cs` (adrenaline on the HUD, see 6.3).
@@ -445,6 +459,7 @@ State machine with 3 states (`EnemyAI.cs`):
 ### 6.1 HUD [Implemented] (roadmap: February)
 - One block per player in the bottom corner: player 1 left, player 2 right (mirrored).
 - **Health:** a number with a thin line under it. At 35% or less both turn red.
+- **Stamina:** [Planned] a thin white line under the health line, the same width, shrinking as stamina drops (see 2.6). Hidden while stamina is full; it appears as soon as the player starts sprinting and fades out once it is full again. Red while Exhausted.
 - **Weapon in hand:** a white silhouette, the rounds in the magazine and, smaller, the matching ammo in the backpack. The rounds turn red at 25% of the magazine or less. While reloading, "Reloading" with a progress line replaces the numbers. Hidden without a weapon.
 - **Quick-use slots:** throwable and consumable (see 4.8) with the item's icon, total amount and the key that uses it. A line fills under the consumable while it is being used. An empty slot shows a dash and 0.
 - **Status effects:** one ring per active effect next to the weapon. The ring empties as the effect runs out (see 6.3).
@@ -468,6 +483,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Holding InspectStatus shows these rows above the HUD, without stopping play. The same rows are in the Status tab.
 - The time of a harmful effect turns red in its last 5 seconds.
 - **Effects now:** adrenaline (blue), see 4.5. Using another shot restarts its time.
+- **Exhausted:** [Planned] harmful (red), shown while the player cannot sprint after running out of stamina (see 2.6). It has no fixed time; the ring shows how far stamina is from 30%.
 - Data: one `StatusEffectData` asset per effect in `Assets/ScriptableObjects/StatusEffects/` (name, description, icon, colour, harmful or not). Rows: `Assets/UI/StatusRing.prefab`, `StatusRow.prefab`.
 - Code: `StatusEffects.cs`, `StatusEffectData.cs`, `StatusEffectList.cs`, `StatusEffectRow.cs`.
 
@@ -607,3 +623,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** New HUD, inventory screen with Backpack and Status tabs, status effects on screen and main menu implemented (sections 2.3, 2.5, 3.7, 4.3, 4.5, 6). The health bar above players is gone, using a consumable shows a medical cross in the circle arrow, all items have readable names and descriptions. Settings in the main menu is greyed out until May.
 - **2026-12-20:** Item tooltip implemented (sections 4.6, 6.5): the highlighted item on the ground shows its icon, name, amount, type, description and the player's pickup key next to it, written in from left to right; red `Inventory full` when there is no room.
 - **2026-12-20:** Item tooltip (section 6.5): when both players are on the same item, one tooltip shows both, with the colour line split amber/teal and a pickup line per player.
+- **2026-12-20:** Stamina and sprint added as [Planned] (sections 2.2, 2.5, 2.6, 3.7, 4.2, 4.5, 6.1, 6.3): hold Sprint (left Shift / LT) for 1.5x speed, 100 stamina, 20/s drain, 25/s regen, Exhausted below 30%, no shooting while sprinting, stamina line on the HUD. Walk speed 10 -> 7. Adrenaline gives free sprinting and a full stamina refill instead of a speed boost. InspectStatus on gamepad moves from LT to D-pad up. No dodge roll. No code or assets changed yet.
