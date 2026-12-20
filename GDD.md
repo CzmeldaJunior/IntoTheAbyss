@@ -161,9 +161,15 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 - **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Fitting attachments and their bonuses are [Planned].
 - Four slots, one attachment in each: **magazine**, **barrel**, **optic**, **handguard**. Every attachment has 3 levels. Any attachment fits every weapon that has its slot, except magazines: each ammo type (light, medium, heavy, shotgun shells) has its own magazines, and they only fit weapons that use that ammo.
 - Attachments are fitted and removed in the inventory, and stay on the weapon when it is stored, dropped or picked up.
+- **Inventory screen:** under each of the 2 weapon slots is one small slot per attachment slot of the weapon in it (labels MAG, BARREL, OPTIC, GRIP while empty). Only weapons in the weapon slots can be changed, not weapons in the backpack.
+- **Fitting:** move an attachment from the backpack onto the weapon or any of its small slots (mouse drag or gamepad pick-and-place). It always goes into its own slot. If that slot is taken, the two attachments swap places.
+- **Removing:** move the attachment to a backpack slot. Placed on an attachment that fits the same slot, the two swap. An attachment can also be moved straight to the other weapon.
 - If a smaller magazine leaves too many rounds in the weapon, the extra rounds go back to the inventory.
-- Bonuses to the same stat add up. Ammo capacity rounds up.
+- If there is no room in the backpack for the removed attachment or the extra rounds, nothing changes.
+- Each attachment takes one backpack slot (stack size 1).
+- Bonuses to the same stat add up. Ammo capacity rounds up. A bigger magazine is not filled by itself, the player has to reload.
 - Maximum spread bonuses only reduce the growth above the starting spread, so the Benelli M4's first shot stays as wide as today.
+- Move speed only counts while the weapon is in the player's hands, and multiplies with adrenaline.
 - Found in the world at any level, level 3 being the rarest. Upgrading with materials comes with crafting (March, see 4.4).
 
 **Slot roles**
@@ -286,10 +292,11 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 Stackable world pickups spawn with a random amount of 1 to 19.
 
 ### 4.3 Inventory [Implemented]
-- **Backpack:** 5 slots, items stack up to their stack size.
+- **Backpack:** 12 slots (`inventorySize` on the player prefabs), items stack up to their stack size.
 - **Weapon slots:** 2, weapons only.
 - Each player has their own inventory. Each player's inventory screen is controlled only by that player's own devices (the prefab's PlayerInput is linked to its own UI input module).
-- Items can be moved/swapped between slots in the inventory screen (mouse drag or gamepad pick-and-place).
+- Items can be moved/swapped between slots in the inventory screen (mouse drag or gamepad pick-and-place). An item moved to an empty slot goes to the first free slot of that list.
+- Attachments are fitted to weapons here too (see 3.7).
 - A hotbar shows the current items on screen.
 - If the backpack is full, the leftover amount stays on the ground.
 - No dropping items yet.
