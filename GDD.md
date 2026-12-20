@@ -158,8 +158,8 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 **Attachments that change bloom** [Planned]: see 3.7.
 
 ### 3.7 Weapon attachments [Partial] (roadmap: January)
-- **Status:** models, pickup prefabs and inventory icons exist for the optics, barrel and handguard attachments (see "Attachment models" below). Fitting attachments and their bonuses are [Planned].
-- Four slots, one attachment in each: **magazine**, **barrel**, **optic**, **handguard**. Every attachment has 3 levels. Any attachment fits every weapon that has its slot.
+- **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Fitting attachments and their bonuses are [Planned].
+- Four slots, one attachment in each: **magazine**, **barrel**, **optic**, **handguard**. Every attachment has 3 levels. Any attachment fits every weapon that has its slot, except magazines: each ammo type (light, medium, heavy, shotgun shells) has its own magazines, and they only fit weapons that use that ammo.
 - Attachments are fitted and removed in the inventory, and stay on the weapon when it is stored, dropped or picked up.
 - If a smaller magazine leaves too many rounds in the weapon, the extra rounds go back to the inventory.
 - Bonuses to the same stat add up. Ammo capacity rounds up.
@@ -203,7 +203,7 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 
 Notes: the Flashlight is built last, together with the dark levels (February). The Laser numbers are a suggestion. Range, noise and move speed are the weapon's `range`, its noise (see 5.3) and the player's move speed (see 2.2).
 
-**Attachment models** [Partial]: optics, barrel and handguard done; magazines to follow.
+**Attachment models** [Implemented]: all 66 models.
 - Every level of every attachment has its own model: stylized low-poly, dark metal and polymer, made in Blender, no real logos.
 - Optic glass shows the level: light blue = level 1, green = level 2, orange = level 3.
 - Barrel attachments have a thin green ring at level 2 and orange markings at level 3.
@@ -228,8 +228,23 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 | Laser | Small single tube | Box-shaped unit with two lasers and adjustment dials | Large slanted unit with two tubes |
 | Flashlight | Small light | Large light | Two lights side by side |
 
-- Files: models in `Assets/Models/Attachments/<Category>/`, shared materials in `Assets/Models/Attachments/Materials/`, pickups in `Assets/Prefabs/Attachments/<Category>/`, icons in `Assets/UI/InventorySprites/`. The categories so far are `Optics`, `Barrel` and `Handguard`. Names follow `RedDotLvl1`.
-- 300 to 4,156 triangles each. The meshes are sized to match the weapons in the game. Pickups are single objects that lie on their side and are enlarged by the root scale (red dots 2.2, holographic 1.8, scopes 1.5, barrel attachments 1.6, handguard attachments 1.8) so they are easier to see.
+| Magazine | Lvl 1 | Lvl 2 | Lvl 3 |
+|---|---|---|---|
+| Light and medium, Extended | Ribbed magazine with a grey extension | Longer magazine with a narrow window showing the rounds | Drum magazine |
+| Light and medium, Fast | Ribbed magazine with a green pull loop | Window magazine with a green pull loop | Two magazines joined by a green strap |
+| Light and medium, Hybrid | As Fast, longer, with an orange loop | As Fast, longer, with an orange loop | Two longer magazines joined by two orange straps |
+| Heavy, Extended | Tall smooth steel magazine | Tall ribbed steel magazine | Tall black polymer magazine |
+| Heavy, Fast | Smooth steel with a green pull loop | Ribbed steel with a green pull loop | Two polymer magazines joined by a green strap |
+| Heavy, Hybrid | Smooth steel with an orange pull loop | Ribbed steel with an orange pull loop | Two polymer magazines joined by two orange straps |
+| Shotgun, Extended | Polymer shell tube with an orange cap | See-through shell tube | Metal shell tube with a clamp |
+| Shotgun, Fast | Holder with five spare shells, orange clips | The same with black clips | The same on a metal plate with steel clips |
+| Shotgun, Hybrid | Shorter level 1 tube and a holder with three shells | Shorter level 2 tube and a holder with three shells | Shorter level 3 tube and a holder with three shells |
+
+- Light, medium and heavy magazines show one round on top. The medium ones are more curved than the light ones.
+- Heavy magazines are made for future sniper rifles. No weapon uses heavy ammo yet.
+
+- Files: models in `Assets/Models/Attachments/<Category>/`, shared materials in `Assets/Models/Attachments/Materials/`, pickups in `Assets/Prefabs/Attachments/<Category>/`, icons in `Assets/UI/InventorySprites/`. The categories are `Optics`, `Barrel`, `Handguard` and `Magazines`. Names follow `RedDotLvl1`; magazines are `LightMag`, `MediumMag`, `HeavyMag` or `ShellTube` plus `Extended`, `Fast` or `Hybrid`, e.g. `LightMagFastLvl2`.
+- 300 to 4,156 triangles each. The meshes are sized to match the weapons in the game. Pickups are single objects that lie on their side and are enlarged by the root scale (red dots 2.2, holographic 1.8, scopes 1.5, barrel attachments 1.6, handguard attachments 1.8, magazines 1.3) so they are easier to see.
 - The pickups have no item data yet, so they cannot be placed in a level until the attachment code exists.
 
 ---
@@ -246,7 +261,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
 | Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). CPR machine not usable yet |
 | Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
-| Attachment | [Planned]: type exists, optic, barrel and handguard models and pickups exist, no items or code (see 3.7) |
+| Attachment | [Planned]: type exists, all models and pickups exist, no items or code (see 3.7) |
 
 ### 4.2 Item list
 | Item | Type | Stack size | Notes |
@@ -515,3 +530,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** Optic attachment models added (section 3.7): 9 models (red dot, holographic and scope, 3 levels each) with materials, pickup prefabs and inventory icons. No items, code or bonuses yet.
 - **2026-12-20:** Barrel attachment models added (section 3.7): 9 models (compensator, long barrel and suppressor, 3 levels each) with pickup prefabs and inventory icons. No items, code or bonuses yet.
 - **2026-12-20:** Handguard attachment models added (section 3.7): 12 models (vertical grip, horizontal grip, laser and flashlight, 3 levels each) with pickup prefabs and inventory icons. No items, code or bonuses yet.
+- **2026-12-20:** Magazine attachment models added (section 3.7): 36 models (light, medium, heavy and shotgun; Extended, Fast and Hybrid; 3 levels each) with pickup prefabs and inventory icons. Each ammo type has its own magazines. All 66 attachment models are done. No items, code or bonuses yet.
