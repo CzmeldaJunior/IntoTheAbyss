@@ -723,6 +723,7 @@ GameObject:
   - component: {fileID: 3029761474207124537}
   - component: {fileID: 9023706957151377417}
   - component: {fileID: 6109183072135338544}
+  - component: {fileID: 8162169990373355876}
   m_Layer: 3
   m_Name: Player1
   m_TagString: Untagged
@@ -1289,6 +1290,21 @@ MonoBehaviour:
   _markWidth: 0.12
   _minHalfGap: 0.1
   _fadeTime: 0.2
+--- !u!114 &8162169990373355876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2857579407730572089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c744372ece39b84cb6607fe15b1741f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LaserSight
+  _weaponController: {fileID: 294701169449119812}
+  _color: {r: 1, g: 0.1, b: 0.1, a: 0.7}
+  _width: 0.04
 --- !u!1 &3731793145774330552
 GameObject:
   m_ObjectHideFlags: 0

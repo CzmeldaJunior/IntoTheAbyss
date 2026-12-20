@@ -31,3 +31,8 @@ MonoBehaviour:
   rangeBonus: 0
   noiseBonus: 0
   moveSpeedBonus: 0
+  laserLength: 0
+  fittedParts:
+  - model: {fileID: 919132149155446097, guid: f887c94f27b9d8741911aa525308c6d6, type: 3}
+    mount: 0
+    fitPoint: {x: 0, y: 0.0275, z: 0.0819}
