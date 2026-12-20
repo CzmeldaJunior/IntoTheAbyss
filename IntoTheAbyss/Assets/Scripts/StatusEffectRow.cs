@@ -58,6 +58,19 @@ public class StatusEffectRow : MonoBehaviour
     {
         if (_effect == null) return;
 
+        // GDD 2.6: an effect without a timer shows its progress and no time.
+        if (!_effect.hasTimer)
+        {
+            _ringFill.fillAmount = _effect.progress;
+
+            if (_timeText != null)
+            {
+                _timeText.text = "";
+            }
+
+            return;
+        }
+
         _ringFill.fillAmount = _effect.TimeLeft / _effect.duration;
 
         if (_timeText == null) return;

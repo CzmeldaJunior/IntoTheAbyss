@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -51,12 +50,12 @@ public class PlayerInput : MonoBehaviour, IDamageable
     // Fired every time the player takes damage (interrupts using a consumable).
     public event Action OnDamaged;
 
-    private float _speedMultiplier = 1f;
-
-    private Coroutine _speedBoostRoutine;
-
     // GDD 3.7: the weapon in hand can change the move speed (horizontal grip).
     private WeaponController _weaponController;
+
+    // GDD 2.6: sprint and stamina.
+    [SerializeField]
+    private PlayerStamina _stamina;
 
 
     private void Awake()
@@ -72,6 +71,19 @@ public class PlayerInput : MonoBehaviour, IDamageable
     public void OnMove(InputAction.CallbackContext context)
     {
         _moveInput = context.ReadValue<Vector2>();
+    }
+
+    // GDD 2.6: hold to sprint (left Shift / LT).
+    public void OnSprint(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            _stamina.SetSprintHeld(true);
+        }
+        else if (context.canceled)
+        {
+            _stamina.SetSprintHeld(false);
+        }
     }
 
     public void OnLook(InputAction.CallbackContext context)
@@ -121,7 +133,9 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
     private void Update()
     {
-        Vector3 move = new Vector3(_moveInput.x, 0, _moveInput.y) * _speed * _speedMultiplier * GetWeaponSpeedMultiplier();
+        _stamina.SetMoving(_moveInput.sqrMagnitude > 0.01f);
+
+        Vector3 move = new Vector3(_moveInput.x, 0, _moveInput.y) * _speed * _stamina.SpeedMultiplier * GetWeaponSpeedMultiplier();
 
         move.y = -2f;
 
@@ -231,26 +245,5 @@ public class PlayerInput : MonoBehaviour, IDamageable
         _currentHp = Mathf.Min(_currentHp + amount, maxHp);
 
         OnHealthChanged?.Invoke();
-    }
-
-    // GDD 4.5: adrenaline shot. Using another one restarts the timer (it does not stack).
-    public void ApplySpeedBoost(float multiplier, float duration)
-    {
-        if (_speedBoostRoutine != null)
-        {
-            StopCoroutine(_speedBoostRoutine);
-        }
-
-        _speedBoostRoutine = StartCoroutine(SpeedBoostRoutine(multiplier, duration));
-    }
-
-    private IEnumerator SpeedBoostRoutine(float multiplier, float duration)
-    {
-        _speedMultiplier = multiplier;
-
-        yield return new WaitForSeconds(duration);
-
-        _speedMultiplier = 1f;
-        _speedBoostRoutine = null;
     }
 }

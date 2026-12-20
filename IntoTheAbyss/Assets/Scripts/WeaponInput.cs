@@ -9,6 +9,8 @@ public class WeaponInput : MonoBehaviour
     private ConsumableUser _consumableUser;
     [SerializeField]
     private ThrowController _throwController;
+    [SerializeField]
+    private PlayerStamina _stamina;
 
     bool _isFiring;
 
@@ -63,8 +65,8 @@ public class WeaponInput : MonoBehaviour
 
     private void Update()
     {
-        // GDD 4.5: no shooting while using a consumable.
-        if (_isFiring && !IsUsingConsumable() && !IsAimingThrowable())
+        // GDD 4.5: no shooting while using a consumable. GDD 2.6: or while sprinting.
+        if (_isFiring && !IsUsingConsumable() && !IsAimingThrowable() && !IsSprinting())
         {
             _weaponController.Fire();
         }
@@ -75,6 +77,13 @@ public class WeaponInput : MonoBehaviour
         if (_throwController == null) return false;
 
         return _throwController.IsAiming;
+    }
+
+    private bool IsSprinting()
+    {
+        if (_stamina == null) return false;
+
+        return _stamina.IsSprinting;
     }
 
     private bool IsUsingConsumable()

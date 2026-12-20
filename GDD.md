@@ -75,11 +75,12 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
   - Sprinting drains **20 stamina per second** (a full bar lasts 5 s). Standing still while holding Sprint does not drain it.
   - **No shooting while sprinting.** The player can fire again as soon as they stop sprinting.
 - **Regeneration:** **25 per second**, starting **1 s** after the player stops sprinting.
-- **Exhausted:** when stamina reaches 0, the player cannot sprint until it refills to **30%**, and regeneration starts after **2 s** instead of 1 s. Exhausted shows as a harmful (red) status effect (see 6.3).
+- **Exhausted:** when stamina reaches 0, the player cannot sprint until it refills to **30%**, and regeneration starts after **2 s** instead of 1 s. While Exhausted, spread grows **1.5x** faster when shooting (see 3.6). Exhausted shows as a harmful (red) status effect (see 6.3).
 - **Adrenaline** (see 4.5): while it is active, sprinting costs no stamina. Using a shot also refills stamina to full and ends Exhausted.
 - **HUD:** a thin line under the health line (see 6.1).
 - **Later status effects** can change how fast stamina drains and regenerates (a drain multiplier and a regen multiplier), for example an injury or a heavy load. None exist yet.
-- **Data:** the values (max stamina, sprint multiplier, drain, regen, regen delay, exhausted delay, exhausted threshold) live in a `StaminaData` asset, not in the scripts.
+- **Data:** the values (max stamina, sprint multiplier, drain, regen, regen delay, exhausted delay, exhausted threshold, exhausted spread multiplier) live in `Assets/ScriptableObjects/Player/Stamina.asset` (`StaminaData`), not in the scripts.
+- Code: `PlayerStamina.cs` (stamina, sprint, Exhausted), `StaminaData.cs`, `PlayerInput.cs` (Sprint input, speed), `WeaponInput.cs` (no firing while sprinting), `Weapon.cs` (Exhausted spread), `ConsumableUser.cs` and `ConsumableData.cs` (adrenaline, effect `FreeSprint`), `PlayerHUD.cs` (stamina line), `StatusEffects.cs` and `StatusEffectRow.cs` (effects without a timer).
 
 ### 2.5 Controls [Implemented]
 Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and **UI**.
@@ -152,6 +153,7 @@ Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot
 - **Fire modes:** every weapon fires automatically while Fire is held, so one rule covers them all. Tapping slowly lets the spread recover.
 - **Shotguns:** the starting spread is the pellet fan, so the first shot is as wide as before. Fast follow-up shots widen the fan. One shot adds bloom once, not once per pellet.
 - **Moving** does not affect spread.
+- **Exhausted** (see 2.6): [Planned] while the player is Exhausted, every shot adds **1.5x** its normal spread (`exhaustedBloomMultiplier` in `StaminaData`). The maximum spread and recovery do not change.
 - There is no other recoil: the weapon and the shared camera do not kick.
 - **Spread marks:** two small marks in front of the player, in the player's colour (player 1 orange, player 2 teal), show the current spread. They move apart while firing and fade out when the player stops. They work the same for mouse and gamepad, and each player has their own.
 
@@ -483,7 +485,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Holding InspectStatus shows these rows above the HUD, without stopping play. The same rows are in the Status tab.
 - The time of a harmful effect turns red in its last 5 seconds.
 - **Effects now:** adrenaline (blue), see 4.5. Using another shot restarts its time.
-- **Exhausted:** [Planned] harmful (red), shown while the player cannot sprint after running out of stamina (see 2.6). It has no fixed time; the ring shows how far stamina is from 30%.
+- **Exhausted:** [Planned] harmful (red), shown while the player cannot sprint after running out of stamina (see 2.6). It has no fixed time; the ring fills as stamina gets back to 30%, and the detailed row shows no time. Description: spread grows 1.5x faster, no sprinting.
 - Data: one `StatusEffectData` asset per effect in `Assets/ScriptableObjects/StatusEffects/` (name, description, icon, colour, harmful or not). Rows: `Assets/UI/StatusRing.prefab`, `StatusRow.prefab`.
 - Code: `StatusEffects.cs`, `StatusEffectData.cs`, `StatusEffectList.cs`, `StatusEffectRow.cs`.
 
@@ -624,3 +626,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** Item tooltip implemented (sections 4.6, 6.5): the highlighted item on the ground shows its icon, name, amount, type, description and the player's pickup key next to it, written in from left to right; red `Inventory full` when there is no room.
 - **2026-12-20:** Item tooltip (section 6.5): when both players are on the same item, one tooltip shows both, with the colour line split amber/teal and a pickup line per player.
 - **2026-12-20:** Stamina and sprint added as [Planned] (sections 2.2, 2.5, 2.6, 3.7, 4.2, 4.5, 6.1, 6.3): hold Sprint (left Shift / LT) for 1.5x speed, 100 stamina, 20/s drain, 25/s regen, Exhausted below 30%, no shooting while sprinting, stamina line on the HUD. Walk speed 10 -> 7. Adrenaline gives free sprinting and a full stamina refill instead of a speed boost. InspectStatus on gamepad moves from LT to D-pad up. No dodge roll. No code or assets changed yet.
+- **2026-12-20:** Exhausted also makes spread grow 1.5x faster per shot (sections 2.6, 3.6, 6.3).

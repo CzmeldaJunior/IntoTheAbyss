@@ -53,6 +53,9 @@ public class Weapon : MonoBehaviour
 
     private WeaponAttachmentView _attachmentView;
 
+    // GDD 2.6: spread grows faster while the player is Exhausted.
+    private PlayerStamina _stamina;
+
     // The inventory item this weapon was spawned from. Null for a weapon lying on the ground.
     private InventoryItem _item;
 
@@ -166,13 +169,21 @@ public class Weapon : MonoBehaviour
 
     private void AddBloom()
     {
-        _bloomAfterShot = Mathf.Min(GetBloom() + _bloomPerShot, _maxBloom);
+        _bloomAfterShot = Mathf.Min(GetBloom() + _bloomPerShot * GetBloomMultiplier(), _maxBloom);
         _bloomRecoveryStart = Time.time + _fireRate + _bloomRecoveryDelay;
+    }
+
+    private float GetBloomMultiplier()
+    {
+        if (_stamina == null) return 1f;
+
+        return _stamina.BloomMultiplier;
     }
 
     private void OnEnable()
     {
         _ammoManager = GetComponentInParent<AmmoManager>();
+        _stamina = GetComponentInParent<PlayerStamina>();
     }
 
     private void OnDisable()

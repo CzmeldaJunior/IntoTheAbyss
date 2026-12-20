@@ -10,6 +10,7 @@ public class PlayerHUD : MonoBehaviour
     private const float LowHealth = 0.35f;
     private const float LowMagazine = 0.25f;
     private const float HealthLineSpeed = 3f;
+    private const float StaminaFadeSpeed = 4f;
 
     [SerializeField]
     private PlayerInput _player;
@@ -30,6 +31,18 @@ public class PlayerHUD : MonoBehaviour
     private TMP_Text _healthText;
     [SerializeField]
     private Image _healthLine;
+
+    [Header("--STAMINA (GDD 2.6)--")]
+
+    [SerializeField]
+    private PlayerStamina _stamina;
+    [SerializeField]
+    private Image _staminaLine;
+    // Fades the whole stamina line (fill and track) in and out.
+    [SerializeField]
+    private CanvasGroup _staminaGroup;
+    [SerializeField]
+    private Color _staminaColor = Color.white;
 
     [Header("--WEAPON--")]
 
@@ -126,6 +139,31 @@ public class PlayerHUD : MonoBehaviour
         }
 
         MoveHealthLine();
+        UpdateStamina();
+    }
+
+    // GDD 6.1: hidden while stamina is full, red while Exhausted.
+    private void UpdateStamina()
+    {
+        SetLine(_staminaLine.rectTransform, Mathf.Clamp01(_stamina.Current / _stamina.Max));
+
+        if (_stamina.IsExhausted)
+        {
+            _staminaLine.color = _dangerColor;
+        }
+        else
+        {
+            _staminaLine.color = _staminaColor;
+        }
+
+        float targetAlpha = 1f;
+
+        if (_stamina.IsFull)
+        {
+            targetAlpha = 0f;
+        }
+
+        _staminaGroup.alpha = Mathf.MoveTowards(_staminaGroup.alpha, targetAlpha, StaminaFadeSpeed * Time.deltaTime);
     }
 
     private void UpdateHealth()

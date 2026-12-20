@@ -13,6 +13,8 @@ public class ConsumableUser : MonoBehaviour
     private PlayerInput _player;
     [SerializeField]
     private StatusEffects _statusEffects;
+    [SerializeField]
+    private PlayerStamina _stamina;
 
     // 0..1 while using, 1 when finished or cancelled (same idea as Weapon.OnReloadProgress).
     public event Action<float> OnUseProgress;
@@ -94,10 +96,12 @@ public class ConsumableUser : MonoBehaviour
         {
             _player.Heal(consumable.healthAdd);
         }
-        else if (consumable.effect == ConsumableEffect.SpeedBoost)
+        else if (consumable.effect == ConsumableEffect.FreeSprint)
         {
-            _player.ApplySpeedBoost(consumable.speedMultiplier, consumable.effectDuration);
-            _statusEffects.Add(consumable.statusEffect, consumable.speedMultiplier, consumable.effectDuration);
+            // GDD 2.6, 4.5: adrenaline refills stamina and makes sprinting free for a while.
+            _stamina.Refill(consumable.staminaAdd);
+            _stamina.ApplyFreeSprint(consumable.effectDuration);
+            _statusEffects.Add(consumable.statusEffect, 0f, consumable.effectDuration);
         }
     }
 
