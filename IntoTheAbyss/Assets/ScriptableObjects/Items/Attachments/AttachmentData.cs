@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum AttachmentSlot
@@ -6,6 +8,30 @@ public enum AttachmentSlot
     Barrel,
     Optic,
     Handguard
+}
+
+// Places on a weapon where an attachment model can sit.
+public enum AttachmentMount
+{
+    Magazine,
+    Muzzle,
+    Rail,
+    Underbarrel,
+    Side,
+    ShellTube,
+    ShellHolder
+}
+
+// One model shown on the weapon. Most attachments have one, the shotgun hybrids have two.
+[Serializable]
+public class FittedPart
+{
+    public GameObject model;
+
+    public AttachmentMount mount;
+
+    // Point of the model that touches the weapon, in the model's own space.
+    public Vector3 fitPoint;
 }
 
 // GDD 3.7: one level of one weapon attachment.
@@ -33,4 +59,12 @@ public class AttachmentData : ItemData
     public float rangeBonus;
     public float noiseBonus;
     public float moveSpeedBonus;
+
+    // Laser only: length of the aim line as a fraction of the weapon's range.
+    [Range(0f, 1f)]
+    public float laserLength;
+
+    [Header("--ON THE WEAPON (GDD 3.7)--")]
+
+    public List<FittedPart> fittedParts = new List<FittedPart>();
 }

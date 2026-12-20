@@ -45,6 +45,11 @@ public class Weapon : MonoBehaviour
     // GDD 3.7: multiplies the player's speed while this weapon is in hand.
     public float MoveSpeedMultiplier { get; private set; } = 1f;
 
+    // GDD 3.7: length of the laser line in metres, 0 without a laser.
+    private float _laserRange;
+
+    private WeaponAttachmentView _attachmentView;
+
     // The inventory item this weapon was spawned from. Null for a weapon lying on the ground.
     private InventoryItem _item;
 
@@ -58,6 +63,8 @@ public class Weapon : MonoBehaviour
 
     protected virtual void Awake()
     {
+        _attachmentView = GetComponent<WeaponAttachmentView>();
+
         _weaponName = _weaponData.itemName;
         _damage = _weaponData.damage;
         _reloadTime = _weaponData.reloadTime;
@@ -98,6 +105,12 @@ public class Weapon : MonoBehaviour
 
         _noiseLoudness = 1f + _item.SumBonus(attachment => attachment.noiseBonus);
         MoveSpeedMultiplier = 1f + _item.SumBonus(attachment => attachment.moveSpeedBonus);
+        _laserRange = _range * _item.SumBonus(attachment => attachment.laserLength);
+
+        if (_attachmentView != null)
+        {
+            _attachmentView.Show(_item.attachments);
+        }
     }
 
     private void SetCurrentAmmo(int ammo)
@@ -272,6 +285,27 @@ public class Weapon : MonoBehaviour
         bodyPoint = firePoint.position - firePoint.forward * muzzleDistance;
 
         return Physics.Raycast(bodyPoint, firePoint.forward, out hit, muzzleDistance, ~0, QueryTriggerInteraction.Ignore);
+    }
+
+    // GDD 3.7: where the laser line goes. False when the weapon has no laser or its muzzle is blocked.
+    public bool TryGetLaserLine(out Vector3 start, out Vector3 end)
+    {
+        start = firePoint.position;
+        end = start;
+
+        if (_laserRange <= 0f) return false;
+        if (IsMuzzleBlocked(out _, out _)) return false;
+
+        if (Physics.Raycast(start, firePoint.forward, out RaycastHit hit, _laserRange, ~0, QueryTriggerInteraction.Ignore))
+        {
+            end = hit.point;
+        }
+        else
+        {
+            end = start + firePoint.forward * _laserRange;
+        }
+
+        return true;
     }
 
     private IEnumerator SpawnBulletTrail(TrailRenderer trail, Vector3 endPoint, RaycastHit hit)
