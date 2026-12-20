@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
+  m_Name: HolographicLvl2
+  m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
+  itemId: 
+  itemName: holographic_lvl2
+  description: -8% maximum spread, +30% spread recovery.
+  icon: {fileID: 21300000, guid: 6269461382e9d8f43bccd78c703babd2, type: 3}
+  prefab: {fileID: 8575925138642143319, guid: 6a413618340f31b4fb9af6648f020c80, type: 3}
+  stackSize: 1
+  itemType: 5
+  canSpawnMultiple: 0
+  slot: 2
+  level: 2
+  ammoType: 0
+  magazineSizeBonus: 0
+  reloadTimeBonus: 0
+  bloomPerShotBonus: 0
+  maxSpreadBonus: -0.08
+  bloomRecoveryBonus: 0.3
+  rangeBonus: 0
+  noiseBonus: 0
+  moveSpeedBonus: 0

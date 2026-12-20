@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
+  m_Name: ScopeLvl1
+  m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
+  itemId: 
+  itemName: scope_lvl1
+  description: -10% maximum spread.
+  icon: {fileID: 21300000, guid: 81b799881a0c0a34caf45c201fb0c07c, type: 3}
+  prefab: {fileID: 3996163629516485090, guid: b5d36531676fb674485ba89cd567dcbc, type: 3}
+  stackSize: 1
+  itemType: 5
+  canSpawnMultiple: 0
+  slot: 2
+  level: 1
+  ammoType: 0
+  magazineSizeBonus: 0
+  reloadTimeBonus: 0
+  bloomPerShotBonus: 0
+  maxSpreadBonus: -0.1
+  bloomRecoveryBonus: 0
+  rangeBonus: 0
+  noiseBonus: 0
+  moveSpeedBonus: 0

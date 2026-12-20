@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
+  m_Name: MediumMagFastLvl3
+  m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
+  itemId: 
+  itemName: medium_mag_fast_lvl3
+  description: -35% reload time.
+  icon: {fileID: 21300000, guid: 65d4190d5a778684db810925758c07c4, type: 3}
+  prefab: {fileID: 9191038345830063160, guid: 9fe437fdcd3e0a9489d48326037ffa77, type: 3}
+  stackSize: 1
+  itemType: 5
+  canSpawnMultiple: 0
+  slot: 0
+  level: 3
+  ammoType: 1
+  magazineSizeBonus: 0
+  reloadTimeBonus: -0.35
+  bloomPerShotBonus: 0
+  maxSpreadBonus: 0
+  bloomRecoveryBonus: 0
+  rangeBonus: 0
+  noiseBonus: 0
+  moveSpeedBonus: 0

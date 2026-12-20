@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
+  m_Name: LongBarrelLvl1
+  m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
+  itemId: 
+  itemName: long_barrel_lvl1
+  description: -8% spread added per shot, +10% range.
+  icon: {fileID: 21300000, guid: 4406dca04a0130149ba2ee93e8b2d9f2, type: 3}
+  prefab: {fileID: 704916831219874272, guid: f81435899bbe3cc4a879d560392f0e71, type: 3}
+  stackSize: 1
+  itemType: 5
+  canSpawnMultiple: 0
+  slot: 1
+  level: 1
+  ammoType: 0
+  magazineSizeBonus: 0
+  reloadTimeBonus: 0
+  bloomPerShotBonus: -0.08
+  maxSpreadBonus: 0
+  bloomRecoveryBonus: 0
+  rangeBonus: 0.1
+  noiseBonus: 0
+  moveSpeedBonus: 0

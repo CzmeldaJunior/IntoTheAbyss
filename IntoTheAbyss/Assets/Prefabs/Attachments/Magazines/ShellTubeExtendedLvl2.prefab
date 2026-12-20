@@ -109,7 +109,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c38666af7e77113428ef193fd714330d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
-  itemData: {fileID: 0}
+  itemData: {fileID: 11400000, guid: 7fa27dc67e0e13d43a61045607a4a0f1, type: 2}
   amount: 0
 --- !u!65 &3141852291186632140
 BoxCollider:

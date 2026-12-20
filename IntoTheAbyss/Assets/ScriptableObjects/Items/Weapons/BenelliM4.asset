@@ -31,4 +31,5 @@ MonoBehaviour:
   maxSpread: 0.445
   bloomRecoveryDelay: 0.1
   bloomRecovery: 0.3
+  attachmentSlots: 00000000010000000200000003000000i
   pelletCount: 8

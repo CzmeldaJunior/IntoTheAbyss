@@ -31,3 +31,4 @@ MonoBehaviour:
   maxSpread: 0.08
   bloomRecoveryDelay: 0.1
   bloomRecovery: 0.3
+  attachmentSlots: 000000000100000002000000i

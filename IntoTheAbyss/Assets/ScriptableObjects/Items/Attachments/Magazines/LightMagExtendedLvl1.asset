@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
+  m_Name: LightMagExtendedLvl1
+  m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
+  itemId: 
+  itemName: light_mag_extended_lvl1
+  description: +25% ammo capacity.
+  icon: {fileID: 21300000, guid: 80985c20428ea4e4799e8c67ba7c2ae2, type: 3}
+  prefab: {fileID: 415389402828655695, guid: 2308b55fd362a434fb4b679033c394d6, type: 3}
+  stackSize: 1
+  itemType: 5
+  canSpawnMultiple: 0
+  slot: 0
+  level: 1
+  ammoType: 0
+  magazineSizeBonus: 0.25
+  reloadTimeBonus: 0
+  bloomPerShotBonus: 0
+  maxSpreadBonus: 0
+  bloomRecoveryBonus: 0
+  rangeBonus: 0
+  noiseBonus: 0
+  moveSpeedBonus: 0

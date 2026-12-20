@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
+  m_Name: LightMagHybridLvl2
+  m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
+  itemId: 
+  itemName: light_mag_hybrid_lvl2
+  description: +20% ammo capacity, -15% reload time.
+  icon: {fileID: 21300000, guid: 31ee432c0113e544eacecee726c1b098, type: 3}
+  prefab: {fileID: 1345689766482066786, guid: a5f628c1540fdfd419d82658d6b0504f, type: 3}
+  stackSize: 1
+  itemType: 5
+  canSpawnMultiple: 0
+  slot: 0
+  level: 2
+  ammoType: 0
+  magazineSizeBonus: 0.2
+  reloadTimeBonus: -0.15
+  bloomPerShotBonus: 0
+  maxSpreadBonus: 0
+  bloomRecoveryBonus: 0
+  rangeBonus: 0
+  noiseBonus: 0
+  moveSpeedBonus: 0
