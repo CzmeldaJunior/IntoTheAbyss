@@ -441,33 +441,36 @@ State machine with 3 states (`EnemyAI.cs`):
 - **Around the character:** the reload circle, the consumable use circle (same circle arrow with a medical cross inside) and the out-of-ammo icon. There is no health bar above players. Enemies keep theirs.
 - Missing: pause menu (April), settings (May), death/game over screen.
 
-### 6.1 HUD [Planned] (roadmap: February)
+### 6.1 HUD [Implemented] (roadmap: February)
 - One block per player in the bottom corner: player 1 left, player 2 right (mirrored).
 - **Health:** a number with a thin line under it. At 35% or less both turn red.
 - **Weapon in hand:** a white silhouette, the rounds in the magazine and, smaller, the matching ammo in the backpack. The rounds turn red at 25% of the magazine or less. While reloading, "Reloading" with a progress line replaces the numbers. Hidden without a weapon.
 - **Quick-use slots:** throwable and consumable (see 4.8) with the item's icon, total amount and the key that uses it. A line fills under the consumable while it is being used. An empty slot shows a dash and 0.
 - **Status effects:** one ring per active effect next to the weapon. The ring empties as the effect runs out (see 6.3).
 - A player's whole HUD is hidden while their own inventory is open. The other player's HUD stays.
-- Code: `PlayerHUD.cs`, `HotbarUI.cs`, `HotbarUISlot.cs`.
+- Files: font in `Assets/UI/Fonts/` (Barlow Condensed, Open Font License), symbols in `Assets/UI/Icons/`, weapon silhouettes (`hudIcon`) and brighter weapon icons (`icon`) in `Assets/UI/InventorySprites/Hud/`. Both weapon pictures are made from the old weapon icons, which are kept.
+- Code: `PlayerHUD.cs`, `HotbarUI.cs`, `HotbarUISlot.cs`, `KeyNames.cs` (key names of the player's device), `IconFitter.cs` (same visible size for all icons), `WeaponData.hudIcon`.
 
-### 6.2 Inventory screen [Planned] (roadmap: February)
+### 6.2 Inventory screen [Implemented] (roadmap: February)
 - Opens on the player's own side over a soft dark fade, so the other player can keep playing.
 - Two tabs: **Backpack** and **Status**. It always opens on Backpack.
 - **Backpack tab:** 2 weapon lines (icon, attachment slots, name, ammo as `28/35`), then the 12 backpack slots in rows of 4. The weapon in hand is bright, the other one dimmed.
 - The selected slot has a line in the player's colour, and the item's name, stack (`4/6`) and description are shown at the bottom. With a mouse, pointing at a slot selects it.
 - While moving an item its old slot is dimmed. With a mouse the target slot gets a white line.
 - **Status tab:** health and the list of active status effects (see 6.3).
+- With a stick or keys: a weapon is left of its attachment slots, the backpack is below the weapons.
 - The bottom line shows the controls for the player's own device.
 - Code: `InventoryUI.cs`, `InventoryUISlot.cs`.
 
-### 6.3 Status effects on screen [Planned]
+### 6.3 Status effects on screen [Implemented]
 - Each effect has a ring with an icon, a name, a short description and the time left. The effect that ends soonest is first.
 - Holding InspectStatus shows these rows above the HUD, without stopping play. The same rows are in the Status tab.
 - The time of a harmful effect turns red in its last 5 seconds.
 - **Effects now:** adrenaline (blue), see 4.5. Using another shot restarts its time.
+- Data: one `StatusEffectData` asset per effect in `Assets/ScriptableObjects/StatusEffects/` (name, description, icon, colour, harmful or not). Rows: `Assets/UI/StatusRing.prefab`, `StatusRow.prefab`.
 - Code: `StatusEffects.cs`, `StatusEffectData.cs`, `StatusEffectList.cs`, `StatusEffectRow.cs`.
 
-### 6.4 Main menu [Planned] (roadmap: February)
+### 6.4 Main menu [Partial] (roadmap: February)
 - The game opens in the main menu (`MainMenu.unity`): title, **Start**, **Settings** and **Quit**.
 - Works with mouse, keyboard and gamepad.
 - Start loads the test level (`TestingArea`), where players join as in 2.1.
@@ -588,3 +591,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** Attachments can be picked up and fitted in the inventory, and their bonuses work (sections 3.1, 3.7, 4.1, 4.3, 5.3): 63 items, small attachment slots under each weapon slot, quieter shots with a suppressor. Items can now be moved to an empty inventory slot. Backpack size corrected to 12.
 - **2026-12-20:** Fitted attachments are shown on all 6 weapons and hide the parts they replace, barrel attachments move the muzzle to their tip, and the Laser has its aim line (sections 3.7, 4.1). Only the Flashlight is left.
 - **2026-12-20:** Attachment pickups are bigger, about the size of the ammo boxes (section 3.7): optics 1.4x, barrel 1.7x, handguard 1.6x, magazines 2x. Attachments on the weapons keep their size.
+- **2026-12-20:** New HUD, inventory screen with Backpack and Status tabs, status effects on screen and main menu implemented (sections 2.3, 2.5, 3.7, 4.3, 4.5, 6). The health bar above players is gone, using a consumable shows a medical cross in the circle arrow, all items have readable names and descriptions. Settings in the main menu is greyed out until May.
