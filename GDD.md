@@ -167,6 +167,15 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 - If a smaller magazine leaves too many rounds in the weapon, the extra rounds go back to the inventory.
 - If there is no room in the backpack for the removed attachment or the extra rounds, nothing changes.
 - Each attachment takes one backpack slot (stack size 1).
+
+**Attachments on the weapon**
+- A fitted attachment is shown on the weapon in the player's hands.
+- It hides the original part it replaces: the magazine, the muzzle device, the iron sights, or the folding foregrip of the MP7. Parts that are one piece with the weapon stay.
+- Optics sit on the top rail, grips under the handguard, the Laser on the right side of the handguard. On the Benelli M4 the shell tube sits at the front end of the original tube and the spare shells on the right side of the receiver.
+- Attachments can be a little bigger or smaller on each weapon, so they fit its size.
+- **Barrel attachments** make the weapon longer: shots, bullet trails and noise start at the new tip. The blocked muzzle rule (3.1) uses the new tip too.
+- **Laser:** a thin red line from the muzzle straight ahead. It ends at the first thing it hits, or after 1/3, 2/3 or the full `range` of the weapon (with bonuses). It shows where the weapon points, not the spread. It is hidden while the muzzle is blocked.
+- Weapons lying on the ground show no attachments, because weapons cannot be dropped yet (see 4.3).
 - Bonuses to the same stat add up. Ammo capacity rounds up. A bigger magazine is not filled by itself, the player has to reload.
 - Maximum spread bonuses only reduce the growth above the starting spread, so the Benelli M4's first shot stays as wide as today.
 - Move speed only counts while the weapon is in the player's hands, and multiplies with adrenaline.
