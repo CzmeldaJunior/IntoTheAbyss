@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7002725609529409210
 RectTransform:
   m_ObjectHideFlags: 0
@@ -707,9 +707,9 @@ MonoBehaviour:
   _nameText: {fileID: 4369297787277659835}
   _amountText: {fileID: 7222241363024568353}
   _typeText: {fileID: 4118093398316893397}
-  _descriptionText: {fileID: 370783209276245357}
   _promptText: {fileID: 1894456512245700648}
   _partnerPromptText: {fileID: 1478455012793814752}
+  _rarityColors: {fileID: 11400000, guid: 9108706dbf6b8e1418a99ac3625dc870, type: 2}
   _heightAboveItem: 0.5
   _offset: {x: -40, y: 0}
   _screenMargin: 16

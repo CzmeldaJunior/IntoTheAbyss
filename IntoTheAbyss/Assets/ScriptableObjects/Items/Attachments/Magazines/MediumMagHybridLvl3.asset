@@ -19,6 +19,7 @@ MonoBehaviour:
   prefab: {fileID: 5863585293809020292, guid: 161fb4baf234ae741b211bc03f3933f2, type: 3}
   stackSize: 1
   itemType: 5
+  rarity: 4
   canSpawnMultiple: 0
   slot: 0
   level: 3

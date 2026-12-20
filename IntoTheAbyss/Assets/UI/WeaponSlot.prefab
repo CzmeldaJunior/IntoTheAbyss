@@ -241,6 +241,9 @@ MonoBehaviour:
   _emptySymbol: {fileID: 0}
   _filledLine: {fileID: 0}
   selectedPanel: {fileID: 4247313084230498723}
+  _rarityBackground: {fileID: 3161172409915105941}
+  _rarityColors: {fileID: 11400000, guid: 9108706dbf6b8e1418a99ac3625dc870, type: 2}
+  _rarityTintAlpha: 0.25
   _dropTargetLine: {fileID: 4400099978530550234}
   _nameText: {fileID: 413011845849157804}
   _ammoText: {fileID: 8886858742024750108}
