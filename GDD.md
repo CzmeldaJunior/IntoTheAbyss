@@ -564,7 +564,7 @@ State machine with 3 states (`EnemyAI.cs`):
 
 ### 6.5 Item tooltip [Implemented]
 - When a player is in interact range of an item on the ground, the item they would pick up (the one with the outline, see 4.6) gets a small tooltip that floats next to it on screen. Each player has their own.
-- **Shows:** the item's icon, its name, the amount (`x12` for a stack, rounds in the magazine like `28/30` for a weapon), the item type in small capitals, a pickup line with the player's own Interact key, e.g. `[E] Pick up`, and the rarity in the bottom right corner. Weapons show no stats.
+- **Shows:** the item's icon, its name, the amount (`x12` for a stack, rounds in the magazine like `28/30` for a weapon), the item type in small capitals, a pickup line with the player's own Interact key, e.g. `[E] Pick up`. Weapons show no stats.
 - **Rarity:** [Implemented]. The rarity word (e.g. `RARE`) sits in the **bottom right corner** of the tooltip, in its colour and the same small capitals as the type. The type line shows only the type (Ammo, Weapon, Consumable, Throwable, Material, Attachment). It is written in right after the pickup line. An item without a rarity shows nothing there. In a shared tooltip it stays in the bottom right corner, next to the second pickup line. The tooltip **no longer shows the description** (its text object is turned off in `ItemTooltip.prefab`).
 - **Can't pick up:** when the outline is red (no room, see 4.6), the pickup line is red and says `Inventory full`.
 - **Look:** no panel. A thin line in the player's colour (player 1 amber, player 2 teal) runs down the left side, over the same soft dark fade as the inventory. The text uses the HUD font and colours.
