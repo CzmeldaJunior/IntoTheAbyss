@@ -96,7 +96,7 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - **Spread:** random horizontal offset up to the current spread; vertical offset is 10x smaller. The current spread starts at `spread` and grows while firing (see 3.6).
 - **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
 - Visuals: bullet trail (a shot that hits nothing ends its trail at the weapon's `range`), bullet hole decal (10 s), impact particles.
-- Every unsuppressed shot emits **noise** (see 5.3). Suppressors exist as a flag in code but nothing sets it yet.
+- Every shot emits **noise** (see 5.3). A suppressor makes it quieter (see 3.7).
 - Code: `Weapon.cs`, `WeaponController.cs`, `WeaponInput.cs`. Weapon types with special shooting inherit from `Weapon` (see 3.5).
 
 ### 3.2 Reloading and ammo
@@ -158,7 +158,7 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 **Attachments that change bloom** [Planned]: see 3.7.
 
 ### 3.7 Weapon attachments [Partial] (roadmap: January)
-- **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Fitting attachments and their bonuses are [Planned].
+- **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Attachment items, fitting them in the inventory and their bonuses are [Implemented], except the Flashlight. Attachments shown on the weapon, the Laser aim line and the Flashlight are [Planned].
 - Four slots, one attachment in each: **magazine**, **barrel**, **optic**, **handguard**. Every attachment has 3 levels. Any attachment fits every weapon that has its slot, except magazines: each ammo type (light, medium, heavy, shotgun shells) has its own magazines, and they only fit weapons that use that ammo.
 - Attachments are fitted and removed in the inventory, and stay on the weapon when it is stored, dropped or picked up.
 - **Inventory screen:** under each of the 2 weapon slots is one small slot per attachment slot of the weapon in it (labels MAG, BARREL, OPTIC, GRIP while empty). Only weapons in the weapon slots can be changed, not weapons in the backpack.
@@ -251,7 +251,9 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 
 - Files: models in `Assets/Models/Attachments/<Category>/`, shared materials in `Assets/Models/Attachments/Materials/`, pickups in `Assets/Prefabs/Attachments/<Category>/`, icons in `Assets/UI/InventorySprites/`. The categories are `Optics`, `Barrel`, `Handguard` and `Magazines`. Names follow `RedDotLvl1`; magazines are `LightMag`, `MediumMag`, `HeavyMag` or `ShellTube` plus `Extended`, `Fast` or `Hybrid`, e.g. `LightMagFastLvl2`.
 - 300 to 4,156 triangles each. The meshes are sized to match the weapons in the game. Pickups are single objects that lie on their side and are enlarged by the root scale (red dots 2.2, holographic 1.8, scopes 1.5, barrel attachments 1.6, handguard attachments 1.8, magazines 1.3) so they are easier to see.
-- The pickups have no item data yet, so they cannot be placed in a level until the attachment code exists.
+- The pickups have their item data, except the three Flashlights, which cannot be placed in a level yet.
+
+**Data and code:** one `AttachmentData` asset per attachment and level in `Assets/ScriptableObjects/Items/Attachments/<Category>/` (63 items), with its slot, level, bonuses and, for magazines, ammo type. Which slots a weapon has is `attachmentSlots` in its `WeaponData`. Fitted attachments are stored on the weapon's `InventoryItem`. Code: `AttachmentData.cs`, `WeaponData.cs`, `InventoryItem.cs` (attachments, ammo capacity), `InventoryManager.cs` (fitting, removing, extra rounds), `Weapon.cs` (bonuses), `WeaponController.cs`, `PlayerInput.cs` (move speed), `InventoryUI.cs` and `InventoryUISlot.cs` (slots, prefab `Assets/UI/AttachmentSlot.prefab`).
 
 ---
 
@@ -267,7 +269,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
 | Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). CPR machine not usable yet |
 | Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
-| Attachment | [Planned]: type exists, all models and pickups exist, no items or code (see 3.7) |
+| Attachment | [Partial]: can be picked up and fitted, bonuses work. Not shown on the weapon yet, no Flashlight (see 3.7) |
 
 ### 4.2 Item list
 | Item | Type | Stack size | Notes |
@@ -412,9 +414,9 @@ State machine with 3 states (`EnemyAI.cs`):
 - Loot drops: [Planned]. What an enemy drops depends on its type.
 
 ### 5.3 Noise system [Implemented]
-- Unsuppressed gunshots emit a noise at the shooter's position.
+- Gunshots emit a noise at the shooter's position. A suppressor lowers its loudness by 20%, 35% or 50% (see 3.7).
 - Every enemy within its hearing range that is not already chasing goes to investigate.
-- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1, the frag grenade 2 (see 4.7).
+- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor, the frag grenade 2 (see 4.7).
 - Code: `NoiseSystem.cs`.
 
 ---
@@ -538,3 +540,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-20:** Barrel attachment models added (section 3.7): 9 models (compensator, long barrel and suppressor, 3 levels each) with pickup prefabs and inventory icons. No items, code or bonuses yet.
 - **2026-12-20:** Handguard attachment models added (section 3.7): 12 models (vertical grip, horizontal grip, laser and flashlight, 3 levels each) with pickup prefabs and inventory icons. No items, code or bonuses yet.
 - **2026-12-20:** Magazine attachment models added (section 3.7): 36 models (light, medium, heavy and shotgun; Extended, Fast and Hybrid; 3 levels each) with pickup prefabs and inventory icons. Each ammo type has its own magazines. All 66 attachment models are done. No items, code or bonuses yet.
+- **2026-12-20:** Attachments can be picked up and fitted in the inventory, and their bonuses work (sections 3.1, 3.7, 4.1, 4.3, 5.3): 63 items, small attachment slots under each weapon slot, quieter shots with a suppressor. Items can now be moved to an empty inventory slot. Backpack size corrected to 12.
