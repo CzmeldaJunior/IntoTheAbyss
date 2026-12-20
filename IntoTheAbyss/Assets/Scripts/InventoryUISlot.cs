@@ -37,6 +37,16 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     // Line in the player's colour.
     public GameObject selectedPanel;
 
+    [Header("--RARITY--")]
+
+    // GDD 6.2: background that takes the colour of the item's rarity.
+    [SerializeField]
+    private Image _rarityBackground;
+    [SerializeField]
+    private RarityColors _rarityColors;
+    [SerializeField]
+    private float _rarityTintAlpha = 0.25f;
+
     // White line under the slot a dragged item would go to.
     [SerializeField]
     private GameObject _dropTargetLine;
@@ -69,6 +79,10 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     private bool _isInHand = true;
     private bool _isPicked;
 
+    // The background's own colour, shown when the slot has no rarity.
+    private Color _backgroundColor;
+    private bool _hasBackgroundColor;
+
     public int slotIndex;
 
     public InventorySlotType slotType;
@@ -86,6 +100,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         _dragLayer = GetComponentInParent<InventoryUI>().transform;
         _inventoryManager = GetComponentInParent<InventoryManager>();
         _visualPosition = visualRoot.anchoredPosition;
+
+        StoreBackgroundColor();
     }
 
     // Closing the inventory in the middle of a drag leaves the icon where it was.
@@ -125,6 +141,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         ShowEmpty(false);
 
+        SetRarity(item.itemData.rarity);
+
         if (quantityText != null)
         {
             quantityText.text = quantity.ToString();
@@ -149,6 +167,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         IconFitter.Fit(itemIcon, null, _iconSize);
 
         ShowEmpty(true);
+
+        SetRarity(ItemRarity.None);
 
         if (quantityText != null)
         {
@@ -176,6 +196,34 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         if (_filledLine != null)
         {
             _filledLine.SetActive(!isEmpty);
+        }
+    }
+
+    // Slots of a closed inventory have not run Awake yet, so the colour is also stored on first use.
+    private void StoreBackgroundColor()
+    {
+        if (_hasBackgroundColor || _rarityBackground == null) return;
+
+        _backgroundColor = _rarityBackground.color;
+        _hasBackgroundColor = true;
+    }
+
+    // GDD 6.2: the background takes the rarity colour; no rarity gives back its own colour.
+    private void SetRarity(ItemRarity rarity)
+    {
+        if (_rarityBackground == null) return;
+
+        StoreBackgroundColor();
+
+        Color color;
+
+        if (_rarityColors != null && _rarityColors.TryGetColor(rarity, out color))
+        {
+            _rarityBackground.color = RarityColors.Tint(_backgroundColor, color, _rarityTintAlpha);
+        }
+        else
+        {
+            _rarityBackground.color = _backgroundColor;
         }
     }
 
