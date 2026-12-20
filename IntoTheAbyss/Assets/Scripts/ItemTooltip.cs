@@ -48,9 +48,7 @@ public class ItemTooltip : MonoBehaviour
     // The other player's pickup line in a shared tooltip.
     [SerializeField]
     private TMP_Text _partnerPromptText;
-    // GDD 6.5: the rarity word in the bottom right corner, in its colour.
-    [SerializeField]
-    private TMP_Text _rarityText;
+    // GDD 6.5: colour of the rarity word next to the item type.
     [SerializeField]
     private RarityColors _rarityColors;
 
@@ -113,8 +111,7 @@ public class ItemTooltip : MonoBehaviour
         {
             new TMP_Text[] { _nameText, _amountText },
             new TMP_Text[] { _typeText },
-            // The rarity in the corner is written in after the pickup line.
-            new TMP_Text[] { _promptText, _rarityText },
+            new TMP_Text[] { _promptText },
         };
     }
 
@@ -152,8 +149,7 @@ public class ItemTooltip : MonoBehaviour
 
         IconFitter.Fit(_icon, data.icon, _iconSize);
         _nameText.text = data.itemName;
-        _typeText.text = data.itemType.ToString().ToUpperInvariant();
-        SetRarity(data);
+        _typeText.text = GetTypeText(data);
         _amountText.text = GetAmountText();
         _shownAmount = _item.amount;
 
@@ -184,20 +180,21 @@ public class ItemTooltip : MonoBehaviour
         }
     }
 
-    // GDD 6.5: the rarity word in its colour, e.g. "RARE". An item without a rarity shows nothing there.
-    private void SetRarity(ItemData data)
+    // GDD 6.5: the rarity in its colour before the type, e.g. "RARE  ·  WEAPON". No rarity shows only the type.
+    private string GetTypeText(ItemData data)
     {
+        string type = data.itemType.ToString().ToUpperInvariant();
+
         Color color;
 
         if (_rarityColors != null && _rarityColors.TryGetColor(data.rarity, out color))
         {
-            _rarityText.text = data.rarity.ToString().ToUpperInvariant();
-            _rarityText.color = color;
+            string rarity = data.rarity.ToString().ToUpperInvariant();
+
+            return "<color=#" + ColorUtility.ToHtmlStringRGB(color) + ">" + rarity + "</color>  \u00B7  " + type;
         }
-        else
-        {
-            _rarityText.text = string.Empty;
-        }
+
+        return type;
     }
 
     private string GetAmountText()
