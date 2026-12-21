@@ -25,6 +25,6 @@ MonoBehaviour:
   investigateRange: 40
   loseRange: 22
   rotationSpeed: 8
-  screamWindup: 1.5
+  screamWindup: 3
   screamLoudness: 2
   fleeDistance: 8

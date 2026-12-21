@@ -2079,6 +2079,7 @@ GameObject:
   - component: {fileID: 8162169990373355876}
   - component: {fileID: 5756762630291720179}
   - component: {fileID: 3047576250687593884}
+  - component: {fileID: 1048960147509127945}
   m_Layer: 3
   m_Name: Player1
   m_TagString: Untagged
@@ -2755,6 +2756,20 @@ MonoBehaviour:
   _data: {fileID: 11400000, guid: c5f25622a120c6d4a87587bc0ba03125, type: 2}
   _statusEffects: {fileID: 5756762630291720179}
   _exhaustedEffect: {fileID: 11400000, guid: c616e3b422eed7348af761cd4d0090cd, type: 2}
+--- !u!114 &1048960147509127945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2857579407730572089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5c3b387b3bb5c749b65ae037a0405bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerPoison
+  _player: {fileID: 8008962755863139007}
+  _statusEffects: {fileID: 5756762630291720179}
 --- !u!1 &2995607180450054818
 GameObject:
   m_ObjectHideFlags: 0

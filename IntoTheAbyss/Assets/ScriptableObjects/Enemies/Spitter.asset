@@ -26,6 +26,9 @@ MonoBehaviour:
   loseRange: 22
   rotationSpeed: 8
   projectilePrefab: {fileID: 7492331222017881070, guid: ca424fc55e940f94f9af273e0f4cc993, type: 3}
-  projectileSpeed: 10
+  projectileSpeed: 16
   preferredDistance: 10
   retreatDistance: 7
+  poisonEffect: {fileID: 11400000, guid: 8610b4ade547c3649b8ce52b1fbdf305, type: 2}
+  poisonDamagePerSecond: 4
+  poisonDuration: 5

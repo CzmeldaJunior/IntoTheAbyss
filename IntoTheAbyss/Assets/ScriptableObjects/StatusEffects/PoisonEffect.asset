@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c092a90bab40d148abe3560fd4d29be, type: 3}
+  m_Name: PoisonEffect
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectData
+  effectName: Poison
+  description: '{0} damage per second.'
+  icon: {fileID: 21300000, guid: 8cbaba122a7a56e4b88567cc354b9747, type: 3}
+  color: {r: 0.4862745, g: 0.8392157, b: 0.23529412, a: 1}
+  isHarmful: 1

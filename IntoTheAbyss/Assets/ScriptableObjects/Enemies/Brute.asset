@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9da66df3b74134409b89c55576d51ca, type: 3}
+  m_Name: Brute
+  m_EditorClassIdentifier: Assembly-CSharp::BruteData
+  enemyName: Brute
+  hp: 800
+  movementSpeed: 3.5
+  wanderMovementSpeedMultiplier: 0.5
+  wanderRadius: 30
+  wanderCooldown: 2.5
+  attackDamage: 30
+  attackRange: 2.5
+  attackCooldown: 2.5
+  detectionRange: 20
+  investigateRange: 40
+  loseRange: 22
+  rotationSpeed: 8
+  chargeMinRange: 5
+  chargeMaxRange: 12
+  chargeWindup: 1
+  chargeSpeed: 12
+  chargeDistance: 15
+  chargeDamage: 50
+  chargeHitRadius: 1.6
+  chargeCooldown: 6
+  stunTime: 2

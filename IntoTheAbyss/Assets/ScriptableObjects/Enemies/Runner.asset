@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Runner
   m_EditorClassIdentifier: Assembly-CSharp::MeleeEnemyData
   enemyName: Runner
-  hp: 75
+  hp: 150
   movementSpeed: 9
   wanderMovementSpeedMultiplier: 0.5
   wanderRadius: 30
