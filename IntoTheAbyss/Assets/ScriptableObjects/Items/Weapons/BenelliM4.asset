@@ -33,5 +33,6 @@ MonoBehaviour:
   maxSpread: 0.445
   bloomRecoveryDelay: 0.1
   bloomRecovery: 0.3
+  durabilityData: {fileID: 11400000, guid: 35fbecf6765925c4d94b99618a909c1b, type: 2}
   attachmentSlots: 00000000010000000200000003000000i
   pelletCount: 8
