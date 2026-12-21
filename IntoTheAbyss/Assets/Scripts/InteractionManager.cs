@@ -49,8 +49,6 @@ public class InteractionManager : MonoBehaviour
 
         if (amountLeft <= 0)
         {
-            Debug.LogWarning("Znicit item");
-
             Destroy(_target.gameObject);
 
             _target = null;
@@ -58,7 +56,6 @@ public class InteractionManager : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("Inv full");
             _target.amount = amountLeft;
         }
 

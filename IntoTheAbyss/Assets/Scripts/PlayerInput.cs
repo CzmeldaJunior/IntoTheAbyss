@@ -133,8 +133,6 @@ public class PlayerInput : MonoBehaviour, IDamageable
             _inputSystemPlayerInput.SwitchCurrentActionMap("UI");
         }
 
-        Debug.Log("toggle" + menuOpened);
-
         
     }
 
@@ -237,7 +235,6 @@ public class PlayerInput : MonoBehaviour, IDamageable
         if (_currentHp <= 0)
         {
             Destroy(this.gameObject);
-            Debug.Log("HracZemrel");
         }
     }
 

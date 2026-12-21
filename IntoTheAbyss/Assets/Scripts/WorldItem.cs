@@ -7,11 +7,6 @@ public class WorldItem : MonoBehaviour, IInteractable
 
     public int amount;
 
-    public virtual string GetInteractionPrompt()
-    {
-        return "jsem WorldItem";
-    }
-
     private void Awake()
     {
         if (itemData.canSpawnMultiple)
