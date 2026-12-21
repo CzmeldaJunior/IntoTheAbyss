@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Electronic components
   description: Crafting material.
   icon: {fileID: 0}
-  prefab: {fileID: 0}
+  prefab: {fileID: 6627183550296705951, guid: 8503f4152bde3ab4cbc4fdede8ccd337, type: 3}
   stackSize: 10
   itemType: 3
   rarity: 3
