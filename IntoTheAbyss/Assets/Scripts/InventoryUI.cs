@@ -369,7 +369,22 @@ public class InventoryUI : MonoBehaviour
             rounds = Colored(rounds, _dangerColor);
         }
 
-        slot.SetWeaponState(rounds + Colored("/" + magazineSize, _dimColor), inHand != null && inHand.Item == weapon);
+        string state = rounds + Colored("/" + magazineSize, _dimColor) + "   " + GetDurabilityText(weapon);
+
+        slot.SetWeaponState(state, inHand != null && inHand.Item == weapon);
+    }
+
+    // GDD 3.8: durability in percent, red when the weapon is worn.
+    private string GetDurabilityText(InventoryItem weapon)
+    {
+        string text = weapon.durability + "%";
+
+        if (weapon.itemData is WeaponData weaponData && weaponData.IsWorn(weapon.durability))
+        {
+            return Colored(text, _dangerColor);
+        }
+
+        return text;
     }
 
     private string Colored(string text, Color color)
@@ -395,7 +410,11 @@ public class InventoryUI : MonoBehaviour
         _detailName.text = itemData.itemName;
         _detailDescription.text = itemData.description;
 
-        if (itemData.stackSize > 1)
+        if (itemData is WeaponData)
+        {
+            _detailStack.text = GetDurabilityText(slot.Item);
+        }
+        else if (itemData.stackSize > 1)
         {
             _detailStack.text = slot.Item.amount + "/" + itemData.stackSize;
         }

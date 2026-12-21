@@ -156,6 +156,7 @@ Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot
 - **Shotguns:** the starting spread is the pellet fan, so the first shot is as wide as before. Fast follow-up shots widen the fan. One shot adds bloom once, not once per pellet.
 - **Moving** does not affect spread.
 - **Exhausted** (see 2.6): while the player is Exhausted, every shot adds **1.5x** its normal spread (`exhaustedBloomMultiplier` in `StaminaData`). The maximum spread and recovery do not change.
+- **Worn weapon** (see 3.8): below 50 durability every shot also adds **1.5x** its normal spread (`wornBloomMultiplier` in `DurabilityData`).
 - There is no other recoil: the weapon and the shared camera do not kick.
 - **Spread marks:** two small marks in front of the player, in the player's colour (player 1 orange, player 2 teal), show the current spread. They move apart while firing and fade out when the player stops. They work the same for mouse and gamepad, and each player has their own.
 
@@ -283,17 +284,27 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 
 **On the weapon:** each weapon prefab has a `WeaponAttachmentView` with mount points (children of `AttachmentMounts`: position, angle and size of the attachment) and the original parts each one hides. The models to show, their mount and the point that touches the weapon are in `fittedParts` of each `AttachmentData`; the laser length is `laserLength`. The shotgun Hybrid is shown as two models (tube and shell holder, `Assets/Models/Attachments/Magazines/Fitted/`). The laser line is `LaserSight` on each player prefab. Code: `WeaponAttachmentView.cs`, `LaserSight.cs`, `Weapon.cs` (`TryGetLaserLine`).
 
-### 3.8 Weapon durability [Planned]
+### 3.8 Weapon durability [Partial]
+- **Status:** everything except repairs is [Implemented]. Repairs are [Planned], they need the stash.
 - Only **weapons** have durability. Attachments, backpacks and other items do not.
-- Durability goes from **100** (new) to **0**.
+- Durability goes from **100** (new) to **0**. It stays with the weapon when it is picked up, switched or moved to the backpack.
 - **Wear:** every shot has a **25% chance** to take 1 durability point (about 400 shots from 100 to 0). A shotgun shot counts as one shot, not one per pellet.
 - **Below 50:**
-  - The weapon can **jam**. The chance grows as durability drops: 0% at 50, up to 10% per shot near 0. A jammed weapon cannot fire until the player does the **reload action**, which clears the jam.
-  - **Spread climbs faster** (spread added per shot, see 3.6).
-- **At 0:** the weapon **stops working** until it is repaired.
-- **Repairs** only happen in the **stash** between runs, never during a run. The cost depends on the weapon's rarity (see 4.9) and how much durability is missing, paid in materials (see 4.4). Exact costs are decided later.
+  - The weapon can **jam**. The chance grows evenly as durability drops: 0% at 50, up to 10% per shot near 0.
+  - **Spread climbs faster:** every shot adds **1.5x** its normal spread (see 3.6). With Exhausted (2.6) the two multiply, to 2.25x. The maximum spread and recovery do not change.
+- **Jam:** the shot that causes it is still fired, then the weapon cannot fire until the player does the **reload action**.
+  - The reload action then **only clears the jam**. It adds no ammo; to reload, the player presses Reload again.
+  - Clearing takes as long as the weapon's reload (with attachment bonuses). It works with a full magazine and without spare ammo.
+  - Switching to the other weapon stops the clearing. The weapon stays jammed.
+- **At 0:** the weapon **stops working** until it is repaired: it cannot fire or reload.
+- **Repairs** [Planned] only happen in the **stash** between runs, never during a run. The cost depends on the weapon's rarity (see 4.9) and how much durability is missing, paid in materials (see 4.4). Exact costs are decided later. Until the stash exists, a broken weapon stays broken.
 - **Found weapons** spawn with a random durability from 30 to 100.
-- Shown values (where durability appears in the HUD and inventory) are decided later.
+- **On screen:**
+  - **Around the character:** the reload circle arrow with a crossed-out round inside. Full and red while the weapon in hand is jammed, white and filling while the jam is being cleared. Hidden while a consumable is being used.
+  - **HUD:** a thin line under the weapon, white, red below 50. "Jammed" or "Broken" in red replaces the ammo numbers (see 6.1).
+  - **Inventory and item tooltip:** durability in percent, red below 50 (see 6.2, 6.5).
+- **Testing:** a weapon pickup can have a set durability instead of a random one (`Fixed Durability` on `WorldItem`, -1 = random). `TestingArea` has three such weapons: 100, 40 and 3.
+- Data: one `DurabilityData` asset shared by all weapons (`Assets/ScriptableObjects/Items/Weapons/DurabilityData.asset`), set in each `WeaponData`. Code: `DurabilityData.cs`, `Weapon.cs` (wear, jams, spread), `InventoryItem.cs` (durability and jam of each weapon), `WorldItem.cs`, `JamIndicator.cs`, `PlayerHUD.cs`, `InventoryUI.cs`, `ItemTooltip.cs`. Icon: `Assets/UI/Icons/Jam.png`.
 
 ### 3.9 Calibrated weapons [Planned]
 - Every weapon has a fixed base rarity (see 4.9). In the **stash**, a weapon can be upgraded into its **Calibrated** version.
@@ -574,14 +585,14 @@ State machine with 3 states (`EnemyAI.cs`):
 - **Style:** minimalist. No panels, thin lines, one font (Barlow Condensed) and our own icons. No default Unity or TextMesh Pro look. Items are shown with their real inventory icons.
 - **Player colours:** player 1 is amber and sits on the left, player 2 is teal and sits on the right. Red means danger.
 - **Scaling:** [Implemented]. The player UI is designed for 1920x1080 and scales by whichever screen side is tighter, so it always fits at any aspect ratio from 5:4 to 21:9. Set on the `PlayerCanvas` Canvas Scaler (Screen Match Mode: Expand) in `Player1.prefab` and `Player2.prefab`.
-- **Around the character:** the reload circle, the consumable use circle (same circle arrow with a medical cross inside) and the out-of-ammo icon. There is no health bar above players. Enemies keep theirs.
+- **Around the character:** the reload circle, the consumable use circle (same circle arrow with a medical cross inside), the jam circle (with a crossed-out round inside, see 3.8) and the out-of-ammo icon. There is no health bar above players. Enemies keep theirs.
 - Missing: pause menu (April), settings (May), death/game over screen.
 
 ### 6.1 HUD [Implemented] (roadmap: February)
 - One block per player in the bottom corner: player 1 left, player 2 right (mirrored).
 - **Health:** a number with a thin line under it. At 35% or less both turn red.
 - **Stamina:** a thin white line under the health line, the same width, shrinking as stamina drops (see 2.6). Hidden while stamina is full; it appears as soon as the player starts sprinting and fades out once it is full again. Red while Exhausted. Object `StaminaLine` under the health line in the player prefabs.
-- **Weapon in hand:** a white silhouette, the rounds in the magazine and, smaller, the matching ammo in the backpack. The rounds turn red at 25% of the magazine or less. While reloading, "Reloading" with a progress line replaces the numbers. Hidden without a weapon.
+- **Weapon in hand:** a white silhouette, the rounds in the magazine and, smaller, the matching ammo in the backpack. The rounds turn red at 25% of the magazine or less. While reloading, "Reloading" with a progress line replaces the numbers. A thin line under the weapon shows its durability, red below 50; "Jammed" or "Broken" in red replaces the numbers when the weapon cannot fire (see 3.8). Hidden without a weapon.
 - **Quick-use slots:** throwable and consumable (see 4.8) with the item's icon and a small triangle in its rarity colour in the icon's bottom right corner (see 4.9), total amount and the key that uses it. A line fills under the consumable while it is being used. An empty slot shows a dash and 0.
 - **Status effects:** one ring per active effect next to the weapon. The ring empties as the effect runs out (see 6.3).
 - A player's whole HUD is hidden while their own inventory is open. The other player's HUD stays.
@@ -591,8 +602,8 @@ State machine with 3 states (`EnemyAI.cs`):
 ### 6.2 Inventory screen [Implemented] (roadmap: February)
 - Opens on the player's own side over a soft dark fade, so the other player can keep playing.
 - Two tabs: **Backpack** and **Status**. It always opens on Backpack.
-- **Backpack tab:** 2 weapon lines (icon, attachment slots, name, ammo as `28/35`), then the 12 backpack slots in rows of 4. The weapon in hand is bright, the other one dimmed.
-- The selected slot has a line in the player's colour, and the item's name, stack (`4/6`) and description are shown at the bottom. With a mouse, pointing at a slot selects it.
+- **Backpack tab:** 2 weapon lines (icon, attachment slots, name, ammo as `28/35` and durability as `72%`, red below 50), then the 12 backpack slots in rows of 4. The weapon in hand is bright, the other one dimmed.
+- The selected slot has a line in the player's colour, and the item's name, stack (`4/6`, for a weapon its durability) and description are shown at the bottom. With a mouse, pointing at a slot selects it.
 - **Rarity:** [Implemented]. A small triangle in the item's rarity colour (full strength, see 4.9) sits in the bottom right corner of the slot, just above the slot's line. The slot background stays as it is. The triangle is hidden while the slot is empty or the item has no rarity. This applies to backpack, weapon and attachment slots. The triangle is the `RarityCorner` object in `Assets/UI/ItemSlot.prefab`, `WeaponSlot.prefab` (16 px) and `AttachmentSlot.prefab` (10 px); the quick-use slots have a 12 px one. Sprite: `Assets/UI/Icons/RarityCorner.png`.
 - While moving an item its old slot is dimmed. With a mouse the target slot gets a white line.
 - **Status tab:** health and the list of active status effects (see 6.3).
@@ -618,7 +629,7 @@ State machine with 3 states (`EnemyAI.cs`):
 
 ### 6.5 Item tooltip [Implemented]
 - When a player is in interact range of an item on the ground, the item they would pick up (the one with the outline, see 4.6) gets a small tooltip that floats next to it on screen. Each player has their own.
-- **Shows:** the item's icon, its name, the amount (`x12` for a stack, rounds in the magazine like `28/30` for a weapon), the item's rarity and type in small capitals, and a pickup line with the player's own Interact key, e.g. `[E] Pick up`. Weapons show no stats.
+- **Shows:** the item's icon, its name, the amount (`x12` for a stack, rounds in the magazine and durability like `28/30 · 72%` for a weapon, see 3.8), the item's rarity and type in small capitals, and a pickup line with the player's own Interact key, e.g. `[E] Pick up`. Weapons show no other stats.
 - **Rarity:** [Implemented]. The rarity word is written in its colour before the type, e.g. `RARE  ·  WEAPON` (types: Ammo, Weapon, Consumable, Throwable, Material, Attachment). An item without a rarity shows only the type. The tooltip **no longer shows the description** (its text object is turned off in `ItemTooltip.prefab`).
 - **Can't pick up:** when the outline is red (no room, see 4.6), the pickup line is red and says `Inventory full`.
 - **Look:** no panel. A thin line in the player's colour (player 1 amber, player 2 teal) runs down the left side, over the same soft dark fade as the inventory. The text uses the HUD font and colours.
@@ -763,3 +774,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Fix (sections 4.4, 4.6): the Electronic components and Plastic parts pickups are rebuilt as standard pickups (trigger collider, outline, Interact layer), so they get the white or red outline and no longer block players or bullets. Moved to `Assets/Prefabs/Crafting_Mat/`.
 - **2026-12-21:** Crafting material models (sections 4.2, 4.4): ten new material items (duct tape, light, medium and heavy gun parts, battery, disinfectant, mechanical components, steel spring, explosive substance, processor) with models and pickups, spawning as stacks; new models for the Scrap metal, Plastic parts and Electronic components pickups. No inventory icons yet, nothing uses the materials yet. Not playtested yet.
 - **2026-12-21:** Crafting material inventory icons (sections 4.2, 4.4): icons for the ten new materials, Plastic parts and Electronic components, and a new Scrap metal icon that matches its new model. The `prefab` field of Plastic parts and Electronic components is filled in.
+- **2026-12-21:** Weapon durability implemented except repairs (sections 3.6, 3.8, 6, 6.1, 6.2, 6.5): wear, jams cleared by the reload action (without reloading), 1.5x spread growth below 50, broken weapons, found weapons with 30 to 100 durability, jam circle, durability in the HUD, inventory and item tooltip. Not playtested yet.

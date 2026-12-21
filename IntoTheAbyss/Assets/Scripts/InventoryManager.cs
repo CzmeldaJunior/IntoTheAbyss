@@ -58,7 +58,7 @@ public class InventoryManager : MonoBehaviour
         OnInventoryChange?.Invoke();
         return amount;
     }
-    public int AddToInventory(ItemData itemData, int amount, int currentAmmo)
+    public int AddToInventory(ItemData itemData, int amount, int currentAmmo, int durability)
     {
         if (weaponSlots.Count >= weaponSlotsSize)
         {
@@ -68,12 +68,12 @@ public class InventoryManager : MonoBehaviour
             }
             else
             {
-                inventory.Add(new InventoryItem(itemData, 1, currentAmmo));
+                inventory.Add(new InventoryItem(itemData, 1, currentAmmo, durability));
             }
         }
         else
         {
-            weaponSlots.Add(new InventoryItem(itemData, 1, currentAmmo));
+            weaponSlots.Add(new InventoryItem(itemData, 1, currentAmmo, durability));
         }
 
         OnInventoryChange?.Invoke();

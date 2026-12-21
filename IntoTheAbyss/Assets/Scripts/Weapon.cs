@@ -20,6 +20,9 @@ public class Weapon : MonoBehaviour
     // GDD 6.1: the rounds in the magazine or its size changed.
     public event Action OnAmmoChanged;
 
+    // GDD 3.8: the durability changed, or the weapon jammed or was unjammed.
+    public event Action OnConditionChanged;
+
 
     private float bulletSpeed = 150f;
     private float _verticalSpreadCoeficent = 10f;
@@ -77,6 +80,24 @@ public class Weapon : MonoBehaviour
     private AmmoType _ammoType;
 
     public int currentAmmo;
+
+    // GDD 3.8
+    public int Durability { get; private set; } = DurabilityData.Max;
+    public bool IsJammed { get; private set; }
+    public bool IsClearingJam { get; private set; }
+    // 0..1 while the jam is being cleared.
+    public float ClearJamProgress { get; private set; }
+
+    public bool IsBroken
+    {
+        get { return Durability <= 0; }
+    }
+
+    public bool IsWorn
+    {
+        get { return _weaponData.IsWorn(Durability); }
+    }
+
     bool _isReloading;
     float _fireTime;
 
@@ -113,6 +134,8 @@ public class Weapon : MonoBehaviour
     public void RefreshFromItem()
     {
         currentAmmo = _item.currentAmmo;
+        Durability = _item.durability;
+        IsJammed = _item.isJammed;
 
         _magazineSize = _item.GetMagazineSize();
         _reloadTime = _weaponData.reloadTime * (1f + _item.SumBonus(attachment => attachment.reloadTimeBonus));
@@ -134,6 +157,51 @@ public class Weapon : MonoBehaviour
         }
 
         OnAmmoChanged?.Invoke();
+        OnConditionChanged?.Invoke();
+    }
+
+    public void SetDurability(int durability)
+    {
+        Durability = durability;
+
+        if (_item != null)
+        {
+            _item.durability = durability;
+        }
+
+        OnConditionChanged?.Invoke();
+    }
+
+    private void SetJammed(bool isJammed)
+    {
+        IsJammed = isJammed;
+
+        if (_item != null)
+        {
+            _item.isJammed = isJammed;
+        }
+
+        OnConditionChanged?.Invoke();
+    }
+
+    // GDD 3.8: called once per shot. A jam only blocks the next shot, this one was already fired.
+    private void ApplyWear()
+    {
+        DurabilityData durabilityData = _weaponData.durabilityData;
+
+        if (durabilityData == null) return;
+
+        if (Random.value < durabilityData.wearChance)
+        {
+            SetDurability(Mathf.Max(0, Durability - 1));
+        }
+
+        if (IsBroken) return;
+
+        if (Random.value < durabilityData.GetJamChance(Durability))
+        {
+            SetJammed(true);
+        }
     }
 
     private void SetCurrentAmmo(int ammo)
@@ -173,11 +241,22 @@ public class Weapon : MonoBehaviour
         _bloomRecoveryStart = Time.time + _fireRate + _bloomRecoveryDelay;
     }
 
+    // GDD 3.6, 3.8: being Exhausted and a worn weapon multiply each other.
     private float GetBloomMultiplier()
     {
-        if (_stamina == null) return 1f;
+        float multiplier = 1f;
 
-        return _stamina.BloomMultiplier;
+        if (_stamina != null)
+        {
+            multiplier *= _stamina.BloomMultiplier;
+        }
+
+        if (IsWorn)
+        {
+            multiplier *= _weaponData.durabilityData.wornBloomMultiplier;
+        }
+
+        return multiplier;
     }
 
     private void OnEnable()
@@ -189,11 +268,16 @@ public class Weapon : MonoBehaviour
     private void OnDisable()
     {
         _isReloading = false;
+
+        // GDD 3.8: putting the weapon away stops the clearing, the jam stays.
+        IsClearingJam = false;
+        ClearJamProgress = 0f;
     }
 
     public void Shoot()
     {
         if (currentAmmo <= 0 || _isReloading || Time.time < _fireTime) return;
+        if (IsBroken || IsJammed) return;
 
         _fireTime = Time.time + _fireRate;
 
@@ -203,11 +287,21 @@ public class Weapon : MonoBehaviour
         NoiseSystem.EmitSound(firePoint.position, _noiseLoudness);
 
         SetCurrentAmmo(currentAmmo - 1);
+        ApplyWear();
     }
 
     public void Reload()
     {
-        if (_isReloading || currentAmmo >= _magazineSize) return;
+        if (_isReloading || IsClearingJam || IsBroken) return;
+
+        // GDD 3.8: this press only clears the jam, reloading needs another one.
+        if (IsJammed)
+        {
+            StartCoroutine(ClearJamRoutine());
+            return;
+        }
+
+        if (currentAmmo >= _magazineSize) return;
 
         if (_ammoManager.GetAmmo(_ammoType) <= 0)
         {
@@ -242,6 +336,28 @@ public class Weapon : MonoBehaviour
         _isReloading = false;
 
         OnReloadProgress?.Invoke(1f);
+    }
+
+    // GDD 3.8: takes as long as a reload, but adds no ammo.
+    private IEnumerator ClearJamRoutine()
+    {
+        IsClearingJam = true;
+
+        float elapsed = 0f;
+
+        while (elapsed < _reloadTime)
+        {
+            elapsed += Time.deltaTime;
+
+            ClearJamProgress = Mathf.Clamp01(elapsed / _reloadTime);
+
+            yield return null;
+        }
+
+        IsClearingJam = false;
+        ClearJamProgress = 0f;
+
+        SetJammed(false);
     }
 
     protected virtual void ShootingLogic()

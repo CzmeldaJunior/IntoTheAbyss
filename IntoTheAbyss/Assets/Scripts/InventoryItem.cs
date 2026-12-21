@@ -12,6 +12,10 @@ public class InventoryItem
     //[NonSerialized]
     public int currentAmmo;
 
+    // GDD 3.8: only used by weapons.
+    public int durability = DurabilityData.Max;
+    public bool isJammed;
+
     // GDD 3.7: fitted attachments of a weapon, at most one per slot.
     public List<AttachmentData> attachments = new List<AttachmentData>();
 
@@ -22,11 +26,12 @@ public class InventoryItem
         this.amount = amount;
     }
     //Weapons
-    public InventoryItem(ItemData data, int amount, int currentAmmo /*attachmenty*/)
+    public InventoryItem(ItemData data, int amount, int currentAmmo, int durability /*attachmenty*/)
     {
         itemData = data;
         this.amount = amount;
         this.currentAmmo = currentAmmo;
+        this.durability = durability;
     }
 
     public AttachmentData GetAttachment(AttachmentSlot slot)
