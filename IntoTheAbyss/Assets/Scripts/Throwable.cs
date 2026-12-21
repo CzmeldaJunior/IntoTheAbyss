@@ -136,6 +136,9 @@ public class Throwable : MonoBehaviour
 
         FireArea.Create(position, _data.radius, _data.damage, _data.effectDuration, _data.effectInterval);
 
+        // GDD 4.7, 5.3: the bottle breaking makes one noise (molotov: loudness 1, half of the frag grenade).
+        NoiseSystem.EmitSound(position, _data.noiseLoudness);
+
         Destroy(gameObject);
     }
 

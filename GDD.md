@@ -347,7 +347,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | CPR machine | Consumable | 1 | No | [Partial] Item, model and pickup exist; reviving needs downed players (2.4). 3 s to attach, then runs on its own for 10 s (see 4.5). Inventory only, not in the quick-use slot |
 | Frag grenade | Throwable | 3 | No | 80 damage in a 4 m radius, 3 s fuse, heard 2x as far as a gunshot |
 | Noise-maker | Throwable | 3 | No | After 1 s, a gunshot-loud noise every 1 s for 6 s where it lies |
-| Molotov | Throwable | 3 | No | Breaks on impact: fire with a 2.5 m radius, 10 damage per second (ticks every 0.5 s) for 6 s |
+| Molotov | Throwable | 3 | No | Breaks on impact: fire with a 2.5 m radius, 10 damage per second (ticks every 0.5 s) for 6 s. Breaking makes one noise as loud as a gunshot (half the frag grenade) |
 
 "Spawns as a stack" is `canSpawnMultiple` on the item asset. Those pickups spawn with a random amount from 1 up to the item's stack size (for example 1 to 50 light ammo, 1 to 6 basic medkits); every other pickup (also weapons and attachments) holds one item.
 
@@ -454,7 +454,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
   - Thrown items are physics objects (they bounce and roll) and do not collide with the player who threw them.
   - **Frag grenade:** after `fuseTime` it explodes: `damage` to everything with health within `radius` (players and enemies, full damage, walls do not block it), and a noise with `noiseLoudness`.
   - **Noise-maker:** after `fuseTime` it makes a noise with `noiseLoudness` every `effectInterval` seconds for `effectDuration` seconds, from where it lies, then disappears. Enemies that are not chasing go to investigate it (5.3).
-  - **Molotov:** `triggerOnImpact`: it breaks on the first thing it hits (the fuse is not used) and leaves a fire on the ground below. The fire deals `damage` per second to everything with health within `radius` (players and enemies), in ticks every `effectInterval` seconds, for `effectDuration` seconds.
+  - **Molotov:** `triggerOnImpact`: it breaks on the first thing it hits (the fuse is not used) and leaves a fire on the ground below. Breaking makes one noise with `noiseLoudness` (1, half the frag grenade's 2); the fire itself is silent. The fire deals `damage` per second to everything with health within `radius` (players and enemies), in ticks every `effectInterval` seconds, for `effectDuration` seconds.
   - Placeholders: without a `projectilePrefab` a small sphere is thrown; the explosion is a short orange sphere the size of the blast; the fire is a flat orange disc.
   - **Molotov model:** a low-poly glass bottle with a rag stuffed in the neck and a label (made in Blender, 326 triangles, `Assets/Models/Molotov/Molotov.fbx`). Materials: semi-transparent green glass (URP Lit, transparent, both sides rendered), off-white rag, pale label (`Assets/Models/Molotov/Materials/`). It is shown at four times real size (1.2 m tall). It is used for the thrown molotov (`MolotovProjectile.prefab`, set as `projectilePrefab` in `Molotov.asset`, capsule collider) and for the molotov pickup lying in the world (`Molotov.prefab`, the bottle stands upright).
   - **Molotov inventory icon:** a render of the same model in the style of the other item icons (1920x1080, transparent background): `Assets/UI/InventorySprites/Molotov.png`, set as `icon` in `Molotov.asset`.
@@ -561,7 +561,7 @@ State machine with 3 states (`EnemyAI.cs`):
 ### 5.3 Noise system [Implemented]
 - Gunshots emit a noise at the shooter's position. A suppressor lowers its loudness by 20%, 35% or 50% (see 3.7).
 - Every enemy within its hearing range that is not already chasing goes to investigate.
-- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor, the frag grenade 2 (see 4.7).
+- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor, the frag grenade 2, the molotov breaking 1 (see 4.7).
 - Code: `NoiseSystem.cs`.
 
 ---
@@ -754,3 +754,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Fix (section 2.2): a gamepad player's character no longer turns toward the mouse cursor until the right stick is first moved; it aims with the stick from the moment the player joins. Code: `PlayerInput.cs`.
 - **2026-12-21:** Pickup amounts (sections 3.2, 4.2): stacks on the ground hold 1 up to the item's stack size instead of 1 to 19, and weapons on the ground have a random number of rounds (empty to full) instead of an empty magazine. Code: `WorldItem.cs`.
 - **2026-12-21:** Enemies use their lose range (sections 5.1, 5.2): they notice players within 20 m but keep chasing until the player is farther than 22 m. `loseRange` is now a normal field in `EnemyData` (it was hidden and recalculated). Code: `EnemyData.cs`, `EnemyAI.cs`.
+- **2026-12-21:** Molotov noise (sections 4.2, 4.7, 5.3): the bottle breaking makes one noise with loudness 1, half the frag grenade, so nearby enemies come to investigate. Code: `Throwable.cs`; `noiseLoudness` 0 -> 1 in `Molotov.asset`.
