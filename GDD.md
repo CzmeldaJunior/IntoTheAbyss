@@ -548,9 +548,12 @@ Values from `Assets/ScriptableObjects/Enemies/`.
 | Enemy | HP | Speed | Damage | Attack range | Attack cooldown (s) | Detection range | Lose range | Hearing range | Wander radius | Wander wait (s) | Turn speed |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Walker (melee) | 200 | 5 (2.5 when wandering) | 25 | 1.5 | 2 | 20 | 22 | 40 | 30 | 2.5 | 1 |
+| Runner (melee) | 75 | 9 (4.5 when wandering) | 10 | 1.5 | 1 | 20 | 22 | 40 | 30 | 2.5 | 8 |
+| Spitter (ranged) | 120 | 4 (2 when wandering) | 15 | 12 | 2.5 | 20 | 22 | 40 | 30 | 2.5 | 8 |
+| Screamer (no attack) | 100 | 6 (3 when wandering) | 0 | n/a | n/a | 20 | 22 | 40 | 30 | 2.5 | 8 |
 | Dummy target | 100 | 0 | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
-Ranged enemies: [Planned]. `RangeEnemyData` exists but is empty.
+What the Runner, Spitter and Screamer do is in 5.4. All their numbers are starting points to tune in playtests.
 
 ### 5.2 Enemy behaviour [Implemented]
 State machine with 3 states (`EnemyAI.cs`):
@@ -567,6 +570,22 @@ State machine with 3 states (`EnemyAI.cs`):
 - Every enemy within its hearing range that is not already chasing goes to investigate.
 - **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor, the frag grenade 2, the molotov breaking 1 (see 4.7).
 - Code: `NoiseSystem.cs`.
+
+### 5.4 Runner, Spitter and Screamer [Implemented]
+All three wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. They use simple placeholder shapes until they get models.
+
+- **Runner:** chases and attacks like the Walker, but weaker and much faster. Its speed (9) is above walking (7) and below sprinting (10.5), so getting away from it costs stamina. It is placed in packs of about 3; there is no extra pack logic, the pack notices a player together because its members stand close to each other.
+- **Spitter:** comes to about 10 m from the closest player (`preferredDistance`), backs away when the player is closer than 7 m (`retreatDistance`), and keeps facing the player.
+  - Spits acid when the player is within its attack range (12 m) and nothing solid is in the way. Without a clear line it walks closer.
+  - The acid flies straight at 10 m/s (`projectileSpeed`), aimed at where the player is when it spits, so it can be sidestepped. It damages the first player it hits, passes through other enemies without hurting them, and ends on walls.
+- **Screamer:** does not attack. When it notices a player it stops and winds up for 1.5 s (`screamWindup`), then screams once with loudness 2 (`screamLoudness`), so enemies with the normal hearing range of 40 m hear it from 80 m and come to investigate (5.3).
+  - Killing it during the windup, or getting out of its lose range, prevents the scream.
+  - After the scream it runs away from the closest player. Once it has lost every player it wanders again, and it can scream again the next time it notices one.
+  - Placeholder warning: its mouth grows during the windup.
+- Like the Walker, they notice players through walls until line of sight is added (5.2). Only the Spitter's attack needs a clear line.
+- Loot drops for them: [Planned] (see 5.2).
+- Data: `Runner.asset` (`MeleeEnemyData`), `Spitter.asset` (`RangeEnemyData`), `Screamer.asset` (`ScreamerData`) in `Assets/ScriptableObjects/Enemies/`. Prefabs: `Assets/Prefabs/Enemies/`.
+- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Runner), `SpitterAI.cs`, `EnemyRanged.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`.
 
 ---
 
@@ -763,3 +782,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Fix (sections 4.4, 4.6): the Electronic components and Plastic parts pickups are rebuilt as standard pickups (trigger collider, outline, Interact layer), so they get the white or red outline and no longer block players or bullets. Moved to `Assets/Prefabs/Crafting_Mat/`.
 - **2026-12-21:** Crafting material models (sections 4.2, 4.4): ten new material items (duct tape, light, medium and heavy gun parts, battery, disinfectant, mechanical components, steel spring, explosive substance, processor) with models and pickups, spawning as stacks; new models for the Scrap metal, Plastic parts and Electronic components pickups. No inventory icons yet, nothing uses the materials yet. Not playtested yet.
 - **2026-12-21:** Crafting material inventory icons (sections 4.2, 4.4): icons for the ten new materials, Plastic parts and Electronic components, and a new Scrap metal icon that matches its new model. The `prefab` field of Plastic parts and Electronic components is filled in.
+- **2026-12-21:** Three new enemies (sections 5.1, 5.4): Runner, Spitter and Screamer, with placeholder shapes and test instances in `TestingArea`. `EnemyAI` lets enemy types override the chase; the Walker is unchanged. Not playtested yet.

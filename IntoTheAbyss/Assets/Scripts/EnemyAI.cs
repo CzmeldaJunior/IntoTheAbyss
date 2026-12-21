@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 public class EnemyAI : MonoBehaviour
 {
-    private enum State
+    protected enum State
     {
         Wander,
         Chase,
@@ -15,12 +15,12 @@ public class EnemyAI : MonoBehaviour
     [SerializeField]
     private List<PlayerInput> _detectedPlayers = new List<PlayerInput>();
 
-    private State _state = State.Wander;
-    private NavMeshAgent _agent;
+    protected State _state = State.Wander;
+    protected NavMeshAgent _agent;
     private EnemyBase _enemy;
-    private EnemyData _enemyData;
+    protected EnemyData _enemyData;
 
-    private IAttacker _iAttacker;
+    protected IAttacker _iAttacker;
 
     private float _waitTimer = 0f;
     private SphereCollider _detectionZone;
@@ -35,7 +35,7 @@ public class EnemyAI : MonoBehaviour
         NoiseSystem.OnNoise -= OnNoiseHeard;
     }
 
-    private void Awake()
+    protected virtual void Awake()
     {
         _agent = GetComponent<NavMeshAgent>();
         _enemy = GetComponent<EnemyBase>();
@@ -61,10 +61,10 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
-    private void UpdateChase()
+    // GDD 5.2: enemy types that do not fight like the Walker override this (SpitterAI, ScreamerAI).
+    protected virtual void UpdateChase()
     {
-        // GDD 5.2: players are noticed within detectionRange, but only lost beyond loseRange.
-        _detectedPlayers.RemoveAll(p => p == null || Vector3.Distance(transform.position, p.transform.position) > _enemyData.loseRange);
+        ForgetLostPlayers();
 
         if (_detectedPlayers.Count == 0)
         {
@@ -89,6 +89,27 @@ public class EnemyAI : MonoBehaviour
 
         _agent.isStopped = false;
         _agent.SetDestination(target.position);
+    }
+
+    // GDD 5.2: players are noticed within detectionRange, but only lost beyond loseRange.
+    protected void ForgetLostPlayers()
+    {
+        _detectedPlayers.RemoveAll(p => p == null || Vector3.Distance(transform.position, p.transform.position) > _enemyData.loseRange);
+    }
+
+    // Walks away from the target, to the nearest point on the NavMesh. Used by the Spitter and the Screamer.
+    protected void MoveAwayFrom(Transform target, float distance)
+    {
+        Vector3 away = transform.position - target.position;
+        away.y = 0f;
+
+        Vector3 destination = transform.position + away.normalized * distance;
+
+        if (NavMesh.SamplePosition(destination, out NavMeshHit hit, distance, NavMesh.AllAreas))
+        {
+            _agent.isStopped = false;
+            _agent.SetDestination(hit.position);
+        }
     }
 
     private void UpdateWander()
@@ -133,14 +154,14 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
-    private void EnterChase()
+    protected virtual void EnterChase()
     {
         _agent.speed = _enemyData.movementSpeed;
 
         _state = State.Chase;
     }
 
-    private void EnterWander()
+    protected virtual void EnterWander()
     {
         _agent.speed = _enemyData.movementSpeed * _enemyData.wanderMovementSpeedMultiplier;
 
@@ -185,7 +206,7 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
-    private Transform GetClosestPlayer()
+    protected Transform GetClosestPlayer()
     {
         Transform best = null;
 
@@ -206,7 +227,7 @@ public class EnemyAI : MonoBehaviour
         return best;
     }
 
-    private void FacePlayer(Transform target)
+    protected void FacePlayer(Transform target)
     {
         Vector3 direction = target.position - transform.position;
 
