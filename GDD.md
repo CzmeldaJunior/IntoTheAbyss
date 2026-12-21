@@ -341,7 +341,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Electronic components | Material | 10 | Yes | |
 | Plastic parts | Material | 50* (40) | Yes | |
 | Scrap metal | Material | 50* (30) | Yes | |
-| New materials | Material | See 4.4 | Yes | The ten newer materials in 4.4. No inventory icons yet |
+| New materials | Material | See 4.4 | Yes | The ten newer materials in 4.4 |
 | Balance matrix | Artifact | 1 | No | [Planned] See 4.11 |
 | Adrenaline shot | Consumable | 5* (3) | Yes | Sprinting costs no stamina for 8 s, and stamina refills to full (see 2.6). No speed boost. 1 s to use |
 | CPR machine | Consumable | 1 | No | [Partial] Item, model and pickup exist; reviving needs downed players (2.4). 3 s to attach, then runs on its own for 10 s (see 4.5). Inventory only, not in the quick-use slot |
@@ -370,7 +370,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 - Weapon **repairs** (see 3.8) and **calibration** (see 3.9) also happen in the stash and cost materials.
 - Recipes and amounts are decided later.
 
-**Materials** [Partial]: all of them exist in the game and can be picked up (rarities set on the material assets, see 4.9), but nothing uses them yet. The ten new ones have no inventory icon yet. Stack sizes marked * are not in the assets yet (see 4.2). What each material is used for is a first idea; recipes are decided later.
+**Materials** [Partial]: all of them exist in the game and can be picked up (rarities set on the material assets, see 4.9), but nothing uses them yet. All have an inventory icon. Stack sizes marked * are not in the assets yet (see 4.2). What each material is used for is a first idea; recipes are decided later.
 
 | Material | Rarity | Stack size | Used for | Status |
 |---|---|---|---|---|
@@ -391,6 +391,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Processor | Epic | 5 | Weapon calibration (epic material, with the Balance matrix), level 3 optics and lasers, CPR machine | In game |
 
 - **Material models:** low-poly models made in Blender for the ten new materials and new ones for Scrap metal, Plastic parts and Electronic components (these three replace the old model, cylinder and cube). The three gun parts share one case with a gear on the lid: green for light, teal for medium, orange for heavy. Cloth and Chemicals keep their old models.
+- **Material inventory icons:** renders of the same models (1920x1080, transparent background) in `Assets/UI/InventorySprites/`, named like the item asset (Scrap metal: `MetalScrap.png`, redone for the new model).
 - Files: models and materials in `Assets/Models/<Name>/`, pickups in `Assets/Prefabs/Crafting_Mat/`, items in `Assets/ScriptableObjects/Items/Materials/`.
 
 ### 4.5 Consumables [Partial] (roadmap: January)
@@ -761,3 +762,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Naming cleanup (sections 2.5, 4.2, 4.4, 4.5, 4.6, 5.1): assets and pickup prefabs renamed to the in-game names (BasicMedkit, AdvancedMedkit, Chemicals, ScrapMetal, ElectronicComponents, PlasticParts), weapon prefabs named like their assets, Plastic is shown as Plastic parts, dummy enemyName DummyTarget, itemId emptied, unused GetInteractionPrompt, input bindings and debug logs removed. No gameplay change.
 - **2026-12-21:** Fix (sections 4.4, 4.6): the Electronic components and Plastic parts pickups are rebuilt as standard pickups (trigger collider, outline, Interact layer), so they get the white or red outline and no longer block players or bullets. Moved to `Assets/Prefabs/Crafting_Mat/`.
 - **2026-12-21:** Crafting material models (sections 4.2, 4.4): ten new material items (duct tape, light, medium and heavy gun parts, battery, disinfectant, mechanical components, steel spring, explosive substance, processor) with models and pickups, spawning as stacks; new models for the Scrap metal, Plastic parts and Electronic components pickups. No inventory icons yet, nothing uses the materials yet. Not playtested yet.
+- **2026-12-21:** Crafting material inventory icons (sections 4.2, 4.4): icons for the ten new materials, Plastic parts and Electronic components, and a new Scrap metal icon that matches its new model. The `prefab` field of Plastic parts and Electronic components is filled in.
