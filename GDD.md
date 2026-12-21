@@ -121,6 +121,7 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - Reload takes `reloadTime` seconds and pulls ammo of the weapon's ammo type from the inventory.
 - With no matching ammo in the inventory, reloading shows the "out of ammo" indicator instead.
 - Ammo left in a magazine is remembered when the weapon is unequipped, stored or picked up again.
+- **Weapons found in the world** have a random number of rounds in the magazine, from empty to full (set when the pickup appears). Code: `WorldItem.cs`.
 - Reloading takes ammo from the **smallest stacks first**.
 
 ### 3.3 Weapon slots
@@ -348,7 +349,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Noise-maker | Throwable | 3 | No | After 1 s, a gunshot-loud noise every 1 s for 6 s where it lies |
 | Molotov | Throwable | 3 | No | Breaks on impact: fire with a 2.5 m radius, 10 damage per second (ticks every 0.5 s) for 6 s |
 
-"Spawns as a stack" is `canSpawnMultiple` on the item asset. Those pickups spawn with a random amount of 1 to 19; every other pickup (also weapons and attachments) holds one item.
+"Spawns as a stack" is `canSpawnMultiple` on the item asset. Those pickups spawn with a random amount from 1 up to the item's stack size (for example 1 to 50 light ammo, 1 to 6 basic medkits); every other pickup (also weapons and attachments) holds one item.
 
 \* [Planned] value change, decided 2026-12-21. The item assets still have the old value, shown in brackets, until the change is implemented.
 
@@ -751,3 +752,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Added as [Planned] (sections 4.2, 4.4, 4.5, 4.9, 4.11): bandage and sterile bandage (heal over time), ten new materials with rarity, stack size and use, Plastic renamed to Plastic parts, new stack sizes (materials 50, adrenaline 5, medkits 4 and 2), basic medkit 4 s and rare, advanced medkit 100 HP, 5 s and epic, usable items may now be common, artifacts table with the Balance matrix (stack 1). No code or assets changed yet.
 - **2026-12-21:** GDD brought in line with the project (sections 2.5, 2.6, 3.1, 3.2, 4.2, 4.3, 4.5, 5.1, 5.2, 7): full key list, guns hurt the other player too (friendly fire), "spawns as a stack" column, Walker wander values, investigate speed and wait, detection through walls and a [Planned] line-of-sight check, smallest stacks used first, build scenes and PhotoRoom. Section 2.6 moved after 2.5. No code or assets changed.
 - **2026-12-21:** Fix (section 2.2): a gamepad player's character no longer turns toward the mouse cursor until the right stick is first moved; it aims with the stick from the moment the player joins. Code: `PlayerInput.cs`.
+- **2026-12-21:** Pickup amounts (sections 3.2, 4.2): stacks on the ground hold 1 up to the item's stack size instead of 1 to 19, and weapons on the ground have a random number of rounds (empty to full) instead of an empty magazine. Code: `WorldItem.cs`.

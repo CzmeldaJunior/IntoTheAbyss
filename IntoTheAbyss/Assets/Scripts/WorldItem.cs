@@ -15,8 +15,21 @@ public class WorldItem : MonoBehaviour, IInteractable
     private void Awake()
     {
         if (itemData.canSpawnMultiple)
-            amount = Random.Range(1, 20);
+        {
+            // GDD 4.2: a stack on the ground holds 1 up to the item's stack size.
+            amount = Random.Range(1, itemData.stackSize + 1);
+        }
         else
+        {
             amount = 1;
+        }
+
+        // GDD 3.2: a weapon on the ground has a random number of rounds, from empty to a full magazine.
+        WeaponData weaponData = itemData as WeaponData;
+
+        if (weaponData != null && TryGetComponent<Weapon>(out Weapon weapon))
+        {
+            weapon.currentAmmo = Random.Range(0, weaponData.magazineSize + 1);
+        }
     }
 }
