@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: Duct tape
   description: Crafting material.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 79caf75e8b39b4d4e9ac8aabeeacbd26, type: 3}
   prefab: {fileID: 5101983976376163095, guid: ea87f061aba376f46b6979a90d55af7d, type: 3}
   stackSize: 30
   itemType: 3

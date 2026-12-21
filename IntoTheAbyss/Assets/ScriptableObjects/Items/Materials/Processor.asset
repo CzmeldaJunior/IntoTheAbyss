@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: Processor
   description: Crafting material.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: de4d8ca0e713aaa449e136c7ef29940e, type: 3}
   prefab: {fileID: 622134774094352442, guid: 763ad02b4ed5b414387bf72bc489f2bb, type: 3}
   stackSize: 5
   itemType: 3

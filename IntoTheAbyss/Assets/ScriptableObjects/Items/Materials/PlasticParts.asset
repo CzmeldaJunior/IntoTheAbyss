@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: Plastic parts
   description: Crafting material.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2af5f23a44e04284d8c0487886bdd5e8, type: 3}
   prefab: {fileID: 7408457082632927371, guid: ff3cf2387e26ec7468e4ec9b0fcabfd7, type: 3}
   stackSize: 40
   itemType: 3

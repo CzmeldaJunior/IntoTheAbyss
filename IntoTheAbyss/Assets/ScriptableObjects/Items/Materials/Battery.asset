@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: Battery
   description: Crafting material.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ab210c7c9a98d934b90563e94c5f17ae, type: 3}
   prefab: {fileID: 7470130923629034149, guid: 1d1c5f2b79c7fb246b40110bcb0a27dd, type: 3}
   stackSize: 10
   itemType: 3

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: Explosive substance
   description: Crafting material.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: caf854f8408453e4d958d68595814b44, type: 3}
   prefab: {fileID: 686376864559063801, guid: 5c85610527d132442a12d092117d9c6f, type: 3}
   stackSize: 10
   itemType: 3

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: Mechanical components
   description: Crafting material.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 44aa767ca7b545f4796a0f6f7ad5c734, type: 3}
   prefab: {fileID: 1026691713342750470, guid: 772791fd74a1f384c8ec59aae5387064, type: 3}
   stackSize: 20
   itemType: 3

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemId: 
   itemName: Steel spring
   description: Crafting material.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5014e3d4e85424744a066f27b620bfff, type: 3}
   prefab: {fileID: 186158921249379143, guid: 2d4f4f3c70361dc45b8a54aa2af1d0f4, type: 3}
   stackSize: 20
   itemType: 3
