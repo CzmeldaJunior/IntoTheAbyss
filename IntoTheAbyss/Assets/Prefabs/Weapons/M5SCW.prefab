@@ -1305,7 +1305,7 @@ GameObject:
   - component: {fileID: 2763339596181722797}
   - component: {fileID: 2167617984943799768}
   m_Layer: 6
-  m_Name: M5 SCW
+  m_Name: M5SCW
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

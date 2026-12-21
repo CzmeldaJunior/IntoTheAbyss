@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
-  m_Name: ElComponents
+  m_Name: ElectronicComponents
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemId: 
   itemName: Electronic components

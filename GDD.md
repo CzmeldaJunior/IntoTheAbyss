@@ -334,12 +334,12 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Shotgun shells | Ammo | 20 | Yes | Shotguns (Benelli M4). Pickup is an open box of shells |
 | Bandage | Consumable | 5 | Not decided | [Planned] Heals 2 HP per second for 10 s (20 HP in total), 2 s to use |
 | Sterile bandage | Consumable | 5 | Not decided | [Planned] Heals 10 HP per second for 5 s (50 HP in total), 2 s to use |
-| Basic medkit (HealKit) | Consumable | 4* (6) | Yes | +25 HP, 4 s* (2 s) to use |
-| Advanced medkit (Medkit) | Consumable | 2* (4) | Yes | +100 HP* (75), 5 s* (4 s) to use |
+| Basic medkit | Consumable | 4* (6) | Yes | +25 HP, 4 s* (2 s) to use |
+| Advanced medkit | Consumable | 2* (4) | Yes | +100 HP* (75), 5 s* (4 s) to use |
 | Chemicals | Material | 50* (20) | Yes | |
 | Cloth | Material | 50* (20) | Yes | |
 | Electronic components | Material | 10 | Yes | |
-| Plastic parts (was Plastic) | Material | 50* (40) | Yes | Renamed* |
+| Plastic parts | Material | 50* (40) | Yes | |
 | Scrap metal | Material | 50* (30) | Yes | |
 | New materials | Material | See 4.4 | Not decided | [Planned] |
 | Balance matrix | Artifact | 1 | No | [Planned] See 4.11 |
@@ -376,7 +376,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 |---|---|---|---|---|
 | Cloth | Common | 50* | Crafting | In game |
 | Scrap metal | Common | 50* | Crafting | In game |
-| Plastic parts (renamed from Plastic*) | Common | 50* | Crafting | In game |
+| Plastic parts | Common | 50* | Crafting | In game |
 | Chemicals | Uncommon | 50* | Crafting | In game |
 | Electronic components | Rare | 10 | Crafting | In game |
 | Duct tape | Common | 30 | Weapon repairs, grips and handguard attachments, bandages | [Planned] |
@@ -413,9 +413,9 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
   - Taking any damage cancels the use; nothing is used up. One item is taken from the backpack only when the use finishes.
   - Medkits heal by `healthAdd`, up to max HP. A medkit cannot be used at full health.
   - **Medkit models:** stylized low-poly, made in Blender, both olive green with an orange zip pull or cords and no lettering. They lie on the ground with the symbol facing up and differ in size, shape and symbol. Pickups are single objects (mesh on the root, scale 4).
-    - Basic medkit: small zip pouch with a white cross, about 0.65 m wide, 1,416 triangles (`Assets/Models/BasicMedkit/`, pickup `SmallHeal.prefab`).
-    - Advanced medkit: large paramedic pack with a slanted pocket, handle and a white six-pointed medical star, about 1.1 m long, 1,788 triangles (`Assets/Models/AdvancedMedkit/`, pickup `MedKit.prefab`).
-  - **Medkit inventory icons:** renders of the same models, `BasicMedkit.png` and `AdvancedMedkit.png` in `Assets/UI/InventorySprites/`, set as `icon` in `HealKit.asset` and `Medkit.asset`.
+    - Basic medkit: small zip pouch with a white cross, about 0.65 m wide, 1,416 triangles (`Assets/Models/BasicMedkit/`, pickup `BasicMedkit.prefab`).
+    - Advanced medkit: large paramedic pack with a slanted pocket, handle and a white six-pointed medical star, about 1.1 m long, 1,788 triangles (`Assets/Models/AdvancedMedkit/`, pickup `AdvancedMedkit.prefab`).
+  - **Medkit inventory icons:** renders of the same models, `BasicMedkit.png` and `AdvancedMedkit.png` in `Assets/UI/InventorySprites/`, set as `icon` in `BasicMedkit.asset` and `AdvancedMedkit.asset`.
   - **Adrenaline** (effect `FreeSprint`): no speed boost. For `effectDuration` (8 s) sprinting costs no stamina, and using it refills stamina by `staminaAdd` (100, so to full) and ends Exhausted (see 2.6). Using another one restarts the timer.
   - CPR machine: can be picked up and carried, but reviving is [Planned] and needs 2.4 (co-op death). Item: `CprMachine.asset` (effect `Revive`).
   - **CPR machine model:** a low-poly chest-compression arch (made in Blender, 1072 triangles, `Assets/Models/CprMachine/`): dark back board with a grey pad, light grey arch with dark joints, orange feet and trim, control panel with a green screen, piston with a suction cup. One mesh, so the piston does not move yet. The pickup `CprMachine.prefab` is a standalone single object (mesh on the root, scale 1.4, about 0.9 m wide).
@@ -461,7 +461,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
   - **Frag grenade model:** a low-poly olive egg-shaped grenade with a yellow band, a metal fuse, lever and pin ring (made in Blender, 320 triangles, `Assets/Models/FragGrenade/`). Thrown as `FragGrenadeProjectile.prefab` (sphere collider, so it rolls); the pickup `FragGrenade.prefab` shows the model upright. Icon: `Assets/UI/InventorySprites/FragGrenade.png`.
   - **Noise-maker model:** a low-poly olive canister with two light bands, a metal top, lever and pin ring (made in Blender, 396 triangles, `Assets/Models/NoiseMaker/`). Thrown as `NoiseMakerProjectile.prefab` (capsule collider); the pickup `NoiseMaker.prefab` shows the model upright. Icon: `Assets/UI/InventorySprites/NoiseMaker.png`.
   - Like the molotov, both are shown at four times real size (frag grenade about 0.34 m, noise-maker about 0.55 m tall) and set as `projectilePrefab` and `icon` in their `ThrowableData` assets.
-  - The three throwable pickups (`Molotov.prefab`, `FragGrenade.prefab`, `NoiseMaker.prefab`) are standalone prefabs (no longer variants of `SmallHeal`): an unrotated root on the Interact layer holding `WorldItem`, a trigger `BoxCollider` fitted to the model and `Outline`. Each is a single object: the mesh sits on the root, at scale 4. The thrown `<Name>Projectile.prefab` roots are also at scale 4.
+  - The three throwable pickups (`Molotov.prefab`, `FragGrenade.prefab`, `NoiseMaker.prefab`) are standalone prefabs (no longer variants of `BasicMedkit`): an unrotated root on the Interact layer holding `WorldItem`, a trigger `BoxCollider` fitted to the model and `Outline`. Each is a single object: the mesh sits on the root, at scale 4. The thrown `<Name>Projectile.prefab` roots are also at scale 4.
   - Values live in the `ThrowableData` assets (`Assets/ScriptableObjects/Items/Throwable/`).
 - Code: `ThrowController.cs`, `ImpactMarker.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`, `WeaponInput.cs` (Fire throws while aiming), `PlayerInput.cs` (mouse / right stick move the landing point).
 
@@ -755,3 +755,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Pickup amounts (sections 3.2, 4.2): stacks on the ground hold 1 up to the item's stack size instead of 1 to 19, and weapons on the ground have a random number of rounds (empty to full) instead of an empty magazine. Code: `WorldItem.cs`.
 - **2026-12-21:** Enemies use their lose range (sections 5.1, 5.2): they notice players within 20 m but keep chasing until the player is farther than 22 m. `loseRange` is now a normal field in `EnemyData` (it was hidden and recalculated). Code: `EnemyData.cs`, `EnemyAI.cs`.
 - **2026-12-21:** Molotov noise (sections 4.2, 4.7, 5.3): the bottle breaking makes one noise with loudness 1, half the frag grenade, so nearby enemies come to investigate. Code: `Throwable.cs`; `noiseLoudness` 0 -> 1 in `Molotov.asset`.
+- **2026-12-21:** Naming cleanup (sections 2.5, 4.2, 4.4, 4.5, 4.6, 5.1): assets and pickup prefabs renamed to the in-game names (BasicMedkit, AdvancedMedkit, Chemicals, ScrapMetal, ElectronicComponents, PlasticParts), weapon prefabs named like their assets, Plastic is shown as Plastic parts, dummy enemyName DummyTarget, itemId emptied, unused GetInteractionPrompt, input bindings and debug logs removed. No gameplay change.

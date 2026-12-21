@@ -903,7 +903,7 @@ GameObject:
   - component: {fileID: -1060179323954336067}
   - component: {fileID: 2926272463312895318}
   m_Layer: 6
-  m_Name: ak12
+  m_Name: AK12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

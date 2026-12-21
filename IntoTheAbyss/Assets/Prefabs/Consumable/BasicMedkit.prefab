@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 6209202977717199427}
   - component: {fileID: 147794461533992984}
   m_Layer: 6
-  m_Name: SmallHeal
+  m_Name: BasicMedkit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

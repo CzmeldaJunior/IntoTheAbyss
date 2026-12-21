@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 7837848527886081776}
   - component: {fileID: -5497254126891979920}
   m_Layer: 6
-  m_Name: Chemical
+  m_Name: Chemicals
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

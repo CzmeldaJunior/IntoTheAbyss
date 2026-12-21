@@ -1064,7 +1064,7 @@ GameObject:
   - component: {fileID: 485592952177027361}
   - component: {fileID: 4849821001070801698}
   m_Layer: 6
-  m_Name: hk mp7
+  m_Name: Mp7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

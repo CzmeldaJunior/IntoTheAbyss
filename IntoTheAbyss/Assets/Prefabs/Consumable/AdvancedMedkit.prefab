@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 6748495328070431248}
   - component: {fileID: 3012475199158428629}
   m_Layer: 6
-  m_Name: MedKit
+  m_Name: AdvancedMedkit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

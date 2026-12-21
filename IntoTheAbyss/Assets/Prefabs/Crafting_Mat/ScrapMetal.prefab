@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 7882319769910426742}
   - component: {fileID: 914706091484725962}
   m_Layer: 6
-  m_Name: MetalScrap
+  m_Name: ScrapMetal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
