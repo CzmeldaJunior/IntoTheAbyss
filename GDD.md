@@ -139,14 +139,27 @@ Values from `Assets/ScriptableObjects/Items/Weapons/`.
 | AK-12 | Medium | 50 | 0.15 | 35 | 3.5 | 30 | 0.005 |
 | M5 SCW | Medium | 45 | 0.1 | 30 | 3.5 | 30 | 0.005 |
 | Benelli M4 | Shotgun shells | 30 | 1.0 | 8 | 5 | 8 | 0.325 |
+| MP5 | Light | 28 | 0.09 | 30 | 2 | 22 | 0.005 |
+| AR-15 | Medium | 40 | 0.12 | 30 | 2.8 | 30 | 0.005 |
+| AKM | Medium | 55 | 0.17 | 30 | 3.5 | 30 | 0.005 |
+| AS Val | Medium | 45 | 0.09 | 20 | 3 | 20 | 0.005 |
+| C14 Timberwolf | Heavy | 200 | 1.5 | 5 | 4 | 60 | 0.002 |
+| TOZ-34 | Shotgun shells | 35 | 0.4 | 2 | 2.5 | 8 | 0.3 |
+| AA-12 | Shotgun shells | 15 | 0.2 | 20 | 5 | 6 | 0.4 |
 
-Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot (see 3.5). How the spread grows while firing is in 3.6.
+Notes: the Benelli M4, TOZ-34 and AA-12 are shotguns: damage is **per pellet**, 8 pellets per shot (see 3.5). How the spread grows while firing is in 3.6.
+
+- **AS Val:** has a built-in suppressor: its shots are always 50% quieter (`noiseLoudness` 0.5 in `WeaponData`, 1 on every other weapon, see 5.3). It has no barrel slot.
+- **C14 Timberwolf:** sniper rifle, the only weapon that uses heavy ammo. One hit kills a Walker (200 HP). The bolt action is only the long delay between shots, there is no bolt animation.
+- **TOZ-34:** double-barrelled shotgun: two quick shots, then a reload.
+- **AA-12:** very fast automatic shotgun with short range and the widest spread, epic rarity. It has a 20-round drum.
+- **Models of these seven weapons:** in `Assets/Models/<Name>/`, black metal and polymer, only the AKM keeps its wood. Their shared materials are in `Assets/Models/Weapons/Materials/` (`GunBlack`, `GunPolymer`, `GunSteel`, `GunWood`). Scopes, spare magazines and loose rounds were removed. Prefabs: `Assets/Prefabs/Weapons/`, built like the older weapons (separate parts under `Model`, because attachments hide some of them). Authors: see 8.
 
 ### 3.5 Shotguns [Implemented]
-- A shotgun shot fires several **pellets** at once (`pelletCount`, 8 on the Benelli M4). Each pellet is its own hitscan ray with its own random spread (same spread rules as 3.1) and deals the weapon's full `damage`.
+- A shotgun shot fires several **pellets** at once (`pelletCount`, 8 on all three shotguns). Each pellet is its own hitscan ray with its own random spread (same spread rules as 3.1) and deals the weapon's full `damage`.
 - One shot still uses **1 ammo** (one shotgun shell, see 4.2), emits noise once and waits the normal delay between shots.
-- Short range (8) and wide spread: up close almost every pellet hits, so a full shot (8 x 30 = 240) one-shots a Walker (200 HP) at close range; further away fewer pellets land.
-- Data: `ShotgunData` (inherits `WeaponData`, adds `pelletCount`). Code: `Shotgun.cs` (inherits `Weapon`, overrides the shooting logic). The Benelli M4 prefab uses the `Shotgun` component.
+- Short range (6 to 8) and wide spread: up close almost every pellet hits, so a full Benelli M4 shot (8 x 30 = 240) or TOZ-34 shot (8 x 35 = 280) one-shots a Walker (200 HP) at close range; further away fewer pellets land. The AA-12 needs two full shots (8 x 15 = 120 each).
+- Data: `ShotgunData` (inherits `WeaponData`, adds `pelletCount`). Code: `Shotgun.cs` (inherits `Weapon`, overrides the shooting logic). The shotgun prefabs use the `Shotgun` component.
 
 ### 3.6 Bloom (growing spread) [Implemented]
 - The first shot is almost dead centre. Every shot adds to the spread, up to a maximum.
@@ -168,6 +181,13 @@ Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot
 | AK-12 | 0.005 | 0.012 | 0.12 | 0.1 | 0.3 | shot 11 (1.5 s) |
 | M5 SCW | 0.005 | 0.01 | 0.12 | 0.1 | 0.3 | shot 13 (1.2 s) |
 | Benelli M4 | 0.325 | 0.04 | 0.445 | 0.1 | 0.3 | shot 4 (3 s) |
+| MP5 | 0.005 | 0.008 | 0.075 | 0.1 | 0.3 | shot 10 (0.81 s) |
+| AR-15 | 0.005 | 0.01 | 0.11 | 0.1 | 0.3 | shot 12 (1.32 s) |
+| AKM | 0.005 | 0.016 | 0.14 | 0.1 | 0.3 | shot 10 (1.53 s) |
+| AS Val | 0.005 | 0.01 | 0.1 | 0.1 | 0.3 | shot 11 (0.9 s) |
+| C14 Timberwolf | 0.002 | 0.04 | 0.1 | 0.1 | 0.3 | shot 4 (4.5 s) |
+| TOZ-34 | 0.3 | 0.04 | 0.4 | 0.1 | 0.3 | not within one magazine |
+| AA-12 | 0.4 | 0.03 | 0.6 | 0.1 | 0.3 | shot 8 (1.4 s) |
 
 A spread of 0.05 means up to 0.5 m to either side at 10 m.
 
@@ -215,6 +235,10 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 | Benelli M4 | Yes (a longer shell tube) | Yes | Yes | Yes |
 | Glock 17 | Yes | Yes | Yes | No |
 | M45A1 | Yes | Yes | Yes | No |
+| MP5, AR-15, AKM, C14 Timberwolf | Yes | Yes | Yes | Yes |
+| AS Val | Yes | No (built-in suppressor) | Yes | Yes |
+| TOZ-34 | No | No | No | Yes |
+| AA-12 | No (shell tubes do not fit it) | Yes | Yes | Yes |
 
 **Attachments**
 
@@ -274,7 +298,7 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 | Shotgun, Hybrid | Shorter level 1 tube and a holder with three shells | Shorter level 2 tube and a holder with three shells | Shorter level 3 tube and a holder with three shells |
 
 - Light, medium and heavy magazines show one round on top. The medium ones are more curved than the light ones.
-- Heavy magazines are made for future sniper rifles. No weapon uses heavy ammo yet.
+- Heavy magazines are for sniper rifles (C14 Timberwolf).
 
 - Files: models in `Assets/Models/Attachments/<Category>/`, shared materials in `Assets/Models/Attachments/Materials/`, pickups in `Assets/Prefabs/Attachments/<Category>/`, icons in `Assets/UI/InventorySprites/`. The categories are `Optics`, `Barrel`, `Handguard` and `Magazines`. Names follow `RedDotLvl1`; magazines are `LightMag`, `MediumMag`, `HeavyMag` or `ShellTube` plus `Extended`, `Fast` or `Hybrid`, e.g. `LightMagFastLvl2`.
 - 300 to 4,156 triangles each. The meshes are sized to match the weapons in the game. Pickups are single objects that lie on their side and are enlarged by the root scale (red dots 3.1, holographic 2.5, scopes 2.1, barrel attachments 2.7, handguard attachments 2.9, magazines 2.6) so they are easier to see.
@@ -303,7 +327,7 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
   - **Around the character:** the reload circle arrow with a crossed-out round inside. Full and red while the weapon in hand is jammed, white and filling while the jam is being cleared. Hidden while a consumable is being used.
   - **HUD:** a thin line under the weapon, white, red below 50. "Jammed" or "Broken" in red replaces the ammo numbers (see 6.1).
   - **Inventory and item tooltip:** durability in percent, red below 50 (see 6.2, 6.5).
-- **Testing:** a weapon pickup can have a set durability instead of a random one (`Fixed Durability` on `WorldItem`, -1 = random). `TestingArea` has three such weapons: 100, 40 and 3.
+- **Testing:** a weapon pickup can have a set durability instead of a random one (`Fixed Durability` on `WorldItem`, -1 = random). `TestingArea` has three such weapons: 100, 40 and 3, and one of each weapon added on 2026-12-21 (3.4) at 100.
 - Data: one `DurabilityData` asset shared by all weapons (`Assets/ScriptableObjects/Items/Weapons/DurabilityData.asset`), set in each `WeaponData`. Code: `DurabilityData.cs`, `Weapon.cs` (wear, jams, spread), `InventoryItem.cs` (durability and jam of each weapon), `WorldItem.cs`, `JamIndicator.cs`, `PlayerHUD.cs`, `InventoryUI.cs`, `ItemTooltip.cs`. Icon: `Assets/UI/Icons/Jam.png`.
 
 ### 3.9 Calibrated weapons [Planned]
@@ -339,10 +363,10 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 ### 4.2 Item list
 | Item | Type | Stack size | Spawns as a stack | Notes |
 |---|---|---|---|---|
-| Light ammo | Ammo | 50 | Yes | Pistols, MP7 |
+| Light ammo | Ammo | 50 | Yes | Pistols, MP7, MP5 |
 | Medium ammo | Ammo | 30 | Yes | Rifles |
-| Heavy ammo | Ammo | 20 | Yes | Not used by any weapon yet |
-| Shotgun shells | Ammo | 20 | Yes | Shotguns (Benelli M4). Pickup is an open box of shells |
+| Heavy ammo | Ammo | 20 | Yes | Sniper rifles (C14 Timberwolf) |
+| Shotgun shells | Ammo | 20 | Yes | Shotguns (Benelli M4, TOZ-34, AA-12). Pickup is an open box of shells |
 | Bandage | Consumable | 5 | Not decided | [Planned] Heals 2 HP per second for 10 s (20 HP in total), 2 s to use |
 | Sterile bandage | Consumable | 5 | Not decided | [Planned] Heals 10 HP per second for 5 s (50 HP in total), 2 s to use |
 | Basic medkit | Consumable | 4* (6) | Yes | +25 HP, 4 s* (2 s) to use |
@@ -391,14 +415,14 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Chemicals | Uncommon | 50* | Crafting | In game |
 | Electronic components | Rare | 10 | Crafting | In game |
 | Duct tape | Common | 30 | Weapon repairs, grips and handguard attachments, bandages | In game |
-| Light gun parts | Uncommon | 20 | Repairing light-ammo weapons (Glock 17, M45A1, MP7), light magazines | In game |
+| Light gun parts | Uncommon | 20 | Repairing light-ammo weapons (Glock 17, M45A1, MP7, MP5), light magazines | In game |
 | Battery | Uncommon | 10 | Laser, flashlight, red dot and holographic sights, noise-maker, CPR machine | In game |
 | Disinfectant | Uncommon | 20 | Sterile bandage, basic and advanced medkit | In game |
 | Mechanical components | Uncommon | 20 | Weapon repairs, barrel attachments, scopes, CPR machine | In game |
 | Steel spring | Uncommon | 20 | Magazines and shell tubes, weapon repairs, noise-maker | In game |
-| Medium gun parts | Rare | 15 | Repairing medium-ammo weapons and shotguns (AK-12, M5 SCW, Benelli M4), medium magazines and shell tubes | In game |
+| Medium gun parts | Rare | 15 | Repairing medium-ammo weapons and shotguns (AK-12, M5 SCW, AR-15, AKM, AS Val, Benelli M4, TOZ-34, AA-12), medium magazines and shell tubes | In game |
 | Explosive substance | Rare | 10 | Frag grenade | In game |
-| Heavy gun parts | Epic | 10 | Repairing heavy-ammo weapons (future sniper rifles), heavy magazines | In game |
+| Heavy gun parts | Epic | 10 | Repairing heavy-ammo weapons (C14 Timberwolf), heavy magazines | In game |
 | Processor | Epic | 5 | Weapon calibration (epic material, with the Balance matrix), level 3 optics and lasers, CPR machine | In game |
 
 - **Material models:** low-poly models made in Blender for the ten new materials and new ones for Scrap metal, Plastic parts and Electronic components (these three replace the old model, cylinder and cube). The three gun parts share one case with a gear on the lid: green for light, teal for medium, orange for heavy. Cloth and Chemicals keep their old models.
@@ -512,9 +536,9 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 
 | Items | Rarity |
 |---|---|
-| Glock 17, M45A1, MP7 | Uncommon |
-| M5 SCW, Benelli M4 | Rare |
-| AK-12 | Epic |
+| Glock 17, M45A1, MP7, MP5, AR-15, TOZ-34 | Uncommon |
+| M5 SCW, Benelli M4, AKM | Rare |
+| AK-12, AS Val, C14 Timberwolf, AA-12 | Epic |
 | Calibrated version of any weapon | Legendary |
 | All ammo | Uncommon |
 | Bandage | Common [Planned] |
@@ -574,9 +598,9 @@ State machine with 3 states (`EnemyAI.cs`):
 - Loot drops: [Planned]. What an enemy drops depends on its type.
 
 ### 5.3 Noise system [Implemented]
-- Gunshots emit a noise at the shooter's position. A suppressor lowers its loudness by 20%, 35% or 50% (see 3.7).
+- Gunshots emit a noise at the shooter's position. A suppressor lowers its loudness by 20%, 35% or 50% (see 3.7). Each weapon has its own base loudness (`noiseLoudness` in `WeaponData`): 1 for all weapons except the AS Val, which has 0.5 because of its built-in suppressor (see 3.4).
 - Every enemy within its hearing range that is not already chasing goes to investigate.
-- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor, the frag grenade 2, the molotov breaking 1 (see 4.7).
+- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor (AS Val 0.5), the frag grenade 2, the molotov breaking 1 (see 4.7).
 - Code: `NoiseSystem.cs`.
 
 ---
@@ -653,6 +677,7 @@ State machine with 3 states (`EnemyAI.cs`):
 
 ## 8. Art and audio
 - 3D models: custom weapon models (Blender), free asset packs (KayKit Resource Bits, ammo/first-aid pack, plastic bottles).
+- **Credits needed in the game** (license CC Attribution 4.0, https://creativecommons.org/licenses/by/4.0/): the MP5, AR-15, AKM, AS Val, C14 Timberwolf, TOZ-34 and AA-12 are based on models by **D_U (DU1701)** on Sketchfab, https://sketchfab.com/DU1701, changed for this game (repainted, parts removed, resized). Original names: low-poly HK MP5, low-poly UAR15 S1, low-poly AKM, low-poly ASM Val, low-poly C14 Timberwolf, low-poly TOZ-34, low-poly AA-12. There is no credits screen yet.
 - UI: Wenrexa hologram UI and military icon packs.
 - Placeholder materials in `Assets/TestingMaterials/`.
 - Audio: none yet.
@@ -775,3 +800,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Crafting material models (sections 4.2, 4.4): ten new material items (duct tape, light, medium and heavy gun parts, battery, disinfectant, mechanical components, steel spring, explosive substance, processor) with models and pickups, spawning as stacks; new models for the Scrap metal, Plastic parts and Electronic components pickups. No inventory icons yet, nothing uses the materials yet. Not playtested yet.
 - **2026-12-21:** Crafting material inventory icons (sections 4.2, 4.4): icons for the ten new materials, Plastic parts and Electronic components, and a new Scrap metal icon that matches its new model. The `prefab` field of Plastic parts and Electronic components is filled in.
 - **2026-12-21:** Weapon durability implemented except repairs (sections 3.6, 3.8, 6, 6.1, 6.2, 6.5): wear, jams cleared by the reload action (without reloading), 1.5x spread growth below 50, broken weapons, found weapons with 30 to 100 durability, jam circle, durability in the HUD, inventory and item tooltip. Not playtested yet.
+- **2026-12-21:** Seven new weapons (sections 3.4 to 3.7, 4.2, 4.4, 4.9, 5.3, 8): MP5, AR-15, AKM, AS Val, C14 Timberwolf, TOZ-34 and AA-12, with models, data, prefabs, icons, attachment mounts and test pickups in `TestingArea`. Heavy ammo is now used by the C14. New `noiseLoudness` in `WeaponData` for the AS Val's built-in suppressor. Code: `WeaponData.cs`, `Weapon.cs`. Not playtested yet.
