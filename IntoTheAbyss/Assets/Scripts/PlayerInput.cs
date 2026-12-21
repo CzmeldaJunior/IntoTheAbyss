@@ -68,6 +68,13 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
         _currentHp = maxHp;
     }
+
+    // GDD 2.2: a gamepad player aims with the right stick from the moment they join, never with the mouse.
+    // In Start, because the device and control scheme are paired after Awake.
+    private void Start()
+    {
+        _isGamepad = _inputSystemPlayerInput.currentControlScheme == "Gamepad";
+    }
     public void OnMove(InputAction.CallbackContext context)
     {
         _moveInput = context.ReadValue<Vector2>();
