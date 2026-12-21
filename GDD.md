@@ -328,20 +328,26 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Medium ammo | Ammo | 30 | Rifles |
 | Heavy ammo | Ammo | 20 | Not used by any weapon yet |
 | Shotgun shells | Ammo | 20 | Shotguns (Benelli M4). Pickup is an open box of shells |
-| Basic medkit (HealKit) | Consumable | 6 | +25 HP, 2 s to use |
-| Advanced medkit (Medkit) | Consumable | 4 | +75 HP, 4 s to use |
-| Chemicals | Material | 20 | |
-| Cloth | Material | 20 | |
+| Bandage | Consumable | 5 | [Planned] Heals 2 HP per second for 10 s (20 HP in total), 2 s to use |
+| Sterile bandage | Consumable | 5 | [Planned] Heals 10 HP per second for 5 s (50 HP in total), 2 s to use |
+| Basic medkit (HealKit) | Consumable | 4* (6) | +25 HP, 4 s* (2 s) to use |
+| Advanced medkit (Medkit) | Consumable | 2* (4) | +100 HP* (75), 5 s* (4 s) to use |
+| Chemicals | Material | 50* (20) | |
+| Cloth | Material | 50* (20) | |
 | Electronic components | Material | 10 | |
-| Plastic | Material | 40 | |
-| Scrap metal | Material | 30 | |
-| Adrenaline shot | Consumable | 3 | Sprinting costs no stamina for 8 s, and stamina refills to full (see 2.6). No speed boost. 1 s to use |
+| Plastic parts (was Plastic) | Material | 50* (40) | Renamed* |
+| Scrap metal | Material | 50* (30) | |
+| New materials | Material | See 4.4 | [Planned] |
+| Balance matrix | Artifact | 1 | [Planned] See 4.11 |
+| Adrenaline shot | Consumable | 5* (3) | Sprinting costs no stamina for 8 s, and stamina refills to full (see 2.6). No speed boost. 1 s to use |
 | CPR machine | Consumable | 1 | [Partial] Item, model and pickup exist; reviving needs downed players (2.4). 3 s to attach, then runs on its own for 10 s (see 4.5). Inventory only, not in the quick-use slot |
 | Frag grenade | Throwable | 3 | 80 damage in a 4 m radius, 3 s fuse, heard 2x as far as a gunshot |
 | Noise-maker | Throwable | 3 | After 1 s, a gunshot-loud noise every 1 s for 6 s where it lies |
 | Molotov | Throwable | 3 | Breaks on impact: fire with a 2.5 m radius, 10 damage per second (ticks every 0.5 s) for 6 s |
 
 Stackable world pickups spawn with a random amount of 1 to 19.
+
+\* [Planned] value change, decided 2026-12-21. The item assets still have the old value, shown in brackets, until the change is implemented.
 
 ### 4.3 Inventory [Implemented]
 - **Backpack:** 12 slots (`inventorySize` on the player prefabs), items stack up to their stack size. Backpack items will add up to 12 more slots ([Planned], see 4.10).
@@ -359,18 +365,30 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - Weapon **repairs** (see 3.8) and **calibration** (see 3.9) also happen in the stash and cost materials.
 - Recipes and amounts are decided later.
 
-**Materials** [Planned]: more materials will be added later. For now (the rarities are set on the material assets, see 4.9):
+**Materials** [Planned]: the first five exist in the game (rarities set on the material assets, see 4.9); the rest are new and [Planned]. Stack sizes marked * are not in the assets yet (see 4.2). What each material is used for is a first idea; recipes are decided later.
 
-| Material | Rarity |
-|---|---|
-| Cloth | Common |
-| Scrap metal | Common |
-| Plastic | Common |
-| Chemicals | Uncommon |
-| Electronic components | Rare |
+| Material | Rarity | Stack size | Used for | Status |
+|---|---|---|---|---|
+| Cloth | Common | 50* | Crafting | In game |
+| Scrap metal | Common | 50* | Crafting | In game |
+| Plastic parts (renamed from Plastic*) | Common | 50* | Crafting | In game |
+| Chemicals | Uncommon | 50* | Crafting | In game |
+| Electronic components | Rare | 10 | Crafting | In game |
+| Duct tape | Common | 30 | Weapon repairs, grips and handguard attachments, bandages | [Planned] |
+| Light gun parts | Uncommon | 20 | Repairing light-ammo weapons (Glock 17, M45A1, MP7), light magazines | [Planned] |
+| Battery | Uncommon | 10 | Laser, flashlight, red dot and holographic sights, noise-maker, CPR machine | [Planned] |
+| Disinfectant | Uncommon | 20 | Sterile bandage, basic and advanced medkit | [Planned] |
+| Mechanical components | Uncommon | 20 | Weapon repairs, barrel attachments, scopes, CPR machine | [Planned] |
+| Steel spring | Uncommon | 20 | Magazines and shell tubes, weapon repairs, noise-maker | [Planned] |
+| Medium gun parts | Rare | 15 | Repairing medium-ammo weapons and shotguns (AK-12, M5 SCW, Benelli M4), medium magazines and shell tubes | [Planned] |
+| Explosive substance | Rare | 10 | Frag grenade | [Planned] |
+| Heavy gun parts | Epic | 10 | Repairing heavy-ammo weapons (future sniper rifles), heavy magazines | [Planned] |
+| Processor | Epic | 5 | Weapon calibration (epic material, with the Balance matrix), level 3 optics and lasers, CPR machine | [Planned] |
 
 ### 4.5 Consumables [Partial] (roadmap: January)
-- Consumables: basic medkit, advanced medkit, adrenaline shot (free sprinting, see 2.6) and CPR machine.
+- Consumables: bandage, sterile bandage, basic medkit, advanced medkit, adrenaline shot (free sprinting, see 2.6) and CPR machine.
+- **Bandages** [Planned]: used from the consumable quick-use slot like medkits (2 s to use). Instead of healing at once, they heal over time: the bandage 2 HP per second for 10 s (20 HP), the sterile bandage 10 HP per second for 5 s (50 HP). Bandage is common, sterile bandage uncommon, stack size 5. Undecided: whether taking damage stops the healing once it has started, and whether a second bandage restarts or adds to it.
+- **New values** [Planned] (decided 2026-12-21, not in the assets yet): basic medkit stack 4, 4 s to use, rare; advanced medkit +100 HP, 5 s to use, stack 2, epic; adrenaline shot stack 5.
 - **Consumable slot:** see 4.8. The consumable slot shows which consumable will be used.
 - **Using a consumable** takes a short time and is interrupted if the player takes damage, so healing mid-fight is a risk.
 - **CPR machine** [Partial]: item, model and icon exist, reviving is [Planned] (replaces the revive injection): a chest-compression machine that revives a downed partner (see 2.4) by itself.
@@ -459,13 +477,13 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 
 | Rarity | Colour | Used for |
 |---|---|---|
-| Common | Gray | Only common materials |
+| Common | Gray | Common materials and basic usable items (e.g. the bandage) |
 | Uncommon | Green | Usable items and materials |
 | Rare | Blue | Usable items and materials |
 | Epic | Purple | Usable items and materials |
 | Legendary | Orange | Only a few artifacts and Calibrated weapons (see 3.9, 4.11) |
 
-- All usable items (weapons, ammo, consumables, throwables, attachments, backpacks) are uncommon or higher.
+- Usable items (weapons, ammo, consumables, throwables, attachments, backpacks) can be any rarity from common up (changed 2026-12-21; before, they had to be uncommon or higher).
 - **Where the colour shows:** [Implemented]. A small triangle in the bottom right corner of the item's inventory slot (see 6.2) and of the icon in the HUD quick-use slots (see 4.8, 6.1), and next to the item type in the pickup tooltip (see 6.5).
 - **Colours:** [Implemented]. Common `#9A9A9A`, uncommon `#4CAF50`, rare `#3D8BF2`, epic `#A64DF0`, legendary `#F28C28`. Kept in one asset, `Assets/ScriptableObjects/UI/RarityColors.asset`, used by all slots and tooltips.
 - **Data:** each item asset has a `rarity` field (`ItemData.rarity`). `None` means no rarity and no colour; nothing in the game is left on `None` now.
@@ -479,8 +497,11 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 | AK-12 | Epic |
 | Calibrated version of any weapon | Legendary |
 | All ammo | Uncommon |
-| Basic medkit | Uncommon |
-| Advanced medkit, adrenaline shot | Rare |
+| Bandage | Common [Planned] |
+| Sterile bandage | Uncommon [Planned] |
+| Basic medkit | Rare [Planned] (asset: Uncommon) |
+| Adrenaline shot | Rare |
+| Advanced medkit | Epic [Planned] (asset: Rare) |
 | CPR machine | Epic |
 | Noise-maker, molotov | Uncommon |
 | Frag grenade | Rare |
@@ -500,7 +521,12 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 
 ### 4.11 Artifacts [Planned]
 - A few rare, **legendary** items.
-- **Balance matrix:** used in the stash to turn a weapon into its Calibrated version (see 3.9).
+- Artifacts are their own item type, not materials.
+
+| Artifact | Rarity | Stack size | Kind | Effect |
+|---|---|---|---|---|
+| Balance matrix | Legendary | 1 | Crafting | Used in the stash, together with some epic materials, to turn a weapon into its Calibrated version (see 3.9) |
+
 - A few other artifacts give **passive bonuses**. Which ones and what they do is decided later.
 
 ---
@@ -715,3 +741,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Added as [Planned]: five item rarities with colours and a rarity for every item (4.9), rarities of the materials (4.4), backpack tiers (4.10), artifacts (4.11), weapon durability with jams and stash repairs (3.8), Calibrated weapons (3.9), rarity colour on inventory slots (6.2) and in the pickup tooltip, which drops the description (6.5). No code or assets changed yet.
 - **2026-12-21:** Item rarity colours implemented (sections 3.4, 4.4, 4.8, 4.9, 6.1, 6.2, 6.5): every item in the game has its rarity, inventory slots and the HUD quick-use slots show the rarity colour, the pickup tooltip shows the rarity in colour before the type and no longer shows the description. Colours in `RarityColors.asset`. Test weapons TestGun and TestRifle deleted.
 - **2026-12-21:** Rarity on slots (sections 4.8, 4.9, 6.1, 6.2): instead of colouring the whole slot background, inventory and quick-use slots show a small triangle in the rarity colour in their bottom right corner. The pickup tooltip is unchanged.
+- **2026-12-21:** Added as [Planned] (sections 4.2, 4.4, 4.5, 4.9, 4.11): bandage and sterile bandage (heal over time), ten new materials with rarity, stack size and use, Plastic renamed to Plastic parts, new stack sizes (materials 50, adrenaline 5, medkits 4 and 2), basic medkit 4 s and rare, advanced medkit 100 HP, 5 s and epic, usable items may now be common, artifacts table with the Balance matrix (stack 1). No code or assets changed yet.
