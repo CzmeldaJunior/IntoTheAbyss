@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
+  m_Name: HeavyGunParts
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemId: 
+  itemName: Heavy gun parts
+  description: Crafting material.
+  icon: {fileID: 0}
+  prefab: {fileID: 8201807764302480042, guid: f22c13d9fa8f1884c953408e41b886d3, type: 3}
+  stackSize: 10
+  itemType: 3
+  rarity: 4
+  canSpawnMultiple: 1
