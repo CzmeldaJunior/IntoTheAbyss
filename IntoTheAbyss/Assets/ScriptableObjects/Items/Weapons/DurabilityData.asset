@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad032eecc96bf28488f8f172d615f75b, type: 3}
+  m_Name: DurabilityData
+  m_EditorClassIdentifier: Assembly-CSharp::DurabilityData
+  wearChance: 0.25
+  wornBelow: 50
+  maxJamChance: 0.1
+  wornBloomMultiplier: 1.5
+  minFoundDurability: 30
+  maxFoundDurability: 100

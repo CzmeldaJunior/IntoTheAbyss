@@ -205,7 +205,7 @@ public class ItemTooltip : MonoBehaviour
 
             if (weapon != null)
             {
-                return weapon.currentAmmo + "/" + weapon.MagazineSize;
+                return weapon.currentAmmo + "/" + weapon.MagazineSize + "  \u00B7  " + GetDurabilityText(weapon);
             }
 
             return string.Empty;
@@ -217,6 +217,19 @@ public class ItemTooltip : MonoBehaviour
         }
 
         return string.Empty;
+    }
+
+    // GDD 3.8: durability in percent, red when the weapon is worn.
+    private string GetDurabilityText(Weapon weapon)
+    {
+        string text = weapon.Durability + "%";
+
+        if (weapon.IsWorn)
+        {
+            return "<color=#" + ColorUtility.ToHtmlStringRGB(_dangerColor) + ">" + text + "</color>";
+        }
+
+        return text;
     }
 
     // In a shared tooltip "Inventory full" is in the player's colour, so it is clear whose it is. Alone it is red.

@@ -139,14 +139,27 @@ Values from `Assets/ScriptableObjects/Items/Weapons/`.
 | AK-12 | Medium | 50 | 0.15 | 35 | 3.5 | 30 | 0.005 |
 | M5 SCW | Medium | 45 | 0.1 | 30 | 3.5 | 30 | 0.005 |
 | Benelli M4 | Shotgun shells | 30 | 1.0 | 8 | 5 | 8 | 0.325 |
+| MP5 | Light | 28 | 0.09 | 30 | 2 | 22 | 0.005 |
+| AR-15 | Medium | 40 | 0.12 | 30 | 2.8 | 30 | 0.005 |
+| AKM | Medium | 55 | 0.17 | 30 | 3.5 | 30 | 0.005 |
+| AS Val | Medium | 45 | 0.09 | 20 | 3 | 20 | 0.005 |
+| C14 Timberwolf | Heavy | 200 | 1.5 | 5 | 4 | 60 | 0.002 |
+| TOZ-34 | Shotgun shells | 35 | 0.4 | 2 | 2.5 | 8 | 0.3 |
+| AA-12 | Shotgun shells | 15 | 0.2 | 20 | 5 | 6 | 0.4 |
 
-Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot (see 3.5). How the spread grows while firing is in 3.6.
+Notes: the Benelli M4, TOZ-34 and AA-12 are shotguns: damage is **per pellet**, 8 pellets per shot (see 3.5). How the spread grows while firing is in 3.6.
+
+- **AS Val:** has a built-in suppressor: its shots are always 50% quieter (`noiseLoudness` 0.5 in `WeaponData`, 1 on every other weapon, see 5.3). It has no barrel slot.
+- **C14 Timberwolf:** sniper rifle, the only weapon that uses heavy ammo. One hit kills a Walker (200 HP). The bolt action is only the long delay between shots, there is no bolt animation.
+- **TOZ-34:** double-barrelled shotgun: two quick shots, then a reload.
+- **AA-12:** very fast automatic shotgun with short range and the widest spread, epic rarity. It has a 20-round drum.
+- **Models of these seven weapons:** in `Assets/Models/<Name>/`, black metal and polymer, only the AKM and TOZ-34 have wooden parts. Their shared materials are in `Assets/Models/Weapons/Materials/` (`GunBlack`, `GunPolymer`, `GunSteel`, `GunWood`). Scopes, spare magazines and loose rounds were removed. Prefabs: `Assets/Prefabs/Weapons/`, built like the older weapons (separate parts under `Model`, because attachments hide some of them). Authors: see 8.
 
 ### 3.5 Shotguns [Implemented]
-- A shotgun shot fires several **pellets** at once (`pelletCount`, 8 on the Benelli M4). Each pellet is its own hitscan ray with its own random spread (same spread rules as 3.1) and deals the weapon's full `damage`.
+- A shotgun shot fires several **pellets** at once (`pelletCount`, 8 on all three shotguns). Each pellet is its own hitscan ray with its own random spread (same spread rules as 3.1) and deals the weapon's full `damage`.
 - One shot still uses **1 ammo** (one shotgun shell, see 4.2), emits noise once and waits the normal delay between shots.
-- Short range (8) and wide spread: up close almost every pellet hits, so a full shot (8 x 30 = 240) one-shots a Walker (200 HP) at close range; further away fewer pellets land.
-- Data: `ShotgunData` (inherits `WeaponData`, adds `pelletCount`). Code: `Shotgun.cs` (inherits `Weapon`, overrides the shooting logic). The Benelli M4 prefab uses the `Shotgun` component.
+- Short range (6 to 8) and wide spread: up close almost every pellet hits, so a full Benelli M4 shot (8 x 30 = 240) or TOZ-34 shot (8 x 35 = 280) one-shots a Walker (200 HP) at close range; further away fewer pellets land. The AA-12 needs two full shots (8 x 15 = 120 each).
+- Data: `ShotgunData` (inherits `WeaponData`, adds `pelletCount`). Code: `Shotgun.cs` (inherits `Weapon`, overrides the shooting logic). The shotgun prefabs use the `Shotgun` component.
 
 ### 3.6 Bloom (growing spread) [Implemented]
 - The first shot is almost dead centre. Every shot adds to the spread, up to a maximum.
@@ -156,6 +169,7 @@ Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot
 - **Shotguns:** the starting spread is the pellet fan, so the first shot is as wide as before. Fast follow-up shots widen the fan. One shot adds bloom once, not once per pellet.
 - **Moving** does not affect spread.
 - **Exhausted** (see 2.6): while the player is Exhausted, every shot adds **1.5x** its normal spread (`exhaustedBloomMultiplier` in `StaminaData`). The maximum spread and recovery do not change.
+- **Worn weapon** (see 3.8): below 50 durability every shot also adds **1.5x** its normal spread (`wornBloomMultiplier` in `DurabilityData`).
 - There is no other recoil: the weapon and the shared camera do not kick.
 - **Spread marks:** two small marks in front of the player, in the player's colour (player 1 orange, player 2 teal), show the current spread. They move apart while firing and fade out when the player stops. They work the same for mouse and gamepad, and each player has their own.
 
@@ -167,6 +181,13 @@ Notes: the Benelli M4 is a shotgun: damage is **per pellet**, 8 pellets per shot
 | AK-12 | 0.005 | 0.012 | 0.12 | 0.1 | 0.3 | shot 11 (1.5 s) |
 | M5 SCW | 0.005 | 0.01 | 0.12 | 0.1 | 0.3 | shot 13 (1.2 s) |
 | Benelli M4 | 0.325 | 0.04 | 0.445 | 0.1 | 0.3 | shot 4 (3 s) |
+| MP5 | 0.005 | 0.008 | 0.075 | 0.1 | 0.3 | shot 10 (0.81 s) |
+| AR-15 | 0.005 | 0.01 | 0.11 | 0.1 | 0.3 | shot 12 (1.32 s) |
+| AKM | 0.005 | 0.016 | 0.14 | 0.1 | 0.3 | shot 10 (1.53 s) |
+| AS Val | 0.005 | 0.01 | 0.1 | 0.1 | 0.3 | shot 11 (0.9 s) |
+| C14 Timberwolf | 0.002 | 0.04 | 0.1 | 0.1 | 0.3 | shot 4 (4.5 s) |
+| TOZ-34 | 0.3 | 0.04 | 0.4 | 0.1 | 0.3 | not within one magazine |
+| AA-12 | 0.4 | 0.03 | 0.6 | 0.1 | 0.3 | shot 8 (1.4 s) |
 
 A spread of 0.05 means up to 0.5 m to either side at 10 m.
 
@@ -214,6 +235,10 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 | Benelli M4 | Yes (a longer shell tube) | Yes | Yes | Yes |
 | Glock 17 | Yes | Yes | Yes | No |
 | M45A1 | Yes | Yes | Yes | No |
+| MP5, AR-15, AKM, C14 Timberwolf | Yes | Yes | Yes | Yes |
+| AS Val | Yes | No (built-in suppressor) | Yes | Yes |
+| TOZ-34 | No | No | No | Yes |
+| AA-12 | No (shell tubes do not fit it) | Yes | Yes | Yes |
 
 **Attachments**
 
@@ -273,7 +298,7 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 | Shotgun, Hybrid | Shorter level 1 tube and a holder with three shells | Shorter level 2 tube and a holder with three shells | Shorter level 3 tube and a holder with three shells |
 
 - Light, medium and heavy magazines show one round on top. The medium ones are more curved than the light ones.
-- Heavy magazines are made for future sniper rifles. No weapon uses heavy ammo yet.
+- Heavy magazines are for sniper rifles (C14 Timberwolf).
 
 - Files: models in `Assets/Models/Attachments/<Category>/`, shared materials in `Assets/Models/Attachments/Materials/`, pickups in `Assets/Prefabs/Attachments/<Category>/`, icons in `Assets/UI/InventorySprites/`. The categories are `Optics`, `Barrel`, `Handguard` and `Magazines`. Names follow `RedDotLvl1`; magazines are `LightMag`, `MediumMag`, `HeavyMag` or `ShellTube` plus `Extended`, `Fast` or `Hybrid`, e.g. `LightMagFastLvl2`.
 - 300 to 4,156 triangles each. The meshes are sized to match the weapons in the game. Pickups are single objects that lie on their side and are enlarged by the root scale (red dots 3.1, holographic 2.5, scopes 2.1, barrel attachments 2.7, handguard attachments 2.9, magazines 2.6) so they are easier to see.
@@ -283,17 +308,27 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 
 **On the weapon:** each weapon prefab has a `WeaponAttachmentView` with mount points (children of `AttachmentMounts`: position, angle and size of the attachment) and the original parts each one hides. The models to show, their mount and the point that touches the weapon are in `fittedParts` of each `AttachmentData`; the laser length is `laserLength`. The shotgun Hybrid is shown as two models (tube and shell holder, `Assets/Models/Attachments/Magazines/Fitted/`). The laser line is `LaserSight` on each player prefab. Code: `WeaponAttachmentView.cs`, `LaserSight.cs`, `Weapon.cs` (`TryGetLaserLine`).
 
-### 3.8 Weapon durability [Planned]
+### 3.8 Weapon durability [Partial]
+- **Status:** everything except repairs is [Implemented]. Repairs are [Planned], they need the stash.
 - Only **weapons** have durability. Attachments, backpacks and other items do not.
-- Durability goes from **100** (new) to **0**.
+- Durability goes from **100** (new) to **0**. It stays with the weapon when it is picked up, switched or moved to the backpack.
 - **Wear:** every shot has a **25% chance** to take 1 durability point (about 400 shots from 100 to 0). A shotgun shot counts as one shot, not one per pellet.
 - **Below 50:**
-  - The weapon can **jam**. The chance grows as durability drops: 0% at 50, up to 10% per shot near 0. A jammed weapon cannot fire until the player does the **reload action**, which clears the jam.
-  - **Spread climbs faster** (spread added per shot, see 3.6).
-- **At 0:** the weapon **stops working** until it is repaired.
-- **Repairs** only happen in the **stash** between runs, never during a run. The cost depends on the weapon's rarity (see 4.9) and how much durability is missing, paid in materials (see 4.4). Exact costs are decided later.
+  - The weapon can **jam**. The chance grows evenly as durability drops: 0% at 50, up to 10% per shot near 0.
+  - **Spread climbs faster:** every shot adds **1.5x** its normal spread (see 3.6). With Exhausted (2.6) the two multiply, to 2.25x. The maximum spread and recovery do not change.
+- **Jam:** the shot that causes it is still fired, then the weapon cannot fire until the player does the **reload action**.
+  - The reload action then **only clears the jam**. It adds no ammo; to reload, the player presses Reload again.
+  - Clearing takes as long as the weapon's reload (with attachment bonuses). It works with a full magazine and without spare ammo.
+  - Switching to the other weapon stops the clearing. The weapon stays jammed.
+- **At 0:** the weapon **stops working** until it is repaired: it cannot fire or reload.
+- **Repairs** [Planned] only happen in the **stash** between runs, never during a run. The cost depends on the weapon's rarity (see 4.9) and how much durability is missing, paid in materials (see 4.4). Exact costs are decided later. Until the stash exists, a broken weapon stays broken.
 - **Found weapons** spawn with a random durability from 30 to 100.
-- Shown values (where durability appears in the HUD and inventory) are decided later.
+- **On screen:**
+  - **Around the character:** the reload circle arrow with a crossed-out round inside. Full and red while the weapon in hand is jammed, white and filling while the jam is being cleared. Hidden while a consumable is being used.
+  - **HUD:** a thin line under the weapon, white, red below 50. "Jammed" or "Broken" in red replaces the ammo numbers (see 6.1).
+  - **Inventory and item tooltip:** durability in percent, red below 50 (see 6.2, 6.5).
+- **Testing:** a weapon pickup can have a set durability instead of a random one (`Fixed Durability` on `WorldItem`, -1 = random). `TestingArea` has three such weapons: 100, 40 and 3, and one of each weapon added on 2026-12-21 (3.4) at 100.
+- Data: one `DurabilityData` asset shared by all weapons (`Assets/ScriptableObjects/Items/Weapons/DurabilityData.asset`), set in each `WeaponData`. Code: `DurabilityData.cs`, `Weapon.cs` (wear, jams, spread), `InventoryItem.cs` (durability and jam of each weapon), `WorldItem.cs`, `JamIndicator.cs`, `PlayerHUD.cs`, `InventoryUI.cs`, `ItemTooltip.cs`. Icon: `Assets/UI/Icons/Jam.png`.
 
 ### 3.9 Calibrated weapons [Planned]
 - Every weapon has a fixed base rarity (see 4.9). In the **stash**, a weapon can be upgraded into its **Calibrated** version.
@@ -328,10 +363,10 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 ### 4.2 Item list
 | Item | Type | Stack size | Spawns as a stack | Notes |
 |---|---|---|---|---|
-| Light ammo | Ammo | 50 | Yes | Pistols, MP7 |
+| Light ammo | Ammo | 50 | Yes | Pistols, MP7, MP5 |
 | Medium ammo | Ammo | 30 | Yes | Rifles |
-| Heavy ammo | Ammo | 20 | Yes | Not used by any weapon yet |
-| Shotgun shells | Ammo | 20 | Yes | Shotguns (Benelli M4). Pickup is an open box of shells |
+| Heavy ammo | Ammo | 20 | Yes | Sniper rifles (C14 Timberwolf) |
+| Shotgun shells | Ammo | 20 | Yes | Shotguns (Benelli M4, TOZ-34, AA-12). Pickup is an open box of shells |
 | Bandage | Consumable | 5 | Not decided | [Planned] Heals 2 HP per second for 10 s (20 HP in total), 2 s to use |
 | Sterile bandage | Consumable | 5 | Not decided | [Planned] Heals 10 HP per second for 5 s (50 HP in total), 2 s to use |
 | Basic medkit | Consumable | 4* (6) | Yes | +25 HP, 4 s* (2 s) to use |
@@ -380,14 +415,14 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Chemicals | Uncommon | 50* | Crafting | In game |
 | Electronic components | Rare | 10 | Crafting | In game |
 | Duct tape | Common | 30 | Weapon repairs, grips and handguard attachments, bandages | In game |
-| Light gun parts | Uncommon | 20 | Repairing light-ammo weapons (Glock 17, M45A1, MP7), light magazines | In game |
+| Light gun parts | Uncommon | 20 | Repairing light-ammo weapons (Glock 17, M45A1, MP7, MP5), light magazines | In game |
 | Battery | Uncommon | 10 | Laser, flashlight, red dot and holographic sights, noise-maker, CPR machine | In game |
 | Disinfectant | Uncommon | 20 | Sterile bandage, basic and advanced medkit | In game |
 | Mechanical components | Uncommon | 20 | Weapon repairs, barrel attachments, scopes, CPR machine | In game |
 | Steel spring | Uncommon | 20 | Magazines and shell tubes, weapon repairs, noise-maker | In game |
-| Medium gun parts | Rare | 15 | Repairing medium-ammo weapons and shotguns (AK-12, M5 SCW, Benelli M4), medium magazines and shell tubes | In game |
+| Medium gun parts | Rare | 15 | Repairing medium-ammo weapons and shotguns (AK-12, M5 SCW, AR-15, AKM, AS Val, Benelli M4, TOZ-34, AA-12), medium magazines and shell tubes | In game |
 | Explosive substance | Rare | 10 | Frag grenade | In game |
-| Heavy gun parts | Epic | 10 | Repairing heavy-ammo weapons (future sniper rifles), heavy magazines | In game |
+| Heavy gun parts | Epic | 10 | Repairing heavy-ammo weapons (C14 Timberwolf), heavy magazines | In game |
 | Processor | Epic | 5 | Weapon calibration (epic material, with the Balance matrix), level 3 optics and lasers, CPR machine | In game |
 
 - **Material models:** low-poly models made in Blender for the ten new materials and new ones for Scrap metal, Plastic parts and Electronic components (these three replace the old model, cylinder and cube). The three gun parts share one case with a gear on the lid: green for light, teal for medium, orange for heavy. Cloth and Chemicals keep their old models.
@@ -501,9 +536,9 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 
 | Items | Rarity |
 |---|---|
-| Glock 17, M45A1, MP7 | Uncommon |
-| M5 SCW, Benelli M4 | Rare |
-| AK-12 | Epic |
+| Glock 17, M45A1, MP7, MP5, AR-15, TOZ-34 | Uncommon |
+| M5 SCW, Benelli M4, AKM | Rare |
+| AK-12, AS Val, C14 Timberwolf, AA-12 | Epic |
 | Calibrated version of any weapon | Legendary |
 | All ammo | Uncommon |
 | Bandage | Common [Planned] |
@@ -568,9 +603,9 @@ State machine with 3 states (`EnemyAI.cs`):
 - Loot drops: [Planned]. What an enemy drops depends on its type.
 
 ### 5.3 Noise system [Implemented]
-- Gunshots emit a noise at the shooter's position. A suppressor lowers its loudness by 20%, 35% or 50% (see 3.7).
+- Gunshots emit a noise at the shooter's position. A suppressor lowers its loudness by 20%, 35% or 50% (see 3.7). Each weapon has its own base loudness (`noiseLoudness` in `WeaponData`): 1 for all weapons except the AS Val, which has 0.5 because of its built-in suppressor (see 3.4).
 - Every enemy within its hearing range that is not already chasing goes to investigate.
-- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor, the frag grenade 2, the molotov breaking 1 (see 4.7).
+- **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor (AS Val 0.5), the frag grenade 2, the molotov breaking 1 (see 4.7).
 - Code: `NoiseSystem.cs`.
 
 ### 5.4 Runner, Spitter, Screamer, Brute and Bloater [Implemented]
@@ -603,14 +638,14 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
 - **Style:** minimalist. No panels, thin lines, one font (Barlow Condensed) and our own icons. No default Unity or TextMesh Pro look. Items are shown with their real inventory icons.
 - **Player colours:** player 1 is amber and sits on the left, player 2 is teal and sits on the right. Red means danger.
 - **Scaling:** [Implemented]. The player UI is designed for 1920x1080 and scales by whichever screen side is tighter, so it always fits at any aspect ratio from 5:4 to 21:9. Set on the `PlayerCanvas` Canvas Scaler (Screen Match Mode: Expand) in `Player1.prefab` and `Player2.prefab`.
-- **Around the character:** the reload circle, the consumable use circle (same circle arrow with a medical cross inside) and the out-of-ammo icon. There is no health bar above players. Enemies keep theirs.
+- **Around the character:** the reload circle, the consumable use circle (same circle arrow with a medical cross inside), the jam circle (with a crossed-out round inside, see 3.8) and the out-of-ammo icon. There is no health bar above players. Enemies keep theirs.
 - Missing: pause menu (April), settings (May), death/game over screen.
 
 ### 6.1 HUD [Implemented] (roadmap: February)
 - One block per player in the bottom corner: player 1 left, player 2 right (mirrored).
 - **Health:** a number with a thin line under it. At 35% or less both turn red.
 - **Stamina:** a thin white line under the health line, the same width, shrinking as stamina drops (see 2.6). Hidden while stamina is full; it appears as soon as the player starts sprinting and fades out once it is full again. Red while Exhausted. Object `StaminaLine` under the health line in the player prefabs.
-- **Weapon in hand:** a white silhouette, the rounds in the magazine and, smaller, the matching ammo in the backpack. The rounds turn red at 25% of the magazine or less. While reloading, "Reloading" with a progress line replaces the numbers. Hidden without a weapon.
+- **Weapon in hand:** a white silhouette, the rounds in the magazine and, smaller, the matching ammo in the backpack. The rounds turn red at 25% of the magazine or less. While reloading, "Reloading" with a progress line replaces the numbers. A thin line under the weapon shows its durability, red below 50; "Jammed" or "Broken" in red replaces the numbers when the weapon cannot fire (see 3.8). Hidden without a weapon.
 - **Quick-use slots:** throwable and consumable (see 4.8) with the item's icon and a small triangle in its rarity colour in the icon's bottom right corner (see 4.9), total amount and the key that uses it. A line fills under the consumable while it is being used. An empty slot shows a dash and 0.
 - **Status effects:** one ring per active effect next to the weapon. The ring empties as the effect runs out (see 6.3).
 - A player's whole HUD is hidden while their own inventory is open. The other player's HUD stays.
@@ -620,8 +655,8 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
 ### 6.2 Inventory screen [Implemented] (roadmap: February)
 - Opens on the player's own side over a soft dark fade, so the other player can keep playing.
 - Two tabs: **Backpack** and **Status**. It always opens on Backpack.
-- **Backpack tab:** 2 weapon lines (icon, attachment slots, name, ammo as `28/35`), then the 12 backpack slots in rows of 4. The weapon in hand is bright, the other one dimmed.
-- The selected slot has a line in the player's colour, and the item's name, stack (`4/6`) and description are shown at the bottom. With a mouse, pointing at a slot selects it.
+- **Backpack tab:** 2 weapon lines (icon, attachment slots, name, ammo as `28/35` and durability as `72%`, red below 50), then the 12 backpack slots in rows of 4. The weapon in hand is bright, the other one dimmed.
+- The selected slot has a line in the player's colour, and the item's name, stack (`4/6`, for a weapon its durability) and description are shown at the bottom. With a mouse, pointing at a slot selects it.
 - **Rarity:** [Implemented]. A small triangle in the item's rarity colour (full strength, see 4.9) sits in the bottom right corner of the slot, just above the slot's line. The slot background stays as it is. The triangle is hidden while the slot is empty or the item has no rarity. This applies to backpack, weapon and attachment slots. The triangle is the `RarityCorner` object in `Assets/UI/ItemSlot.prefab`, `WeaponSlot.prefab` (16 px) and `AttachmentSlot.prefab` (10 px); the quick-use slots have a 12 px one. Sprite: `Assets/UI/Icons/RarityCorner.png`.
 - While moving an item its old slot is dimmed. With a mouse the target slot gets a white line.
 - **Status tab:** health and the list of active status effects (see 6.3).
@@ -650,7 +685,7 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
 
 ### 6.5 Item tooltip [Implemented]
 - When a player is in interact range of an item on the ground, the item they would pick up (the one with the outline, see 4.6) gets a small tooltip that floats next to it on screen. Each player has their own.
-- **Shows:** the item's icon, its name, the amount (`x12` for a stack, rounds in the magazine like `28/30` for a weapon), the item's rarity and type in small capitals, and a pickup line with the player's own Interact key, e.g. `[E] Pick up`. Weapons show no stats.
+- **Shows:** the item's icon, its name, the amount (`x12` for a stack, rounds in the magazine and durability like `28/30 · 72%` for a weapon, see 3.8), the item's rarity and type in small capitals, and a pickup line with the player's own Interact key, e.g. `[E] Pick up`. Weapons show no other stats.
 - **Rarity:** [Implemented]. The rarity word is written in its colour before the type, e.g. `RARE  ·  WEAPON` (types: Ammo, Weapon, Consumable, Throwable, Material, Attachment). An item without a rarity shows only the type. The tooltip **no longer shows the description** (its text object is turned off in `ItemTooltip.prefab`).
 - **Can't pick up:** when the outline is red (no room, see 4.6), the pickup line is red and says `Inventory full`.
 - **Look:** no panel. A thin line in the player's colour (player 1 amber, player 2 teal) runs down the left side, over the same soft dark fade as the inventory. The text uses the HUD font and colours.
@@ -674,6 +709,7 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
 
 ## 8. Art and audio
 - 3D models: custom weapon models (Blender), free asset packs (KayKit Resource Bits, ammo/first-aid pack, plastic bottles).
+- **Credits needed in the game** (license CC Attribution 4.0, https://creativecommons.org/licenses/by/4.0/): the MP5, AR-15, AKM, AS Val, C14 Timberwolf, TOZ-34 and AA-12 are based on models by **D_U (DU1701)** on Sketchfab, https://sketchfab.com/DU1701, changed for this game (repainted, parts removed, resized). Original names: low-poly HK MP5, low-poly UAR15 S1, low-poly AKM, low-poly ASM Val, low-poly C14 Timberwolf, low-poly TOZ-34, low-poly AA-12. There is no credits screen yet.
 - UI: Wenrexa hologram UI and military icon packs.
 - Placeholder materials in `Assets/TestingMaterials/`.
 - Audio: none yet.
@@ -797,3 +833,5 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Crafting material inventory icons (sections 4.2, 4.4): icons for the ten new materials, Plastic parts and Electronic components, and a new Scrap metal icon that matches its new model. The `prefab` field of Plastic parts and Electronic components is filled in.
 - **2026-12-21:** Three new enemies (sections 5.1, 5.4): Runner, Spitter and Screamer, with placeholder shapes and test instances in `TestingArea`. `EnemyAI` lets enemy types override the chase; the Walker is unchanged. Not playtested yet.
 - **2026-12-22:** Brute and Bloater added (5.1, 5.4), new status effect Poison from the Spitter's acid (4.5, 6.3). Runner 75 -> 150 HP and as tall as the Walker, Spitter acid 10 -> 16 m/s, Screamer windup 1.5 -> 3 s. Fixes: enemies walk again after killing a player, and the Walker stops 1 m from the player instead of 2 m, so its attack (1.5 m) reaches. Not playtested yet.
+- **2026-12-21:** Weapon durability implemented except repairs (sections 3.6, 3.8, 6, 6.1, 6.2, 6.5): wear, jams cleared by the reload action (without reloading), 1.5x spread growth below 50, broken weapons, found weapons with 30 to 100 durability, jam circle, durability in the HUD, inventory and item tooltip. Not playtested yet.
+- **2026-12-21:** Seven new weapons (sections 3.4 to 3.7, 4.2, 4.4, 4.9, 5.3, 8): MP5, AR-15, AKM, AS Val, C14 Timberwolf, TOZ-34 and AA-12, with models, data, prefabs, icons, attachment mounts and test pickups in `TestingArea`. Heavy ammo is now used by the C14. New `noiseLoudness` in `WeaponData` for the AS Val's built-in suppressor. Code: `WeaponData.cs`, `Weapon.cs`. Not playtested yet.

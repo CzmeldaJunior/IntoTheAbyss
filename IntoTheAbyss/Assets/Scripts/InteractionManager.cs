@@ -40,7 +40,9 @@ public class InteractionManager : MonoBehaviour
 
         if (_target.itemData.itemType == ItemType.Weapon)
         {
-            amountLeft = _inventoryManager.AddToInventory(_target.itemData, 1, _target.GetComponent<Weapon>().currentAmmo);
+            Weapon weapon = _target.GetComponent<Weapon>();
+
+            amountLeft = _inventoryManager.AddToInventory(_target.itemData, 1, weapon.currentAmmo, weapon.Durability);
         }
         else
         {

@@ -62,6 +62,11 @@ public class PlayerHUD : MonoBehaviour
     private GameObject _reloadRoot;
     [SerializeField]
     private RectTransform _reloadLine;
+    // GDD 3.8: "Jammed" or "Broken" instead of the rounds.
+    [SerializeField]
+    private TMP_Text _conditionText;
+    [SerializeField]
+    private Image _durabilityLine;
 
     [Header("--STATUS--")]
 
@@ -78,6 +83,7 @@ public class PlayerHUD : MonoBehaviour
     private Color _dangerColor = Color.red;
 
     private Weapon _weapon;
+    private bool _isReloading;
 
     // Refreshed in LateUpdate, after the weapon and ammo scripts have handled the same event.
     private bool _isDirty;
@@ -136,6 +142,7 @@ public class PlayerHUD : MonoBehaviour
             SetWeapon(_weaponController.currentWeapon);
             UpdateHealth();
             UpdateAmmo();
+            UpdateCondition();
         }
 
         MoveHealthLine();
@@ -202,6 +209,7 @@ public class PlayerHUD : MonoBehaviour
         if (_weapon != null)
         {
             _weapon.OnAmmoChanged -= SetDirty;
+            _weapon.OnConditionChanged -= SetDirty;
             _weapon.OnReloadProgress -= ShowReload;
         }
 
@@ -213,6 +221,7 @@ public class PlayerHUD : MonoBehaviour
         if (_weapon == null) return;
 
         _weapon.OnAmmoChanged += SetDirty;
+        _weapon.OnConditionChanged += SetDirty;
         _weapon.OnReloadProgress += ShowReload;
 
         Sprite icon = _weapon.Data.hudIcon;
@@ -242,6 +251,44 @@ public class PlayerHUD : MonoBehaviour
         }
     }
 
+    // GDD 3.8, 6.1: durability line under the weapon, red when the weapon is worn.
+    private void UpdateCondition()
+    {
+        if (_weapon == null) return;
+
+        SetLine(_durabilityLine.rectTransform, Mathf.Clamp01((float)_weapon.Durability / DurabilityData.Max));
+
+        if (_weapon.IsWorn)
+        {
+            _durabilityLine.color = _dangerColor;
+        }
+        else
+        {
+            _durabilityLine.color = _textColor;
+        }
+
+        if (_weapon.IsBroken)
+        {
+            _conditionText.text = "Broken";
+        }
+        else
+        {
+            _conditionText.text = "Jammed";
+        }
+
+        UpdateWeaponTexts();
+    }
+
+    // Only one of these is shown: the reload line, "Jammed" / "Broken", or the rounds.
+    private void UpdateWeaponTexts()
+    {
+        bool cannotFire = _weapon != null && (_weapon.IsBroken || _weapon.IsJammed);
+
+        _reloadRoot.SetActive(_isReloading);
+        _conditionText.gameObject.SetActive(!_isReloading && cannotFire);
+        _ammoRoot.SetActive(!_isReloading && !cannotFire);
+    }
+
     // Both are also used by the inventory.
     public static bool IsLowHealth(PlayerInput player)
     {
@@ -255,10 +302,9 @@ public class PlayerHUD : MonoBehaviour
 
     private void ShowReload(float progress)
     {
-        bool isReloading = progress < 1f;
+        _isReloading = progress < 1f;
 
-        _reloadRoot.SetActive(isReloading);
-        _ammoRoot.SetActive(!isReloading);
+        UpdateWeaponTexts();
 
         SetLine(_reloadLine, Mathf.Clamp01(progress));
     }

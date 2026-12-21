@@ -7,6 +7,10 @@ public class WorldItem : MonoBehaviour, IInteractable
 
     public int amount;
 
+    // GDD 3.8: durability of a weapon placed for testing. Below 0 = random like any found weapon.
+    [SerializeField]
+    private int _fixedDurability = -1;
+
     private void Awake()
     {
         if (itemData.canSpawnMultiple)
@@ -25,6 +29,17 @@ public class WorldItem : MonoBehaviour, IInteractable
         if (weaponData != null && TryGetComponent<Weapon>(out Weapon weapon))
         {
             weapon.currentAmmo = Random.Range(0, weaponData.magazineSize + 1);
+            weapon.SetDurability(GetStartDurability(weaponData));
         }
+    }
+
+    // GDD 3.8: a found weapon is already used.
+    private int GetStartDurability(WeaponData weaponData)
+    {
+        if (_fixedDurability >= 0) return Mathf.Min(_fixedDurability, DurabilityData.Max);
+
+        if (weaponData.durabilityData == null) return DurabilityData.Max;
+
+        return weaponData.durabilityData.GetRandomFoundDurability();
     }
 }
