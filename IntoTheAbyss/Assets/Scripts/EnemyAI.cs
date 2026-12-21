@@ -63,7 +63,8 @@ public class EnemyAI : MonoBehaviour
 
     private void UpdateChase()
     {
-        _detectedPlayers.RemoveAll(p => p == null);
+        // GDD 5.2: players are noticed within detectionRange, but only lost beyond loseRange.
+        _detectedPlayers.RemoveAll(p => p == null || Vector3.Distance(transform.position, p.transform.position) > _enemyData.loseRange);
 
         if (_detectedPlayers.Count == 0)
         {
@@ -164,23 +165,14 @@ public class EnemyAI : MonoBehaviour
     {
         if (other.TryGetComponent<PlayerInput>(out var playerInput))
         {
-            _detectedPlayers.Add(playerInput);
+            // GDD 5.2: a player who left the detection radius may still be chased (loseRange), so do not add them twice.
+            if (!_detectedPlayers.Contains(playerInput))
+            {
+                _detectedPlayers.Add(playerInput);
+            }
+
             EnterChase();
         } 
-    }
-    private void OnTriggerExit(Collider other)
-    {
-        if (other.TryGetComponent<PlayerInput>(out var playerInput))
-        {
-            _detectedPlayers.RemoveAll(p => p == null);
-            _detectedPlayers.Remove(playerInput);
-
-            if (_detectedPlayers.Count == 0)
-            {
-                EnterWander();
-            }
-            
-        }
     }
 
     private void PickNewDestination()
@@ -197,7 +189,8 @@ public class EnemyAI : MonoBehaviour
     {
         Transform best = null;
 
-        float bestDistance = _enemyData.detectionRange;
+        // GDD 5.2: players between detectionRange and loseRange are still chased.
+        float bestDistance = _enemyData.loseRange;
 
         foreach (var player in _detectedPlayers)
         {

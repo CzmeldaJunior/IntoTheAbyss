@@ -541,10 +541,10 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 ### 5.1 Enemy list
 Values from `Assets/ScriptableObjects/Enemies/`.
 
-| Enemy | HP | Speed | Damage | Attack range | Attack cooldown (s) | Detection range | Hearing range | Wander radius | Wander wait (s) | Turn speed |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Walker (melee) | 200 | 5 (2.5 when wandering) | 25 | 1.5 | 2 | 20 | 40 | 30 | 2.5 | 1 |
-| Dummy target | 100 | 0 | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| Enemy | HP | Speed | Damage | Attack range | Attack cooldown (s) | Detection range | Lose range | Hearing range | Wander radius | Wander wait (s) | Turn speed |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Walker (melee) | 200 | 5 (2.5 when wandering) | 25 | 1.5 | 2 | 20 | 22 | 40 | 30 | 2.5 | 1 |
+| Dummy target | 100 | 0 | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 Ranged enemies: [Planned]. `RangeEnemyData` exists but is empty.
 
@@ -552,7 +552,7 @@ Ranged enemies: [Planned]. `RangeEnemyData` exists but is empty.
 State machine with 3 states (`EnemyAI.cs`):
 - **Wander:** walk to a random point within `wanderRadius`, wait `wanderCooldown` seconds, repeat. Moves at half speed (`wanderMovementSpeedMultiplier`).
 - **Investigate:** walk at half speed to the place a noise was heard, wait `wanderCooldown` seconds there, then go back to wandering.
-- **Chase:** when a player enters the detection radius, run at the closest player and attack in melee range. Returns to wandering when all players leave the radius.
+- **Chase:** when a player enters the detection radius, run at the closest player and attack in melee range. The enemy keeps chasing a player until they are farther than `loseRange` (22 m for the Walker, 2 m more than its detection range), and returns to wandering when every player is that far away.
 - Detection is a sphere of `detectionRange` around the enemy: it notices players **through walls**, there is no line-of-sight check yet.
 - **Line of sight:** [Planned]. Enemies should only notice players they can see, to go with the fog of war and vision cones (see 7). Details are decided later.
 - Enemies die (are destroyed) at 0 HP.
@@ -753,3 +753,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** GDD brought in line with the project (sections 2.5, 2.6, 3.1, 3.2, 4.2, 4.3, 4.5, 5.1, 5.2, 7): full key list, guns hurt the other player too (friendly fire), "spawns as a stack" column, Walker wander values, investigate speed and wait, detection through walls and a [Planned] line-of-sight check, smallest stacks used first, build scenes and PhotoRoom. Section 2.6 moved after 2.5. No code or assets changed.
 - **2026-12-21:** Fix (section 2.2): a gamepad player's character no longer turns toward the mouse cursor until the right stick is first moved; it aims with the stick from the moment the player joins. Code: `PlayerInput.cs`.
 - **2026-12-21:** Pickup amounts (sections 3.2, 4.2): stacks on the ground hold 1 up to the item's stack size instead of 1 to 19, and weapons on the ground have a random number of rounds (empty to full) instead of an empty magazine. Code: `WorldItem.cs`.
+- **2026-12-21:** Enemies use their lose range (sections 5.1, 5.2): they notice players within 20 m but keep chasing until the player is farther than 22 m. `loseRange` is now a normal field in `EnemyData` (it was hidden and recalculated). Code: `EnemyData.cs`, `EnemyAI.cs`.

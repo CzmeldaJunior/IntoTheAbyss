@@ -14,15 +14,9 @@ public class EnemyData : ScriptableObject
     public float attackCooldown;
     public float detectionRange;
     public float investigateRange;
-    
-    [HideInInspector]
+
+    // GDD 5.2: a chasing enemy gives up only when every player is farther than this (a bit more than detectionRange).
     public float loseRange;
     public float rotationSpeed;
-
-    private void Awake()
-    {
-        loseRange = detectionRange + 2f;
-    }
-
 
 }
