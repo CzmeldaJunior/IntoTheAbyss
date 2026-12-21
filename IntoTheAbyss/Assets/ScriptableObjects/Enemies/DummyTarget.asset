@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a9ed0eb07a6404498c14634c52e0b3b, type: 3}
   m_Name: DummyTarget
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  enemyName: Dummy
+  enemyName: DummyTarget
   hp: 100
   movementSpeed: 0
   attackDamage: 0

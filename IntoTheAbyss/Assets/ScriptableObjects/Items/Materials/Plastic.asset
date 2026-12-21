@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Plastic
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemId: 
-  itemName: Plastic
+  itemName: Plastic parts
   description: Crafting material.
   icon: {fileID: 0}
   prefab: {fileID: 0}

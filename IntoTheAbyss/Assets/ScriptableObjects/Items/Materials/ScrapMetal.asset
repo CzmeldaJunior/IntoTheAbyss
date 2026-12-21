@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
   m_Name: ScrapMetal
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemId: 2
+  itemId: 
   itemName: Scrap metal
   description: Crafting material.
   icon: {fileID: -6807013845068219220, guid: 96021bcbb6edef74191caee9b66b66b9, type: 3}
