@@ -9,7 +9,7 @@
 > - **[Planned]**: agreed design, not in the code yet.
 > - **[Idea]**: under discussion, not agreed yet.
 
-_Last updated: 2026-12-17 (first version, written from the code at commit `cc542aa`)._
+_Last updated: 2026-12-21. First version written from the code at commit `cc542aa` on 2026-12-17._
 
 ---
 
@@ -69,6 +69,27 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 - **Revive prompt:** when a player who carries a CPR machine goes near the downed partner, a "Revive" prompt appears. Pressing it (Interact) starts attaching the machine.
 - A downed player can be dragged to an extraction spot or to safety, but not while a CPR machine is running on them.
 
+### 2.5 Controls [Implemented]
+Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and **UI**. Control schemes: `WASD` (keyboard + mouse) and `Gamepad`.
+
+| Action | Keyboard + mouse | Gamepad | Description |
+|---|---|---|---|
+| Join | Space | South button (A / Cross) | Join the game (see 2.1) |
+| Move | WASD | Left stick | Walk |
+| Look | Mouse | Right stick | Aim |
+| Fire | Left mouse | RT | Shoot (hold for automatic fire) |
+| Reload | R | West button (X / Square) | Reload current weapon |
+| SwitchWeapon | 1 | LB | Cycle between equipped weapons |
+| Interact | E | South button (A / Cross) | Pick up the highlighted item |
+| ToggleInventory | Tab | D-pad down | Open/close the inventory (switches to the UI action map) |
+| SwapThrowable | T | D-pad right | Select the next throwable |
+| Throw | G | RB | Press to start aiming a throwable, press again to cancel. While aiming, Look moves the landing point and Fire throws |
+| SwapConsumable | C | D-pad left | Select the next consumable |
+| UseConsumable | Q | North button (Y / Triangle) | Use the selected consumable |
+| InspectStatus | Left Alt | D-pad up | Hold to show the details of active status effects on the HUD |
+| Sprint | Left Shift | LT | Hold to sprint, see 2.6 |
+| PreviousTab, NextTab | Q, E | LB, RB | Switch between the Backpack and Status tabs while the inventory is open |
+
 ### 2.6 Stamina and sprint [Implemented]
 - Each player has their own **stamina**, 100 at most. Sprinting is the only thing that uses it. There is no dodge roll.
 - **Sprint:** hold Sprint (left Shift / LT) while moving. Sprinting is **1.5x** walk speed (10.5), and multiplies with the weapon's move speed bonus (3.7).
@@ -82,26 +103,6 @@ _Last updated: 2026-12-17 (first version, written from the code at commit `cc542
 - **Data:** the values (max stamina, sprint multiplier, drain, regen, regen delay, exhausted delay, exhausted threshold, exhausted spread multiplier) live in `Assets/ScriptableObjects/Player/Stamina.asset` (`StaminaData`), not in the scripts.
 - Code: `PlayerStamina.cs` (stamina, sprint, Exhausted), `StaminaData.cs`, `PlayerInput.cs` (Sprint input, speed), `WeaponInput.cs` (no firing while sprinting), `Weapon.cs` (Exhausted spread), `ConsumableUser.cs` and `ConsumableData.cs` (adrenaline, effect `FreeSprint`), `PlayerHUD.cs` (stamina line), `StatusEffects.cs` and `StatusEffectRow.cs` (effects without a timer).
 
-### 2.5 Controls [Implemented]
-Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and **UI**.
-
-| Action | Description |
-|---|---|
-| Move | Walk |
-| Look | Aim |
-| Fire | Shoot (hold for automatic fire) |
-| Reload | Reload current weapon |
-| SwitchWeapon | Cycle between equipped weapons |
-| Interact | Pick up the highlighted item |
-| ToggleInventory | Open/close the inventory (switches to the UI action map) |
-| SwapThrowable | Select the next throwable (T / D-pad right) |
-| Throw | Press to start aiming a throwable, press again to cancel (G / RB). While aiming, Look moves the landing point and Fire throws |
-| SwapConsumable | Select the next consumable (C / D-pad left) |
-| UseConsumable | Use the selected consumable (Q / Y) |
-| InspectStatus | Hold to show the details of active status effects on the HUD (left Alt / D-pad up) |
-| Sprint | Hold to sprint (left Shift / LT), see 2.6 |
-| PreviousTab, NextTab | Switch between the Backpack and Status tabs while the inventory is open (Q and E / LB and RB) |
-
 ---
 
 ## 3. Weapons [Implemented]
@@ -113,12 +114,14 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
 - Visuals: bullet trail (a shot that hits nothing ends its trail at the weapon's `range`), bullet hole decal (10 s), impact particles.
 - Every shot emits **noise** (see 5.3). A suppressor makes it quieter (see 3.7).
+- **Friendly fire:** shots hurt the other player too, not only enemies (anything with health that the ray hits takes damage). Explosions and molotov fire do as well (see 4.7).
 - Code: `Weapon.cs`, `WeaponController.cs`, `WeaponInput.cs`. Weapon types with special shooting inherit from `Weapon` (see 3.5).
 
 ### 3.2 Reloading and ammo
 - Reload takes `reloadTime` seconds and pulls ammo of the weapon's ammo type from the inventory.
 - With no matching ammo in the inventory, reloading shows the "out of ammo" indicator instead.
 - Ammo left in a magazine is remembered when the weapon is unequipped, stored or picked up again.
+- Reloading takes ammo from the **smallest stacks first**.
 
 ### 3.3 Weapon slots
 - **2 weapon slots.** Picked-up weapons go to a free weapon slot, otherwise to the backpack.
@@ -322,30 +325,30 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Artifact | [Planned]: rare legendary items, e.g. the Balance matrix used to calibrate weapons (see 3.9, 4.11) |
 
 ### 4.2 Item list
-| Item | Type | Stack size | Notes |
-|---|---|---|---|
-| Light ammo | Ammo | 50 | Pistols, MP7 |
-| Medium ammo | Ammo | 30 | Rifles |
-| Heavy ammo | Ammo | 20 | Not used by any weapon yet |
-| Shotgun shells | Ammo | 20 | Shotguns (Benelli M4). Pickup is an open box of shells |
-| Bandage | Consumable | 5 | [Planned] Heals 2 HP per second for 10 s (20 HP in total), 2 s to use |
-| Sterile bandage | Consumable | 5 | [Planned] Heals 10 HP per second for 5 s (50 HP in total), 2 s to use |
-| Basic medkit (HealKit) | Consumable | 4* (6) | +25 HP, 4 s* (2 s) to use |
-| Advanced medkit (Medkit) | Consumable | 2* (4) | +100 HP* (75), 5 s* (4 s) to use |
-| Chemicals | Material | 50* (20) | |
-| Cloth | Material | 50* (20) | |
-| Electronic components | Material | 10 | |
-| Plastic parts (was Plastic) | Material | 50* (40) | Renamed* |
-| Scrap metal | Material | 50* (30) | |
-| New materials | Material | See 4.4 | [Planned] |
-| Balance matrix | Artifact | 1 | [Planned] See 4.11 |
-| Adrenaline shot | Consumable | 5* (3) | Sprinting costs no stamina for 8 s, and stamina refills to full (see 2.6). No speed boost. 1 s to use |
-| CPR machine | Consumable | 1 | [Partial] Item, model and pickup exist; reviving needs downed players (2.4). 3 s to attach, then runs on its own for 10 s (see 4.5). Inventory only, not in the quick-use slot |
-| Frag grenade | Throwable | 3 | 80 damage in a 4 m radius, 3 s fuse, heard 2x as far as a gunshot |
-| Noise-maker | Throwable | 3 | After 1 s, a gunshot-loud noise every 1 s for 6 s where it lies |
-| Molotov | Throwable | 3 | Breaks on impact: fire with a 2.5 m radius, 10 damage per second (ticks every 0.5 s) for 6 s |
+| Item | Type | Stack size | Spawns as a stack | Notes |
+|---|---|---|---|---|
+| Light ammo | Ammo | 50 | Yes | Pistols, MP7 |
+| Medium ammo | Ammo | 30 | Yes | Rifles |
+| Heavy ammo | Ammo | 20 | Yes | Not used by any weapon yet |
+| Shotgun shells | Ammo | 20 | Yes | Shotguns (Benelli M4). Pickup is an open box of shells |
+| Bandage | Consumable | 5 | Not decided | [Planned] Heals 2 HP per second for 10 s (20 HP in total), 2 s to use |
+| Sterile bandage | Consumable | 5 | Not decided | [Planned] Heals 10 HP per second for 5 s (50 HP in total), 2 s to use |
+| Basic medkit (HealKit) | Consumable | 4* (6) | Yes | +25 HP, 4 s* (2 s) to use |
+| Advanced medkit (Medkit) | Consumable | 2* (4) | Yes | +100 HP* (75), 5 s* (4 s) to use |
+| Chemicals | Material | 50* (20) | Yes | |
+| Cloth | Material | 50* (20) | Yes | |
+| Electronic components | Material | 10 | Yes | |
+| Plastic parts (was Plastic) | Material | 50* (40) | Yes | Renamed* |
+| Scrap metal | Material | 50* (30) | Yes | |
+| New materials | Material | See 4.4 | Not decided | [Planned] |
+| Balance matrix | Artifact | 1 | No | [Planned] See 4.11 |
+| Adrenaline shot | Consumable | 5* (3) | Yes | Sprinting costs no stamina for 8 s, and stamina refills to full (see 2.6). No speed boost. 1 s to use |
+| CPR machine | Consumable | 1 | No | [Partial] Item, model and pickup exist; reviving needs downed players (2.4). 3 s to attach, then runs on its own for 10 s (see 4.5). Inventory only, not in the quick-use slot |
+| Frag grenade | Throwable | 3 | No | 80 damage in a 4 m radius, 3 s fuse, heard 2x as far as a gunshot |
+| Noise-maker | Throwable | 3 | No | After 1 s, a gunshot-loud noise every 1 s for 6 s where it lies |
+| Molotov | Throwable | 3 | No | Breaks on impact: fire with a 2.5 m radius, 10 damage per second (ticks every 0.5 s) for 6 s |
 
-Stackable world pickups spawn with a random amount of 1 to 19.
+"Spawns as a stack" is `canSpawnMultiple` on the item asset. Those pickups spawn with a random amount of 1 to 19; every other pickup (also weapons and attachments) holds one item.
 
 \* [Planned] value change, decided 2026-12-21. The item assets still have the old value, shown in brackets, until the change is implemented.
 
@@ -357,6 +360,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 - Attachments are fitted to weapons here too (see 3.7).
 - The HUD shows the selected quick-use items (see 4.8 and 6.1). How the inventory looks: see 6.2.
 - If the backpack is full, the leftover amount stays on the ground.
+- Using a consumable or throwable takes it from the **smallest stack first**.
 - No dropping items yet.
 - Code: `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `HotbarUI.cs`, `AmmoManager.cs`.
 
@@ -401,7 +405,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - **Completion:** the player gets up with 30 HP and the machine is used up.
   - **Both down:** a machine that is already running keeps going, so it can still save the run.
   - **Stack size:** 1, because it is bulky and powerful.
-- Stack sizes are configured later.
+- Some stack sizes will be configured later.
 - **How it works now:**
   - Press UseConsumable to use the consumable selected in the quick-use slot. A progress circle fills while using: the same circle arrow as reloading, with a medical cross inside.
   - While using, the player **can move** but **cannot shoot**.
@@ -418,7 +422,7 @@ Stackable world pickups spawn with a random amount of 1 to 19.
   - Values (`effect`, `useTime`, `healthAdd`, `staminaAdd`, `effectDuration`) live in the `ConsumableData` assets.
   - **Adrenaline model:** a low-poly auto-injector pen (made in Blender, 504 triangles, `Assets/Models/Adrenaline/`): light grey body, dark collar and clip, blue button, amber liquid window, orange band. The pickup `Adrenaline.prefab` is a standalone single object like the throwable pickups (mesh on the root, scale 4, about 0.6 m long) and lies on the ground with the window facing up.
   - **Adrenaline inventory icon:** a render of the same model: `Assets/UI/InventorySprites/Adrenaline.png`, set as `icon` in `Adrenaline.asset`. It is shown in the inventory and the consumable quick-use slot.
-- Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `ApplySpeedBoost`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `StatusEffects.cs` (adrenaline on the HUD, see 6.3).
+- Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `StatusEffects.cs` (adrenaline on the HUD, see 6.3).
 
 ### 4.6 Picking up [Implemented]
 - The closest item within the interaction radius is highlighted with an outline.
@@ -536,18 +540,20 @@ Stackable world pickups spawn with a random amount of 1 to 19.
 ### 5.1 Enemy list
 Values from `Assets/ScriptableObjects/Enemies/`.
 
-| Enemy | HP | Speed | Damage | Attack range | Attack cooldown (s) | Detection range | Hearing range |
-|---|---|---|---|---|---|---|---|
-| Walker (melee) | 200 | 5 (2.5 when wandering) | 25 | 1.5 | 2 | 20 | 40 |
-| Dummy target | 100 | 0 | 0 | n/a | n/a | n/a | n/a |
+| Enemy | HP | Speed | Damage | Attack range | Attack cooldown (s) | Detection range | Hearing range | Wander radius | Wander wait (s) | Turn speed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Walker (melee) | 200 | 5 (2.5 when wandering) | 25 | 1.5 | 2 | 20 | 40 | 30 | 2.5 | 1 |
+| Dummy target | 100 | 0 | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 Ranged enemies: [Planned]. `RangeEnemyData` exists but is empty.
 
 ### 5.2 Enemy behaviour [Implemented]
 State machine with 3 states (`EnemyAI.cs`):
-- **Wander:** walk to a random point within `wanderRadius`, wait `wanderCooldown` seconds, repeat. Moves at half speed.
-- **Investigate:** walk to the place a noise was heard, wait, then go back to wandering.
+- **Wander:** walk to a random point within `wanderRadius`, wait `wanderCooldown` seconds, repeat. Moves at half speed (`wanderMovementSpeedMultiplier`).
+- **Investigate:** walk at half speed to the place a noise was heard, wait `wanderCooldown` seconds there, then go back to wandering.
 - **Chase:** when a player enters the detection radius, run at the closest player and attack in melee range. Returns to wandering when all players leave the radius.
+- Detection is a sphere of `detectionRange` around the enemy: it notices players **through walls**, there is no line-of-sight check yet.
+- **Line of sight:** [Planned]. Enemies should only notice players they can see, to go with the fog of war and vision cones (see 7). Details are decided later.
 - Enemies die (are destroyed) at 0 HP.
 - Loot drops: [Planned]. What an enemy drops depends on its type.
 
@@ -622,7 +628,8 @@ State machine with 3 states (`EnemyAI.cs`):
 
 ## 7. World and levels [Partial]
 - `TestingArea` scene is the current playground (NavMesh baked for enemies).
-- `SampleScene` is the only scene in the build settings.
+- Build settings: `MainMenu` (opens first, see 6.4) and `TestingArea`. `SampleScene` is in the list but disabled.
+- `PhotoRoom` is a scene for rendering item icons and model previews; it is not part of the game.
 - No real levels, level progression or win condition yet.
 - **Setting:** underground structures, dark, with a fog-of-war shader using vision cones.
 
@@ -742,3 +749,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Item rarity colours implemented (sections 3.4, 4.4, 4.8, 4.9, 6.1, 6.2, 6.5): every item in the game has its rarity, inventory slots and the HUD quick-use slots show the rarity colour, the pickup tooltip shows the rarity in colour before the type and no longer shows the description. Colours in `RarityColors.asset`. Test weapons TestGun and TestRifle deleted.
 - **2026-12-21:** Rarity on slots (sections 4.8, 4.9, 6.1, 6.2): instead of colouring the whole slot background, inventory and quick-use slots show a small triangle in the rarity colour in their bottom right corner. The pickup tooltip is unchanged.
 - **2026-12-21:** Added as [Planned] (sections 4.2, 4.4, 4.5, 4.9, 4.11): bandage and sterile bandage (heal over time), ten new materials with rarity, stack size and use, Plastic renamed to Plastic parts, new stack sizes (materials 50, adrenaline 5, medkits 4 and 2), basic medkit 4 s and rare, advanced medkit 100 HP, 5 s and epic, usable items may now be common, artifacts table with the Balance matrix (stack 1). No code or assets changed yet.
+- **2026-12-21:** GDD brought in line with the project (sections 2.5, 2.6, 3.1, 3.2, 4.2, 4.3, 4.5, 5.1, 5.2, 7): full key list, guns hurt the other player too (friendly fire), "spawns as a stack" column, Walker wander values, investigate speed and wait, detection through walls and a [Planned] line-of-sight check, smallest stacks used first, build scenes and PhotoRoom. Section 2.6 moved after 2.5. No code or assets changed.
