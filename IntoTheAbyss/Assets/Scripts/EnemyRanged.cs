@@ -32,7 +32,7 @@ public class EnemyRanged : EnemyBase, IAttacker
         Vector3 direction = (GetCenter(target) - _firePoint.position).normalized;
 
         AcidProjectile projectile = Instantiate(_rangeData.projectilePrefab, _firePoint.position, Quaternion.LookRotation(direction));
-        projectile.Launch(direction, _rangeData.projectileSpeed, _attackDamage);
+        projectile.Launch(direction, _rangeData);
     }
 
     // Walls and other objects block the line. Enemies and players do not.

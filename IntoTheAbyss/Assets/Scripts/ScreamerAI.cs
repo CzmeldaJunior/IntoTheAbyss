@@ -70,7 +70,6 @@ public class ScreamerAI : EnemyAI
         base.EnterWander();
 
         _windupVisual.localScale = _visualStartScale;
-        _agent.isStopped = false;
     }
 
     private void Scream()

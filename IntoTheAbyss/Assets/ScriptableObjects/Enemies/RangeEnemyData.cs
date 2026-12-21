@@ -13,4 +13,10 @@ public class RangeEnemyData : EnemyData
 
     // Closer than this, the enemy backs away.
     public float retreatDistance;
+
+    // GDD 6.3: a hit also poisons the player.
+    [Header("Poison")]
+    public StatusEffectData poisonEffect;
+    public float poisonDamagePerSecond;
+    public float poisonDuration;
 }

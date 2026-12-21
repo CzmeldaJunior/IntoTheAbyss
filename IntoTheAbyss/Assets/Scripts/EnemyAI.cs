@@ -168,6 +168,9 @@ public class EnemyAI : MonoBehaviour
         _state = State.Wander;
 
         _waitTimer = 0f;
+
+        // GDD 5.2: it stood still to attack, and must walk again when that player is gone.
+        _agent.isStopped = false;
     }
 
     private void OnNoiseHeard(Vector3 noisePosition, float loudness)
@@ -230,6 +233,11 @@ public class EnemyAI : MonoBehaviour
     protected void FacePlayer(Transform target)
     {
         Vector3 direction = target.position - transform.position;
+
+        // Taller enemies (Brute, Screamer) must not lean towards the player.
+        direction.y = 0f;
+
+        if (direction == Vector3.zero) return;
 
         Quaternion look = Quaternion.LookRotation(direction);
 

@@ -414,7 +414,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 - **How it works now:**
   - Press UseConsumable to use the consumable selected in the quick-use slot. A progress circle fills while using: the same circle arrow as reloading, with a medical cross inside.
   - While using, the player **can move** but **cannot shoot**.
-  - Taking any damage cancels the use; nothing is used up. One item is taken from the backpack only when the use finishes.
+  - Taking any damage except poison (see 6.3) cancels the use; nothing is used up. One item is taken from the backpack only when the use finishes.
   - Medkits heal by `healthAdd`, up to max HP. A medkit cannot be used at full health.
   - **Medkit models:** stylized low-poly, made in Blender, both olive green with an orange zip pull or cords and no lettering. They lie on the ground with the symbol facing up and differ in size, shape and symbol. Pickups are single objects (mesh on the root, scale 4).
     - Basic medkit: small zip pouch with a white cross, about 0.65 m wide, 1,416 triangles (`Assets/Models/BasicMedkit/`, pickup `BasicMedkit.prefab`).
@@ -548,12 +548,14 @@ Values from `Assets/ScriptableObjects/Enemies/`.
 | Enemy | HP | Speed | Damage | Attack range | Attack cooldown (s) | Detection range | Lose range | Hearing range | Wander radius | Wander wait (s) | Turn speed |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Walker (melee) | 200 | 5 (2.5 when wandering) | 25 | 1.5 | 2 | 20 | 22 | 40 | 30 | 2.5 | 1 |
-| Runner (melee) | 75 | 9 (4.5 when wandering) | 10 | 1.5 | 1 | 20 | 22 | 40 | 30 | 2.5 | 8 |
+| Runner (melee) | 150 | 9 (4.5 when wandering) | 10 | 1.5 | 1 | 20 | 22 | 40 | 30 | 2.5 | 8 |
 | Spitter (ranged) | 120 | 4 (2 when wandering) | 15 | 12 | 2.5 | 20 | 22 | 40 | 30 | 2.5 | 8 |
 | Screamer (no attack) | 100 | 6 (3 when wandering) | 0 | n/a | n/a | 20 | 22 | 40 | 30 | 2.5 | 8 |
+| Brute (melee) | 800 | 3.5 (1.75 when wandering) | 30 (charge 50) | 2.5 | 2.5 | 20 | 22 | 40 | 30 | 2.5 | 8 |
+| Bloater (bursts) | 150 | 3 (1.5 when wandering) | 40 (burst) | n/a | n/a | 20 | 22 | 40 | 30 | 2.5 | 8 |
 | Dummy target | 100 | 0 | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
-What the Runner, Spitter and Screamer do is in 5.4. All their numbers are starting points to tune in playtests.
+What the Runner, Spitter, Screamer, Brute and Bloater do is in 5.4. All their numbers are starting points to tune in playtests.
 
 ### 5.2 Enemy behaviour [Implemented]
 State machine with 3 states (`EnemyAI.cs`):
@@ -571,21 +573,29 @@ State machine with 3 states (`EnemyAI.cs`):
 - **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor, the frag grenade 2, the molotov breaking 1 (see 4.7).
 - Code: `NoiseSystem.cs`.
 
-### 5.4 Runner, Spitter and Screamer [Implemented]
-All three wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. They use simple placeholder shapes until they get models.
+### 5.4 Runner, Spitter, Screamer, Brute and Bloater [Implemented]
+All five wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. They use simple placeholder shapes until they get models.
 
-- **Runner:** chases and attacks like the Walker, but weaker and much faster. Its speed (9) is above walking (7) and below sprinting (10.5), so getting away from it costs stamina. It is placed in packs of about 3; there is no extra pack logic, the pack notices a player together because its members stand close to each other.
+- **Runner:** chases and attacks like the Walker, with less health and damage but much faster. It is as tall as the Walker (2 m). Its speed (9) is above walking (7) and below sprinting (10.5), so getting away from it costs stamina. It is placed in packs of about 3; there is no extra pack logic, the pack notices a player together because its members stand close to each other.
 - **Spitter:** comes to about 10 m from the closest player (`preferredDistance`), backs away when the player is closer than 7 m (`retreatDistance`), and keeps facing the player.
   - Spits acid when the player is within its attack range (12 m) and nothing solid is in the way. Without a clear line it walks closer.
-  - The acid flies straight at 10 m/s (`projectileSpeed`), aimed at where the player is when it spits, so it can be sidestepped. It damages the first player it hits, passes through other enemies without hurting them, and ends on walls.
-- **Screamer:** does not attack. When it notices a player it stops and winds up for 1.5 s (`screamWindup`), then screams once with loudness 2 (`screamLoudness`), so enemies with the normal hearing range of 40 m hear it from 80 m and come to investigate (5.3).
+  - The acid flies straight at 16 m/s (`projectileSpeed`), aimed at where the player is when it spits, so it can be sidestepped. It damages and poisons the first player it hits (see Poison in 6.3), passes through other enemies without hurting them, and ends on walls.
+- **Screamer:** does not attack. When it notices a player it stops and winds up for 3 s (`screamWindup`), then screams once with loudness 2 (`screamLoudness`), so enemies with the normal hearing range of 40 m hear it from 80 m and come to investigate (5.3).
   - Killing it during the windup, or getting out of its lose range, prevents the scream.
   - After the scream it runs away from the closest player. Once it has lost every player it wanders again, and it can scream again the next time it notices one.
   - Placeholder warning: its mouth grows during the windup.
+- **Brute:** a slow tank, about 3 m tall. Up close it punches for 30 like the Walker attacks, only slower.
+  - **Charge:** when the closest player is 5 to 12 m away (`chargeMinRange`, `chargeMaxRange`) with a straight walkable path between them, it stops and winds up for 1 s (`chargeWindup`) while turning to the player. Then it charges in a straight line at 12 m/s for up to 15 m. The direction is fixed when the charge starts, so it can be sidestepped.
+  - The charge deals 50 (`chargeDamage`) to each player it runs into, once per charge, and carries on. It does not hurt other enemies.
+  - Running into a wall (the edge of the NavMesh) stops it and stuns it for 2 s (`stunTime`). It can charge again 6 s after the charge or the stun ends.
+  - Placeholder warning: its head grows during the windup.
+- **Bloater:** a slow, round enemy that bursts. When a player is within 2 m (`swellRange`) it stops, swells for 0.5 s and bursts, even if the player gets away in the meantime. It also bursts at once when it is killed.
+  - The burst deals 40 to every player and enemy within 3 m (`burstRadius`), walls do not block it (like the frag grenade), and it is as loud as a gunshot. One Bloater can set off another.
+  - Placeholder visuals: its body grows while it swells, and the burst is a short green sphere the size of the blast.
 - Like the Walker, they notice players through walls until line of sight is added (5.2). Only the Spitter's attack needs a clear line.
 - Loot drops for them: [Planned] (see 5.2).
-- Data: `Runner.asset` (`MeleeEnemyData`), `Spitter.asset` (`RangeEnemyData`), `Screamer.asset` (`ScreamerData`) in `Assets/ScriptableObjects/Enemies/`. Prefabs: `Assets/Prefabs/Enemies/`.
-- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Runner), `SpitterAI.cs`, `EnemyRanged.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`.
+- Data: `Runner.asset` (`MeleeEnemyData`), `Spitter.asset` (`RangeEnemyData`), `Screamer.asset` (`ScreamerData`), `Brute.asset` (`BruteData`), `Bloater.asset` (`BloaterData`) in `Assets/ScriptableObjects/Enemies/`. Prefabs: `Assets/Prefabs/Enemies/`.
+- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Runner), `SpitterAI.cs`, `EnemyRanged.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`, `BruteAI.cs` (with `EnemyMelee.cs` for the punch), `BloaterAI.cs`, `EnemyBloater.cs`.
 
 ---
 
@@ -625,6 +635,9 @@ All three wander, investigate noises and notice players like the Walker (5.2). T
 - The time of a harmful effect turns red in its last 5 seconds.
 - **Effects now:** adrenaline (blue), see 4.5. Using another shot restarts its time.
 - **Exhausted:** harmful (red), shown while the player cannot sprint after running out of stamina (see 2.6). It has no fixed time; the ring fills as stamina gets back to 30%, and the detailed row shows no time. Asset: `ExhaustedEffect.asset`, icon `Assets/UI/Icons/Exhausted.png`.
+- **Poison:** harmful (green). A Spitter's acid (see 5.4) poisons the player it hits: 4 HP per second for 5 s, 20 HP in total. Being hit again restarts its time and does not stack. It can kill.
+  - Poison does not interrupt using a consumable, unlike all other damage (see 4.5), so a poisoned player can still heal. The acid hit itself does interrupt it. Medkits do not cure poison.
+  - The damage and time are set on the enemy (`poisonDamagePerSecond`, `poisonDuration` in `Spitter.asset`). Asset: `PoisonEffect.asset`, icon `Assets/UI/Icons/Poison.png` (a skull with bubbles). Code: `PlayerPoison.cs` on both player prefabs.
 - Data: one `StatusEffectData` asset per effect in `Assets/ScriptableObjects/StatusEffects/` (name, description, icon, colour, harmful or not). Rows: `Assets/UI/StatusRing.prefab`, `StatusRow.prefab`.
 - Code: `StatusEffects.cs`, `StatusEffectData.cs`, `StatusEffectList.cs`, `StatusEffectRow.cs`.
 
@@ -783,3 +796,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Crafting material models (sections 4.2, 4.4): ten new material items (duct tape, light, medium and heavy gun parts, battery, disinfectant, mechanical components, steel spring, explosive substance, processor) with models and pickups, spawning as stacks; new models for the Scrap metal, Plastic parts and Electronic components pickups. No inventory icons yet, nothing uses the materials yet. Not playtested yet.
 - **2026-12-21:** Crafting material inventory icons (sections 4.2, 4.4): icons for the ten new materials, Plastic parts and Electronic components, and a new Scrap metal icon that matches its new model. The `prefab` field of Plastic parts and Electronic components is filled in.
 - **2026-12-21:** Three new enemies (sections 5.1, 5.4): Runner, Spitter and Screamer, with placeholder shapes and test instances in `TestingArea`. `EnemyAI` lets enemy types override the chase; the Walker is unchanged. Not playtested yet.
+- **2026-12-22:** Brute and Bloater added (5.1, 5.4), new status effect Poison from the Spitter's acid (4.5, 6.3). Runner 75 -> 150 HP and as tall as the Walker, Spitter acid 10 -> 16 m/s, Screamer windup 1.5 -> 3 s. Fixes: enemies walk again after killing a player, and the Walker stops 1 m from the player instead of 2 m, so its attack (1.5 m) reaches. Not playtested yet.

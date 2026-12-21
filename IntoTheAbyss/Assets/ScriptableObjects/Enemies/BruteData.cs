@@ -1,0 +1,25 @@
+using UnityEngine;
+
+// GDD 5.4: Brute, a slow tank that punches up close and charges from farther away.
+[CreateAssetMenu(fileName = "BruteData", menuName = "Scriptable Objects/BruteData")]
+public class BruteData : MeleeEnemyData
+{
+    [Header("Charge")]
+    // It charges only when the player is between these distances.
+    public float chargeMinRange;
+    public float chargeMaxRange;
+
+    public float chargeWindup;
+    public float chargeSpeed;
+    public float chargeDistance;
+    public float chargeDamage;
+
+    // Players this close to its centre are hit by the charge.
+    public float chargeHitRadius;
+
+    // Counted from the end of the previous charge.
+    public float chargeCooldown;
+
+    [Header("Stun after hitting a wall")]
+    public float stunTime;
+}

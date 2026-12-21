@@ -58,6 +58,5 @@ public class SpitterAI : EnemyAI
         base.EnterWander();
 
         _agent.updateRotation = true;
-        _agent.isStopped = false;
     }
 }

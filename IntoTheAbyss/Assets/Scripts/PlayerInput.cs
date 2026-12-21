@@ -47,7 +47,7 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
     /*---Consumables (GDD 4.5)---*/
 
-    // Fired every time the player takes damage (interrupts using a consumable).
+    // Fired every time the player takes damage, except from poison (interrupts using a consumable).
     public event Action OnDamaged;
 
     // GDD 3.7: the weapon in hand can change the move speed (horizontal grip).
@@ -226,11 +226,22 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
     public void TakeDamage(float damageToTake)
     {
+        OnDamaged?.Invoke();
+
+        LoseHealth(damageToTake);
+    }
+
+    // GDD 6.3: poison does not interrupt using a consumable, so a poisoned player can still heal.
+    public void TakePoisonDamage(float damageToTake)
+    {
+        LoseHealth(damageToTake);
+    }
+
+    private void LoseHealth(float damageToTake)
+    {
         _currentHp -= damageToTake;
 
         OnHealthChanged?.Invoke();
-
-        OnDamaged?.Invoke();
 
         if (_currentHp <= 0)
         {
