@@ -153,7 +153,7 @@ Notes: the Benelli M4, TOZ-34 and AA-12 are shotguns: damage is **per pellet**, 
 - **C14 Timberwolf:** sniper rifle, the only weapon that uses heavy ammo. One hit kills a Walker (200 HP). The bolt action is only the long delay between shots, there is no bolt animation.
 - **TOZ-34:** double-barrelled shotgun: two quick shots, then a reload.
 - **AA-12:** very fast automatic shotgun with short range and the widest spread, epic rarity. It has a 20-round drum.
-- **Models of these seven weapons:** in `Assets/Models/<Name>/`, black metal and polymer, only the AKM keeps its wood. Their shared materials are in `Assets/Models/Weapons/Materials/` (`GunBlack`, `GunPolymer`, `GunSteel`, `GunWood`). Scopes, spare magazines and loose rounds were removed. Prefabs: `Assets/Prefabs/Weapons/`, built like the older weapons (separate parts under `Model`, because attachments hide some of them). Authors: see 8.
+- **Models of these seven weapons:** in `Assets/Models/<Name>/`, black metal and polymer, only the AKM and TOZ-34 have wooden parts. Their shared materials are in `Assets/Models/Weapons/Materials/` (`GunBlack`, `GunPolymer`, `GunSteel`, `GunWood`). Scopes, spare magazines and loose rounds were removed. Prefabs: `Assets/Prefabs/Weapons/`, built like the older weapons (separate parts under `Model`, because attachments hide some of them). Authors: see 8.
 
 ### 3.5 Shotguns [Implemented]
 - A shotgun shot fires several **pellets** at once (`pelletCount`, 8 on all three shotguns). Each pellet is its own hitscan ray with its own random spread (same spread rules as 3.1) and deals the weapon's full `damage`.
