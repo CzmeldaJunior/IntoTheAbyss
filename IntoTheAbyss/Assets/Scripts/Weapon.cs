@@ -45,7 +45,7 @@ public class Weapon : MonoBehaviour
     private float _bloomAfterShot;
     private float _bloomRecoveryStart;
 
-    // GDD 5.3: loudness of a shot, 1 without a suppressor.
+    // GDD 5.3: loudness of a shot, 1 for a normal weapon without a suppressor.
     private float _noiseLoudness = 1f;
 
     // GDD 3.7: multiplies the player's speed while this weapon is in hand.
@@ -120,6 +120,8 @@ public class Weapon : MonoBehaviour
         _maxBloom = Mathf.Max(0f, _weaponData.maxSpread - _weaponData.spread);
         _bloomRecoveryDelay = _weaponData.bloomRecoveryDelay;
         _bloomRecovery = _weaponData.bloomRecovery;
+
+        _noiseLoudness = _weaponData.noiseLoudness;
     }
 
     // GDD 3.7: connects the weapon to its inventory item, which holds its ammo and attachments.
@@ -147,7 +149,7 @@ public class Weapon : MonoBehaviour
         _bloomPerShot = _weaponData.bloomPerShot * (1f + _item.SumBonus(attachment => attachment.bloomPerShotBonus));
         _bloomRecovery = _weaponData.bloomRecovery * (1f + _item.SumBonus(attachment => attachment.bloomRecoveryBonus));
 
-        _noiseLoudness = 1f + _item.SumBonus(attachment => attachment.noiseBonus);
+        _noiseLoudness = _weaponData.noiseLoudness * (1f + _item.SumBonus(attachment => attachment.noiseBonus));
         MoveSpeedMultiplier = 1f + _item.SumBonus(attachment => attachment.moveSpeedBonus);
         _laserRange = _range * _item.SumBonus(attachment => attachment.laserLength);
 

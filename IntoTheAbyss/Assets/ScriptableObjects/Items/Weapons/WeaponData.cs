@@ -19,6 +19,10 @@ public class WeaponData : ItemData
     [Range(0f, 1f)]
     public float spread;
 
+    // GDD 5.3: loudness of a shot, 1 = normal gunshot. Lower for weapons with a built-in suppressor.
+    [Min(0f)]
+    public float noiseLoudness = 1f;
+
     [Header("--BLOOM (GDD 3.6)--")]
 
     // Spread added by every shot, on top of 'spread' (the spread of the first shot).
