@@ -609,7 +609,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Code: `NoiseSystem.cs`.
 
 ### 5.4 Runner, Spitter, Screamer, Brute and Bloater [Implemented]
-All five wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. The Brute has its own model; the others use simple placeholder shapes until they get theirs.
+All five wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. The Brute and the Screamer have their own models; the others use simple placeholder shapes until they get theirs.
 
 - **Runner:** chases and attacks like the Walker, with less health and damage but much faster. It is as tall as the Walker (2 m). Its speed (9) is above walking (7) and below sprinting (10.5), so getting away from it costs stamina. It is placed in packs of about 3; there is no extra pack logic, the pack notices a player together because its members stand close to each other.
 - **Spitter:** comes to about 10 m from the closest player (`preferredDistance`), backs away when the player is closer than 7 m (`retreatDistance`), and keeps facing the player.
@@ -617,8 +617,15 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
   - The acid flies straight at 16 m/s (`projectileSpeed`), aimed at where the player is when it spits, so it can be sidestepped. It damages and poisons the first player it hits (see Poison in 6.3), passes through other enemies without hurting them, and ends on walls.
 - **Screamer:** does not attack. When it notices a player it stops and winds up for 3 s (`screamWindup`), then screams once with loudness 2 (`screamLoudness`), so enemies with the normal hearing range of 40 m hear it from 80 m and come to investigate (5.3).
   - Killing it during the windup, or getting out of its lose range, prevents the scream.
+  - The noise goes out at the start of the scream. It then stands still for 1.2 s with its mask open (`screamDuration`), even if the player is already gone.
   - After the scream it runs away from the closest player. Once it has lost every player it wanders again, and it can scream again the next time it notices one.
-  - Placeholder warning: its mouth grows during the windup.
+  - Warning: during the windup it crouches, lowers its head and shakes harder and harder, while its chest speaker, eyes and other glowing parts get up to six times brighter. Its mask starts to crack open at the end. Then its head snaps up and the mask splits in two for the scream.
+  - **Death:** its legs give way and it drops to the ground, and the glow goes out. The body stays for 3 s (`corpseTime`), then disappears. It does not block players or bullets.
+  - **Look:** flesh and steel, like the Brute. A thin, hunched body on four long steel blades, a spiked back, a glowing yellow speaker in its chest, and a white mask with black eye sockets on a long neck. Under the mask is a glowing red throat with teeth, visible only when the mask is open.
+  - **Model:** low-poly, made in Blender, 7,504 triangles, about 3.3 m to the top of the mask, with a 22-bone skeleton (`Assets/Models/Screamer/Screamer.fbx`). Each half of the mask has its own bone. Nine URP/Lit materials in `Assets/Models/Screamer/Materials/`.
+  - **Hitbox:** 15 low-poly pieces on the bones, like the Brute's (`Assets/Models/Screamer/ScreamerCage.fbx`, 742 triangles): head with mask, neck, chest, belly, hips, and on each side the two parts of the front leg and the three parts of the back leg. Because it is so thin, the pieces are 5 to 9 cm bigger than the model. The spikes and hoses do not count. Every part takes the same damage. It also blocks players.
+  - Its NavMeshAgent radius is 0.7 m, so other enemies keep more distance from it. It uses the same NavMesh as all enemies, so it fits through the same gaps, and its legs can poke into walls it walks along.
+  - **Animations:** idle, walk, run, windup, scream and death (`Assets/Models/Screamer/Screamer_Animations.fbx`, played by `Screamer.controller`). They are made for its current numbers (walk 3 m/s, run 6 m/s, 3 s windup, 1.2 s scream), so big changes to those need the clips adjusted.
 - **Brute:** a slow tank, about 3 m tall. Up close it punches for 30, slower than the Walker.
   - **Punch:** the fist lands 0.4 s after the punch starts (`punchHitDelay`). A player who is out of its reach (2.5 m) by then is not hit. It stands still until the fist lands.
   - **Charge:** when the closest player is 5 to 12 m away (`chargeMinRange`, `chargeMaxRange`) with a straight walkable path between them, it stops and winds up for 1 s (`chargeWindup`) while turning to the player. Then it charges in a straight line at 12 m/s for up to 15 m. The direction is fixed when the charge starts, so it can be sidestepped.
@@ -636,7 +643,7 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
 - Like the Walker, they notice players through walls until line of sight is added (5.2). Only the Spitter's attack needs a clear line.
 - Loot drops for them: [Planned] (see 5.2).
 - Data: `Runner.asset` (`MeleeEnemyData`), `Spitter.asset` (`RangeEnemyData`), `Screamer.asset` (`ScreamerData`), `Brute.asset` (`BruteData`), `Bloater.asset` (`BloaterData`) in `Assets/ScriptableObjects/Enemies/`. Prefabs: `Assets/Prefabs/Enemies/`.
-- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Runner), `SpitterAI.cs`, `EnemyRanged.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`, `BruteAI.cs`, `EnemyBrute.cs` (punch and death, extends `EnemyMelee.cs`), `BruteAnimator.cs`, `BloaterAI.cs`, `EnemyBloater.cs`.
+- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Runner), `SpitterAI.cs`, `EnemyRanged.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`, `EnemyScreamer.cs` (death), `ScreamerAnimator.cs`, `BruteAI.cs`, `EnemyBrute.cs` (punch and death, extends `EnemyMelee.cs`), `BruteAnimator.cs`, `BloaterAI.cs`, `EnemyBloater.cs`.
 
 ---
 
@@ -843,3 +850,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Seven new weapons (sections 3.4 to 3.7, 4.2, 4.4, 4.9, 5.3, 8): MP5, AR-15, AKM, AS Val, C14 Timberwolf, TOZ-34 and AA-12, with models, data, prefabs, icons, attachment mounts and test pickups in `TestingArea`. Heavy ammo is now used by the C14. New `noiseLoudness` in `WeaponData` for the AS Val's built-in suppressor. Code: `WeaponData.cs`, `Weapon.cs`. Not playtested yet.
 - **2026-12-22:** Brute model (section 5.4): rigged flesh and steel model in the Brute prefab instead of the placeholder shapes. No animations yet and no change to how it plays.
 - **2026-12-22:** Brute animations and detailed hitbox (section 5.4): eight animations, a hitbox of 17 pieces that follows the limbs instead of the capsule, the punch lands after 0.4 s, the body stays for 3 s, and the glow flares during the charge windup. Bullets now also damage a target whose colliders are on its child objects (`Weapon.cs`). Not playtested yet.
+- **2026-12-23:** Screamer model, animations and hitbox (section 5.4): rigged flesh and steel model with a mask that splits open for the scream, six animations, a hitbox of 15 pieces that follows the limbs, a glow that builds up during the windup, it stands still for 1.2 s while it screams, and the body stays for 3 s. Its NavMeshAgent radius is 0.7 m instead of 0.3 m. Not playtested yet.
