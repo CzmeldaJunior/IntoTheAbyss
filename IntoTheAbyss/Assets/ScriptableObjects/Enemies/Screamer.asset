@@ -26,5 +26,7 @@ MonoBehaviour:
   loseRange: 22
   rotationSpeed: 8
   screamWindup: 3
+  screamDuration: 1.2
   screamLoudness: 2
+  corpseTime: 3
   fleeDistance: 8
