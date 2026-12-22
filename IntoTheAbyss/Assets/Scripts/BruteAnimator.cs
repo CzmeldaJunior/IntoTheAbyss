@@ -104,6 +104,8 @@ public class BruteAnimator : MonoBehaviour
     // The glow goes out when it dies.
     private void OnDied()
     {
+        // The charge animations must not interrupt the death.
+        _animator.SetInteger(PhaseId, (int)BruteAI.ChargePhase.None);
         _animator.SetTrigger(DeathId);
         _targetGlow = 0f;
     }
