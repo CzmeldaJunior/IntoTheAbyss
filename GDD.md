@@ -609,7 +609,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Code: `NoiseSystem.cs`.
 
 ### 5.4 Runner, Spitter, Screamer, Brute and Bloater [Implemented]
-All five wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. They use simple placeholder shapes until they get models.
+All five wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. The Brute has its own model; the others use simple placeholder shapes until they get theirs.
 
 - **Runner:** chases and attacks like the Walker, with less health and damage but much faster. It is as tall as the Walker (2 m). Its speed (9) is above walking (7) and below sprinting (10.5), so getting away from it costs stamina. It is placed in packs of about 3; there is no extra pack logic, the pack notices a player together because its members stand close to each other.
 - **Spitter:** comes to about 10 m from the closest player (`preferredDistance`), backs away when the player is closer than 7 m (`retreatDistance`), and keeps facing the player.
@@ -623,7 +623,10 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
   - **Charge:** when the closest player is 5 to 12 m away (`chargeMinRange`, `chargeMaxRange`) with a straight walkable path between them, it stops and winds up for 1 s (`chargeWindup`) while turning to the player. Then it charges in a straight line at 12 m/s for up to 15 m. The direction is fixed when the charge starts, so it can be sidestepped.
   - The charge deals 50 (`chargeDamage`) to each player it runs into, once per charge, and carries on. It does not hurt other enemies.
   - Running into a wall (the edge of the NavMesh) stops it and stuns it for 2 s (`stunTime`). It can charge again 6 s after the charge or the stun ends.
-  - Placeholder warning: its head grows during the windup.
+  - Placeholder warning: its head grows during the windup, until the animations are made.
+  - **Look:** flesh and steel. A hunched, stitched flesh body with a steel head and five glowing yellow eyes sunk into it, steel fists with glowing yellow knuckles, steel legs, hoses, and two glowing vents on its back.
+  - **Model:** low-poly, made in Blender, 8,328 triangles, about 3 m tall, with a 33-bone skeleton (`Assets/Models/Brute/Brute.fbx`). Six URP/Lit materials in `Assets/Models/Brute/Materials/`; the glowing parts have their own (`Brute_Glow`). The hitbox is still the capsule on the root, so shots at the arms outside it pass through.
+  - **Animations:** [Planned]. Idle, walk, charge run, punch, charge windup, stunned and death. Until then the model does not move its limbs.
 - **Bloater:** a slow, round enemy that bursts. When a player is within 2 m (`swellRange`) it stops, swells for 0.5 s and bursts, even if the player gets away in the meantime. It also bursts at once when it is killed.
   - The burst deals 40 to every player and enemy within 3 m (`burstRadius`), walls do not block it (like the frag grenade), and it is as loud as a gunshot. One Bloater can set off another.
   - Placeholder visuals: its body grows while it swells, and the burst is a short green sphere the size of the blast.
@@ -835,3 +838,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-22:** Brute and Bloater added (5.1, 5.4), new status effect Poison from the Spitter's acid (4.5, 6.3). Runner 75 -> 150 HP and as tall as the Walker, Spitter acid 10 -> 16 m/s, Screamer windup 1.5 -> 3 s. Fixes: enemies walk again after killing a player, and the Walker stops 1 m from the player instead of 2 m, so its attack (1.5 m) reaches. Not playtested yet.
 - **2026-12-21:** Weapon durability implemented except repairs (sections 3.6, 3.8, 6, 6.1, 6.2, 6.5): wear, jams cleared by the reload action (without reloading), 1.5x spread growth below 50, broken weapons, found weapons with 30 to 100 durability, jam circle, durability in the HUD, inventory and item tooltip. Not playtested yet.
 - **2026-12-21:** Seven new weapons (sections 3.4 to 3.7, 4.2, 4.4, 4.9, 5.3, 8): MP5, AR-15, AKM, AS Val, C14 Timberwolf, TOZ-34 and AA-12, with models, data, prefabs, icons, attachment mounts and test pickups in `TestingArea`. Heavy ammo is now used by the C14. New `noiseLoudness` in `WeaponData` for the AS Val's built-in suppressor. Code: `WeaponData.cs`, `Weapon.cs`. Not playtested yet.
+- **2026-12-22:** Brute model (section 5.4): rigged flesh and steel model in the Brute prefab instead of the placeholder shapes. No animations yet and no change to how it plays.
