@@ -4,6 +4,14 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "BruteData", menuName = "Scriptable Objects/BruteData")]
 public class BruteData : MeleeEnemyData
 {
+    [Header("Punch")]
+    // The fist lands this long after the punch starts.
+    public float punchHitDelay = 0.4f;
+
+    [Header("Death")]
+    // The body stays on the ground this long.
+    public float corpseTime = 3f;
+
     [Header("Charge")]
     // It charges only when the player is between these distances.
     public float chargeMinRange;

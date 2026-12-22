@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -6,7 +7,8 @@ using UnityEngine.AI;
 // Running into a wall during the charge stuns it.
 public class BruteAI : EnemyAI
 {
-    private enum ChargePhase
+    // The Animator uses these numbers (BruteAnimator), so keep the order.
+    public enum ChargePhase
     {
         None,
         Windup,
@@ -17,14 +19,10 @@ public class BruteAI : EnemyAI
     // It stops this far before the edge of the NavMesh, so its body does not end up inside the wall.
     private const float WallCheckDistance = 0.5f;
 
-    // Placeholder warning: this part grows during the windup.
-    [SerializeField]
-    private Transform _windupVisual;
-    [SerializeField]
-    private float _windupVisualScale = 1.6f;
+    public event Action<ChargePhase> OnPhaseChanged;
 
     private BruteData _bruteData;
-    private Vector3 _visualStartScale;
+    private EnemyBrute _brute;
 
     private ChargePhase _phase = ChargePhase.None;
     private float _phaseTimer;
@@ -39,7 +37,7 @@ public class BruteAI : EnemyAI
     {
         base.Awake();
         _bruteData = (BruteData)_enemyData;
-        _visualStartScale = _windupVisual.localScale;
+        _brute = GetComponent<EnemyBrute>();
     }
 
     protected override void UpdateChase()
@@ -56,6 +54,9 @@ public class BruteAI : EnemyAI
     // Walks and punches like the Walker, unless it can charge.
     private void UpdateApproach()
     {
+        // It stands still until the fist lands.
+        if (_brute.IsPunching) return;
+
         ForgetLostPlayers();
 
         Transform target = GetClosestPlayer();
@@ -83,8 +84,7 @@ public class BruteAI : EnemyAI
 
     private void StartWindup()
     {
-        _phase = ChargePhase.Windup;
-        _phaseTimer = 0f;
+        SetPhase(ChargePhase.Windup);
 
         _agent.isStopped = true;
         _agent.velocity = Vector3.zero;
@@ -102,9 +102,6 @@ public class BruteAI : EnemyAI
 
         _phaseTimer += Time.deltaTime;
 
-        float progress = Mathf.Clamp01(_phaseTimer / _bruteData.chargeWindup);
-        _windupVisual.localScale = _visualStartScale * Mathf.Lerp(1f, _windupVisualScale, progress);
-
         if (_phaseTimer >= _bruteData.chargeWindup)
         {
             StartCharge(target);
@@ -113,8 +110,6 @@ public class BruteAI : EnemyAI
 
     private void StartCharge(Transform target)
     {
-        _windupVisual.localScale = _visualStartScale;
-
         _chargeDirection = transform.forward;
 
         if (target != null)
@@ -127,7 +122,7 @@ public class BruteAI : EnemyAI
 
         transform.rotation = Quaternion.LookRotation(_chargeDirection);
 
-        _phase = ChargePhase.Charging;
+        SetPhase(ChargePhase.Charging);
         _chargedDistance = 0f;
         _chargeVictims.Clear();
     }
@@ -141,8 +136,7 @@ public class BruteAI : EnemyAI
 
         if (_agent.Raycast(ahead, out NavMeshHit hit))
         {
-            _phase = ChargePhase.Stunned;
-            _phaseTimer = 0f;
+            SetPhase(ChargePhase.Stunned);
             return;
         }
 
@@ -187,7 +181,15 @@ public class BruteAI : EnemyAI
 
     private void EndCharge()
     {
-        _phase = ChargePhase.None;
+        SetPhase(ChargePhase.None);
         _nextChargeTime = Time.time + _bruteData.chargeCooldown;
+    }
+
+    private void SetPhase(ChargePhase phase)
+    {
+        _phase = phase;
+        _phaseTimer = 0f;
+
+        OnPhaseChanged?.Invoke(phase);
     }
 }

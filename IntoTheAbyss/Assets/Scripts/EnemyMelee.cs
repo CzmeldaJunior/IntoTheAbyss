@@ -22,6 +22,17 @@ public class EnemyMelee : EnemyBase, IAttacker
 
         _nextAttackTime = Time.time + _meleeData.attackCooldown;
 
+        StartAttack(target);
+    }
+
+    // GDD 5.4: the Brute overrides this, its punch lands later than it starts.
+    protected virtual void StartAttack(Transform target)
+    {
+        HitTarget(target);
+    }
+
+    protected void HitTarget(Transform target)
+    {
         if (target.TryGetComponent<IDamageable>(out var damageable))
         {
             OnHit(damageable);

@@ -619,21 +619,24 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
   - Killing it during the windup, or getting out of its lose range, prevents the scream.
   - After the scream it runs away from the closest player. Once it has lost every player it wanders again, and it can scream again the next time it notices one.
   - Placeholder warning: its mouth grows during the windup.
-- **Brute:** a slow tank, about 3 m tall. Up close it punches for 30 like the Walker attacks, only slower.
+- **Brute:** a slow tank, about 3 m tall. Up close it punches for 30, slower than the Walker.
+  - **Punch:** the fist lands 0.4 s after the punch starts (`punchHitDelay`). A player who is out of its reach (2.5 m) by then is not hit. It stands still until the fist lands.
   - **Charge:** when the closest player is 5 to 12 m away (`chargeMinRange`, `chargeMaxRange`) with a straight walkable path between them, it stops and winds up for 1 s (`chargeWindup`) while turning to the player. Then it charges in a straight line at 12 m/s for up to 15 m. The direction is fixed when the charge starts, so it can be sidestepped.
   - The charge deals 50 (`chargeDamage`) to each player it runs into, once per charge, and carries on. It does not hurt other enemies.
   - Running into a wall (the edge of the NavMesh) stops it and stuns it for 2 s (`stunTime`). It can charge again 6 s after the charge or the stun ends.
-  - Placeholder warning: its head grows during the windup, until the animations are made.
+  - Warning: during the windup it roars with raised fists, then crouches, while all its glowing parts (eyes, knuckles, vents) flare up to four times brighter. They stay bright during the charge.
+  - **Death:** it falls on its face and the glow goes out. The body stays for 3 s (`corpseTime`), then disappears. It does not block players or bullets and does nothing.
   - **Look:** flesh and steel. A hunched, stitched flesh body with a steel head and five glowing yellow eyes sunk into it, steel fists with glowing yellow knuckles, steel legs, hoses, and two glowing vents on its back.
-  - **Model:** low-poly, made in Blender, 8,328 triangles, about 3 m tall, with a 33-bone skeleton (`Assets/Models/Brute/Brute.fbx`). Six URP/Lit materials in `Assets/Models/Brute/Materials/`; the glowing parts have their own (`Brute_Glow`). The hitbox is still the capsule on the root, so shots at the arms outside it pass through.
-  - **Animations:** [Planned]. Idle, walk, charge run, punch, charge windup, stunned and death. Until then the model does not move its limbs.
+  - **Model:** low-poly, made in Blender, 8,328 triangles, about 3 m tall, with a 33-bone skeleton (`Assets/Models/Brute/Brute.fbx`). Six URP/Lit materials in `Assets/Models/Brute/Materials/`; the glowing parts have their own (`Brute_Glow`).
+  - **Hitbox:** a cage of 17 low-poly pieces around the model (`Assets/Models/Brute/BruteCage.fbx`, 845 triangles): head, chest, belly, and on each side shoulder, upper arm, forearm, fist, thigh, shin and foot. Each is a convex `MeshCollider` on its bone, so the hitbox follows the animations. Shots through the gaps between the limbs miss, and the hoses do not count. Every part takes the same damage. The cage also blocks players, like the capsule did before.
+  - **Animations:** idle, walk, run, punch, charge windup, charge, stunned and death (`Assets/Models/Brute/Brute_Animations.fbx`, played by `Brute.controller`). Idle, walk and run blend by its speed. They are made for its current numbers (walk 1.75 m/s, run 3.5 m/s, 1 s windup, 0.4 s punch), so big changes to those need the clips adjusted.
 - **Bloater:** a slow, round enemy that bursts. When a player is within 2 m (`swellRange`) it stops, swells for 0.5 s and bursts, even if the player gets away in the meantime. It also bursts at once when it is killed.
   - The burst deals 40 to every player and enemy within 3 m (`burstRadius`), walls do not block it (like the frag grenade), and it is as loud as a gunshot. One Bloater can set off another.
   - Placeholder visuals: its body grows while it swells, and the burst is a short green sphere the size of the blast.
 - Like the Walker, they notice players through walls until line of sight is added (5.2). Only the Spitter's attack needs a clear line.
 - Loot drops for them: [Planned] (see 5.2).
 - Data: `Runner.asset` (`MeleeEnemyData`), `Spitter.asset` (`RangeEnemyData`), `Screamer.asset` (`ScreamerData`), `Brute.asset` (`BruteData`), `Bloater.asset` (`BloaterData`) in `Assets/ScriptableObjects/Enemies/`. Prefabs: `Assets/Prefabs/Enemies/`.
-- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Runner), `SpitterAI.cs`, `EnemyRanged.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`, `BruteAI.cs` (with `EnemyMelee.cs` for the punch), `BloaterAI.cs`, `EnemyBloater.cs`.
+- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Runner), `SpitterAI.cs`, `EnemyRanged.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`, `BruteAI.cs`, `EnemyBrute.cs` (punch and death, extends `EnemyMelee.cs`), `BruteAnimator.cs`, `BloaterAI.cs`, `EnemyBloater.cs`.
 
 ---
 
@@ -839,3 +842,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Weapon durability implemented except repairs (sections 3.6, 3.8, 6, 6.1, 6.2, 6.5): wear, jams cleared by the reload action (without reloading), 1.5x spread growth below 50, broken weapons, found weapons with 30 to 100 durability, jam circle, durability in the HUD, inventory and item tooltip. Not playtested yet.
 - **2026-12-21:** Seven new weapons (sections 3.4 to 3.7, 4.2, 4.4, 4.9, 5.3, 8): MP5, AR-15, AKM, AS Val, C14 Timberwolf, TOZ-34 and AA-12, with models, data, prefabs, icons, attachment mounts and test pickups in `TestingArea`. Heavy ammo is now used by the C14. New `noiseLoudness` in `WeaponData` for the AS Val's built-in suppressor. Code: `WeaponData.cs`, `Weapon.cs`. Not playtested yet.
 - **2026-12-22:** Brute model (section 5.4): rigged flesh and steel model in the Brute prefab instead of the placeholder shapes. No animations yet and no change to how it plays.
+- **2026-12-22:** Brute animations and detailed hitbox (section 5.4): eight animations, a hitbox of 17 pieces that follows the limbs instead of the capsule, the punch lands after 0.4 s, the body stays for 3 s, and the glow flares during the charge windup. Bullets now also damage a target whose colliders are on its child objects (`Weapon.cs`). Not playtested yet.
