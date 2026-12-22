@@ -25,6 +25,8 @@ MonoBehaviour:
   investigateRange: 40
   loseRange: 22
   rotationSpeed: 8
+  punchHitDelay: 0.4
+  corpseTime: 3
   chargeMinRange: 5
   chargeMaxRange: 12
   chargeWindup: 1
