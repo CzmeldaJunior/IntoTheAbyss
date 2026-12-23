@@ -597,7 +597,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - **Wander:** walk to a random point within `wanderRadius`, wait `wanderCooldown` seconds, repeat. Moves at half speed (`wanderMovementSpeedMultiplier`).
 - **Investigate:** walk at half speed to the place a noise was heard, wait `wanderCooldown` seconds there, then go back to wandering.
 - **Chase:** when a player enters the detection radius, run at the closest player and attack in melee range. The enemy keeps chasing a player until they are farther than `loseRange` (22 m for the Walker, 2 m more than its detection range), and returns to wandering when every player is that far away.
-- Detection is a sphere of `detectionRange` around the enemy: it notices players **through walls**, there is no line-of-sight check yet.
+- Detection is a sphere of `detectionRange` around the enemy: it notices players **through walls**, there is no line-of-sight check yet. The range stays the same when an enemy's prefab is scaled.
 - **Line of sight:** [Planned]. Enemies should only notice players they can see, to go with the fog of war and vision cones (see 7). Details are decided later.
 - Enemies die (are destroyed) at 0 HP.
 - Loot drops: [Planned]. What an enemy drops depends on its type.
@@ -868,3 +868,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-23:** The arms of the Runner and the Brute, and the Runner's head, no longer push players (section 5.4): they pushed the target out of reach before the hit counted. The Runner now keeps moving while it swipes.
 - **2026-12-23:** Bloater model, animations, gas and hitbox (section 5.4): rigged corpse with a swollen hump full of valves and pustules, three animations, yellow gas from the valves while it charges up, a yellow burst cloud instead of the green placeholder sphere, and a hitbox of 11 pieces. The charge up takes 1 s instead of 0.5 s. Not playtested yet.
 - **2026-12-23:** Bloater changes (sections 5.4, 6.3): 15% bigger, it charges up for 0.6 s instead of 1 s, and every burst leaves a poison cloud for 5 s. A shorter poison no longer cuts a longer one short.
+- **2026-12-23:** Fix (section 5.2): an enemy whose prefab is scaled up notices players again. Its detection sphere grew beyond `loseRange`, so it forgot every player at once.

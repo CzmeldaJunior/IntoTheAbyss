@@ -46,7 +46,9 @@ public class EnemyAI : MonoBehaviour
 
     private void Start()
     {
-        _detectionZone.radius = _enemyData.detectionRange;
+        // The object's scale also scales the zone. Without this, a scaled-up enemy would notice players
+        // beyond its loseRange and forget them at once.
+        _detectionZone.radius = _enemyData.detectionRange / transform.lossyScale.x;
 
         PickNewDestination();
     }
