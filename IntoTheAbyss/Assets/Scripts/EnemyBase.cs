@@ -18,6 +18,9 @@ public class EnemyBase : MonoBehaviour, IDamageable
 
     public EnemyData EnemyData => _enemyData;
 
+    // GDD 5.5
+    public bool Bleeds => _enemyData.bloodEffect != null;
+
     protected virtual void Awake()
     {
         _maxHp = _enemyData.hp;
@@ -39,6 +42,21 @@ public class EnemyBase : MonoBehaviour, IDamageable
         {
             Die();
         }
+    }
+
+    // GDD 5.5: looks only. The direction is where the bullet was flying.
+    public void ShowBulletHit(Vector3 point, Vector3 direction, float damage)
+    {
+        if (!Bleeds) return;
+
+        Instantiate(_enemyData.bloodEffect, point, Quaternion.identity).SprayBullet(direction, damage);
+    }
+
+    public void ShowExplosionHit()
+    {
+        if (!Bleeds) return;
+
+        Instantiate(_enemyData.bloodEffect, transform.position, Quaternion.identity).SprayExplosion();
     }
 
     protected virtual void Die()

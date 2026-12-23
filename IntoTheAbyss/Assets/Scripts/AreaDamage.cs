@@ -3,9 +3,10 @@ using UnityEngine;
 
 // GDD 4.7: damages everything with IDamageable inside a radius.
 // Hits players too (friendly fire) and enemies alike.
+// Explosions make enemies bleed, fire does not.
 public static class AreaDamage
 {
-    public static void DealDamage(Vector3 center, float radius, float damage)
+    public static void DealDamage(Vector3 center, float radius, float damage, bool drawsBlood = true)
     {
         Collider[] hits = Physics.OverlapSphere(center, radius, ~0, QueryTriggerInteraction.Ignore);
 
@@ -20,6 +21,12 @@ public static class AreaDamage
             if (damaged.Contains(target)) continue;
 
             damaged.Add(target);
+
+            // GDD 5.5
+            if (drawsBlood && target is EnemyBase enemy)
+            {
+                enemy.ShowExplosionHit();
+            }
 
             target.TakeDamage(damage);
         }

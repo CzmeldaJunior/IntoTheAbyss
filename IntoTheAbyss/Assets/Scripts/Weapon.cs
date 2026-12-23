@@ -414,6 +414,14 @@ public class Weapon : MonoBehaviour
             Debug.DrawRay(ray.origin, ray.direction * hit.distance, Color.red, 5f);
 
             endPoint = hit.point;
+
+            // GDD 5.5
+            EnemyBase hitEnemy = hit.collider.GetComponentInParent<EnemyBase>();
+
+            if (hitEnemy != null)
+            {
+                hitEnemy.ShowBulletHit(hit.point, ray.direction, _damage);
+            }
         }
         else
         {
@@ -485,11 +493,17 @@ public class Weapon : MonoBehaviour
                 SpawnBulletHole(hit);
             }
 
-            ParticleSystem impactParticles = Instantiate(impactParticle, hit.point - new Vector3(0, 0, 0.01f), Quaternion.LookRotation(hit.normal));
+            // GDD 5.5: enemies bleed instead.
+            EnemyBase hitEnemy = hit.collider.GetComponentInParent<EnemyBase>();
 
-            impactParticles.Play();
+            if (hitEnemy == null || !hitEnemy.Bleeds)
+            {
+                ParticleSystem impactParticles = Instantiate(impactParticle, hit.point - new Vector3(0, 0, 0.01f), Quaternion.LookRotation(hit.normal));
 
-            Destroy(impactParticles.gameObject, 3f);
+                impactParticles.Play();
+
+                Destroy(impactParticles.gameObject, 3f);
+            }
         }
             Destroy(trail.gameObject, 2f);
         

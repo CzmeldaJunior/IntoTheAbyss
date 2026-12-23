@@ -44,7 +44,7 @@ public class FireArea : MonoBehaviour
 
         while (elapsed < _duration)
         {
-            AreaDamage.DealDamage(transform.position, _radius, _damagePerSecond * _tickInterval);
+            AreaDamage.DealDamage(transform.position, _radius, _damagePerSecond * _tickInterval, false);
 
             yield return new WaitForSeconds(_tickInterval);
 

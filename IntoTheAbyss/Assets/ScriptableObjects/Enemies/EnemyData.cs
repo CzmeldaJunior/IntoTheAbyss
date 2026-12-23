@@ -19,4 +19,7 @@ public class EnemyData : ScriptableObject
     public float loseRange;
     public float rotationSpeed;
 
+    // GDD 5.5: sprays when it is hit. Empty = no blood.
+    public BloodSpatter bloodEffect;
+
 }

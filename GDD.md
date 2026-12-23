@@ -113,7 +113,7 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - **Spread:** random horizontal offset up to the current spread; vertical offset is 10x smaller. The current spread starts at `spread` and grows while firing (see 3.6).
 - **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
 - Visuals: bullet trail (a shot that hits nothing ends its trail at the weapon's `range`), bullet hole decal, impact particles.
-- **Bullet holes:** every bullet or pellet that hits a surface leaves a flat, low-poly bullet hole decal for 10 s, turned randomly and about 25 cm wide (+-15%). Nothing that takes damage (enemies, players) gets a bullet hole, only the impact particles. The look depends on the weapon's ammo type:
+- **Bullet holes:** every bullet or pellet that hits a surface leaves a flat, low-poly bullet hole decal for 10 s, turned randomly and about 25 cm wide (+-15%). Nothing that takes damage gets a bullet hole: players get only the impact particles, enemies bleed instead (see 5.5). The look depends on the weapon's ammo type:
   - **Light ammo and shotgun shells:** a clean hole without cracks (`BulletHoleLight`).
   - **Medium ammo:** a chipped hole with short cracks (`BulletHoleMedium`).
   - **Heavy ammo:** a big chipped hole with long cracks and debris (`BulletHoleHeavy`).
@@ -639,6 +639,17 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
 
 ---
 
+### 5.5 Blood [Implemented]
+Enemies bleed when they are hit, so players can see that they hit something. It is only a visual effect.
+- **Bullets:** dark red low-poly drops spray from the exact spot that was hit. Most fly on in the direction of the bullet, about a quarter back towards the shooter. They fall and disappear within about half a second. Every bullet or shotgun pellet makes its own spray, and a stronger one draws more blood: 9 drops for the Glock 17, 24 for the C14.
+- **Explosions:** an enemy hit by a frag grenade or a Bloater's burst makes one big splash of 36 drops around its body.
+- **Floor stains:** every bullet that hits leaves 1 to 4 stains (one per 30 damage) on the floor up to about 2 m behind the enemy, an explosion leaves 6 around it. They stay for 8 s and fade out in 1.5 s. There are at most 80 stains at a time; after that the oldest disappears. Blood does not land behind walls.
+- Fire makes no blood, because it hurts enemies every half second.
+- All enemies bleed the same dark red. Players do not bleed. The dummy target does not bleed either and keeps the impact particles.
+- Enemies that bleed get no impact particles, and no enemy gets bullet holes (see 3.1).
+- Data: `bloodEffect` in every enemy's `EnemyData` asset (empty = no blood). Numbers are on `BloodSpatter.prefab` and the `BloodStain*.prefab`s in `Assets/VFX/`. Meshes: `Assets/Models/Blood/Blood.fbx`.
+- Code: `BloodSpatter.cs`, `BloodStain.cs`, `EnemyBase.cs`, `Weapon.cs`, `AreaDamage.cs`.
+
 ## 6. UI [Partial]
 - **Style:** minimalist. No panels, thin lines, one font (Barlow Condensed) and our own icons. No default Unity or TextMesh Pro look. Items are shown with their real inventory icons.
 - **Player colours:** player 1 is amber and sits on the left, player 2 is teal and sits on the right. Red means danger.
@@ -841,3 +852,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-21:** Weapon durability implemented except repairs (sections 3.6, 3.8, 6, 6.1, 6.2, 6.5): wear, jams cleared by the reload action (without reloading), 1.5x spread growth below 50, broken weapons, found weapons with 30 to 100 durability, jam circle, durability in the HUD, inventory and item tooltip. Not playtested yet.
 - **2026-12-21:** Seven new weapons (sections 3.4 to 3.7, 4.2, 4.4, 4.9, 5.3, 8): MP5, AR-15, AKM, AS Val, C14 Timberwolf, TOZ-34 and AA-12, with models, data, prefabs, icons, attachment mounts and test pickups in `TestingArea`. Heavy ammo is now used by the C14. New `noiseLoudness` in `WeaponData` for the AS Val's built-in suppressor. Code: `WeaponData.cs`, `Weapon.cs`. Not playtested yet.
 - **2026-12-23:** Bullet hole decals (section 3.1): three new decals by ammo type replace the placeholder ball, and enemies and players no longer get bullet holes. Not playtested yet.
+- **2026-12-23:** Blood (new section 5.5, 3.1): enemies hit by bullets and explosions spray blood and leave stains on the floor for 8 s. It replaces the impact particles on enemies. Not playtested yet.
