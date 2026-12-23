@@ -9263,7 +9263,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1073337469778529907, guid: b3c3731142e7fc543b0981daff855be2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 36
+      value: 36.8
       objectReference: {fileID: 0}
     - target: {fileID: 1073337469778529907, guid: b3c3731142e7fc543b0981daff855be2, type: 3}
       propertyPath: m_LocalRotation.w
