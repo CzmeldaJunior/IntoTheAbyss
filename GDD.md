@@ -609,9 +609,15 @@ State machine with 3 states (`EnemyAI.cs`):
 - Code: `NoiseSystem.cs`.
 
 ### 5.4 Runner, Spitter, Screamer, Brute and Bloater [Implemented]
-All five wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. The Brute and the Screamer have their own models; the others use simple placeholder shapes until they get theirs.
+All five wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. The Brute, the Screamer and the Runner have their own models; the others use simple placeholder shapes until they get theirs.
 
-- **Runner:** chases and attacks like the Walker, with less health and damage but much faster. It is as tall as the Walker (2 m). Its speed (9) is above walking (7) and below sprinting (10.5), so getting away from it costs stamina. It is placed in packs of about 3; there is no extra pack logic, the pack notices a player together because its members stand close to each other.
+- **Runner:** chases like the Walker, with less health and damage but much faster. It is as tall as the Walker (2 m). Its speed (9) is above walking (7) and below sprinting (10.5), so getting away from it costs stamina. It is placed in packs of about 3; there is no extra pack logic, the pack notices a player together because its members stand close to each other.
+  - **Attack:** a slash with its right claw. The claw lands 0.2 s after the swipe starts (`attackHitDelay`). A player who is out of its reach (1.5 m) by then is not hit. It keeps chasing during the swipe.
+  - **Death:** it collapses forward, and its vials and claws go dark. The body stays for 3 s (`corpseTime`), then disappears. It does not block players or bullets.
+  - **Look:** a low, hunched creature under a dark armor shell that runs from its snout to a pointed tail. Red glowing eye slits, a red mouth with teeth, robot front arms with big hooked claws that have a glowing red edge, and natural back legs. Three glowing orange vials on each side feed its legs and arms through tubes.
+  - **Model:** low-poly, made in Blender, about 6,400 triangles, about 2 m high and 3 m long, with a 21-bone skeleton (`Assets/Models/Runner/Runner.fbx`). Nine URP/Lit materials in `Assets/Models/Runner/Materials/`.
+  - **Hitbox:** 13 low-poly pieces on the bones, like the Brute's (`Assets/Models/Runner/RunnerCage.fbx`, 651 triangles): head, chest, hips with tail, and on each side upper arm, forearm, claw, thigh and shin. The tubes and back feet do not count. Every part takes the same damage. It also blocks players.
+  - **Animations:** idle, walk, run, attack and death (`Assets/Models/Runner/Runner_Animations.fbx`, played by `Runner.controller`). They are made for its current numbers (walk 4.5 m/s, run 9 m/s, 0.2 s claw hit), so big changes to those need the clips adjusted.
 - **Spitter:** comes to about 10 m from the closest player (`preferredDistance`), backs away when the player is closer than 7 m (`retreatDistance`), and keeps facing the player.
   - Spits acid when the player is within its attack range (12 m) and nothing solid is in the way. Without a clear line it walks closer.
   - The acid flies straight at 16 m/s (`projectileSpeed`), aimed at where the player is when it spits, so it can be sidestepped. It damages and poisons the first player it hits (see Poison in 6.3), passes through other enemies without hurting them, and ends on walls.
@@ -642,8 +648,8 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
   - Placeholder visuals: its body grows while it swells, and the burst is a short green sphere the size of the blast.
 - Like the Walker, they notice players through walls until line of sight is added (5.2). Only the Spitter's attack needs a clear line.
 - Loot drops for them: [Planned] (see 5.2).
-- Data: `Runner.asset` (`MeleeEnemyData`), `Spitter.asset` (`RangeEnemyData`), `Screamer.asset` (`ScreamerData`), `Brute.asset` (`BruteData`), `Bloater.asset` (`BloaterData`) in `Assets/ScriptableObjects/Enemies/`. Prefabs: `Assets/Prefabs/Enemies/`.
-- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Runner), `SpitterAI.cs`, `EnemyRanged.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`, `EnemyScreamer.cs` (death), `ScreamerAnimator.cs`, `BruteAI.cs`, `EnemyBrute.cs` (punch and death, extends `EnemyMelee.cs`), `BruteAnimator.cs`, `BloaterAI.cs`, `EnemyBloater.cs`.
+- Data: `Runner.asset` (`RunnerData`), `Spitter.asset` (`RangeEnemyData`), `Screamer.asset` (`ScreamerData`), `Brute.asset` (`BruteData`), `Bloater.asset` (`BloaterData`) in `Assets/ScriptableObjects/Enemies/`. Prefabs: `Assets/Prefabs/Enemies/`.
+- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Walker), `EnemyRunner.cs` (claw attack and death, extends `EnemyMelee.cs`), `RunnerAnimator.cs`, `SpitterAI.cs`, `EnemyRanged.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`, `EnemyScreamer.cs` (death), `ScreamerAnimator.cs`, `BruteAI.cs`, `EnemyBrute.cs` (punch and death, extends `EnemyMelee.cs`), `BruteAnimator.cs`, `BloaterAI.cs`, `EnemyBloater.cs`.
 
 ---
 
@@ -851,3 +857,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-22:** Brute model (section 5.4): rigged flesh and steel model in the Brute prefab instead of the placeholder shapes. No animations yet and no change to how it plays.
 - **2026-12-22:** Brute animations and detailed hitbox (section 5.4): eight animations, a hitbox of 17 pieces that follows the limbs instead of the capsule, the punch lands after 0.4 s, the body stays for 3 s, and the glow flares during the charge windup. Bullets now also damage a target whose colliders are on its child objects (`Weapon.cs`). Not playtested yet.
 - **2026-12-23:** Screamer model, animations and hitbox (section 5.4): rigged flesh and steel model with a mask that splits open for the scream, six animations, a hitbox of 15 pieces that follows the limbs, a glow that builds up during the windup, it stands still for 1.2 s while it screams, and the body stays for 3 s. Its NavMeshAgent radius is 0.7 m instead of 0.3 m. Not playtested yet.
+- **2026-12-23:** Runner model, animations and hitbox (section 5.4): rigged creature with a dark shell, orange vials and glowing claws, five animations, a hitbox of 13 pieces that follows its body, the claw lands after 0.2 s, and the body stays for 3 s. Not playtested yet.
