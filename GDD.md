@@ -112,7 +112,12 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - **Blocked muzzle:** if something (a wall, an enemy) is between the player's body and the fire point, the shot hits that instead, so a long barrel cannot shoot through a wall the player stands against. For shotguns this applies to every pellet.
 - **Spread:** random horizontal offset up to the current spread; vertical offset is 10x smaller. The current spread starts at `spread` and grows while firing (see 3.6).
 - **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
-- Visuals: bullet trail (a shot that hits nothing ends its trail at the weapon's `range`), bullet hole decal (10 s), impact particles.
+- Visuals: bullet trail (a shot that hits nothing ends its trail at the weapon's `range`), bullet hole decal, impact particles.
+- **Bullet holes:** every bullet or pellet that hits a surface leaves a flat, low-poly bullet hole decal for 10 s, turned randomly and about 25 cm wide (+-15%). Nothing that takes damage (enemies, players) gets a bullet hole, only the impact particles. The look depends on the weapon's ammo type:
+  - **Light ammo and shotgun shells:** a clean hole without cracks (`BulletHoleLight`).
+  - **Medium ammo:** a chipped hole with short cracks (`BulletHoleMedium`).
+  - **Heavy ammo:** a big chipped hole with long cracks and debris (`BulletHoleHeavy`).
+  - Assets: `Assets/VFX/BulletHole*.prefab` (with `.mat` and `.png`), set in the `bulletHole` field of each weapon prefab.
 - Every shot emits **noise** (see 5.3). A suppressor makes it quieter (see 3.7).
 - **Friendly fire:** shots hurt the other player too, not only enemies (anything with health that the ray hits takes damage). Explosions and molotov fire do as well (see 4.7).
 - Code: `Weapon.cs`, `WeaponController.cs`, `WeaponInput.cs`. Weapon types with special shooting inherit from `Weapon` (see 3.5).
@@ -835,3 +840,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-22:** Brute and Bloater added (5.1, 5.4), new status effect Poison from the Spitter's acid (4.5, 6.3). Runner 75 -> 150 HP and as tall as the Walker, Spitter acid 10 -> 16 m/s, Screamer windup 1.5 -> 3 s. Fixes: enemies walk again after killing a player, and the Walker stops 1 m from the player instead of 2 m, so its attack (1.5 m) reaches. Not playtested yet.
 - **2026-12-21:** Weapon durability implemented except repairs (sections 3.6, 3.8, 6, 6.1, 6.2, 6.5): wear, jams cleared by the reload action (without reloading), 1.5x spread growth below 50, broken weapons, found weapons with 30 to 100 durability, jam circle, durability in the HUD, inventory and item tooltip. Not playtested yet.
 - **2026-12-21:** Seven new weapons (sections 3.4 to 3.7, 4.2, 4.4, 4.9, 5.3, 8): MP5, AR-15, AKM, AS Val, C14 Timberwolf, TOZ-34 and AA-12, with models, data, prefabs, icons, attachment mounts and test pickups in `TestingArea`. Heavy ammo is now used by the C14. New `noiseLoudness` in `WeaponData` for the AS Val's built-in suppressor. Code: `WeaponData.cs`, `Weapon.cs`. Not playtested yet.
+- **2026-12-23:** Bullet hole decals (section 3.1): three new decals by ammo type replace the placeholder ball, and enemies and players no longer get bullet holes. Not playtested yet.

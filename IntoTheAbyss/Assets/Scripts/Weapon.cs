@@ -479,17 +479,31 @@ public class Weapon : MonoBehaviour
 
         if (hit.collider != null)
         {
-            GameObject impactBulletHole = Instantiate(bulletHole, hit.point + hit.normal * 0.01f, Quaternion.LookRotation(hit.normal));
+            // GDD 3.1: no bullet hole on enemies and players.
+            if (hit.collider.GetComponentInParent<IDamageable>() == null)
+            {
+                SpawnBulletHole(hit);
+            }
 
             ParticleSystem impactParticles = Instantiate(impactParticle, hit.point - new Vector3(0, 0, 0.01f), Quaternion.LookRotation(hit.normal));
 
             impactParticles.Play();
 
             Destroy(impactParticles.gameObject, 3f);
-
-            Destroy(impactBulletHole.gameObject, 10f);
         }
             Destroy(trail.gameObject, 2f);
         
+    }
+
+    // GDD 3.1: a flat decal facing away from the surface, turned and sized a bit differently for every shot.
+    private void SpawnBulletHole(RaycastHit hit)
+    {
+        Quaternion roll = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+        Quaternion rotation = Quaternion.LookRotation(-hit.normal) * roll;
+
+        GameObject hole = Instantiate(bulletHole, hit.point + hit.normal * 0.01f, rotation);
+        hole.transform.localScale *= Random.Range(0.85f, 1.15f);
+
+        Destroy(hole, 10f);
     }
 }
