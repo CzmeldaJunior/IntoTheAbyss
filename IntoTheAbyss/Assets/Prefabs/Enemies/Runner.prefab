@@ -297,7 +297,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 760354280712790905}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e77d07807fceb6642bbd6b3953fc74c9, type: 3}
+  m_Script: {fileID: 11500000, guid: ca7e44d81263f7b4693bb949a7bb5bd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   _detectedPlayers: []
@@ -726,7 +726,7 @@ MeshCollider:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 8
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
