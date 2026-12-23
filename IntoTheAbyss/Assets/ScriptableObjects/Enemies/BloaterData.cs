@@ -12,4 +12,12 @@ public class BloaterData : EnemyData
 
     // Loudness multiplies the hearing range of enemies (gunshot = 1).
     public float burstLoudness;
+
+    [Header("Poison cloud")]
+    // The gas that stays behind after the burst, as wide as the burst. It only poisons players.
+    public float cloudDuration = 5f;
+    public StatusEffectData poisonEffect;
+    public float poisonDamagePerSecond = 4f;
+    // How long a player stays poisoned after leaving the cloud.
+    public float poisonDuration = 2f;
 }

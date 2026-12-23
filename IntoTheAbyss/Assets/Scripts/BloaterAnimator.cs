@@ -114,7 +114,9 @@ public class BloaterAnimator : MonoBehaviour
             ParticleSystem.MainModule main = gas.main;
             main.stopAction = ParticleSystemStopAction.Destroy;
 
+            // Off the swollen hump, the puffs keep their own size.
             gas.transform.SetParent(null, true);
+            gas.transform.localScale = Vector3.one;
             gas.Stop(false, ParticleSystemStopBehavior.StopEmitting);
         }
     }
