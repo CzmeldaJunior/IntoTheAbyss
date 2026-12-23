@@ -27,9 +27,11 @@ public class RunnerAI : EnemyAI
         }
 
         _agent.isStopped = false;
-        _agent.SetDestination(target.position);
 
+        // Before SetDestination: right after it, the agent's path data is not ready until its next update.
         KeepUpWith(target);
+
+        _agent.SetDestination(target.position);
 
         if (Vector3.Distance(transform.position, target.position) <= _enemyData.attackRange)
         {
