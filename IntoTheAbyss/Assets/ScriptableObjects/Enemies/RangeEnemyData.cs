@@ -19,4 +19,8 @@ public class RangeEnemyData : EnemyData
     public StatusEffectData poisonEffect;
     public float poisonDamagePerSecond;
     public float poisonDuration;
+
+    [Header("Death")]
+    // The body stays on the ground this long.
+    public float corpseTime = 3f;
 }

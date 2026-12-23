@@ -609,7 +609,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Code: `NoiseSystem.cs`.
 
 ### 5.4 Runner, Spitter, Screamer, Brute and Bloater [Implemented]
-All five wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. The Brute, the Screamer, the Runner and the Bloater have their own models; the Spitter uses simple placeholder shapes until it gets its own.
+All five wander, investigate noises and notice players like the Walker (5.2). They differ in what they do once they notice a player. All five have their own models.
 
 - **Runner:** chases like the Walker, with less health and damage but much faster. It is as tall as the Walker (2 m). Its speed (9) is above walking (7) and below sprinting (10.5), so getting away from it costs stamina. It is placed in packs of about 3; there is no extra pack logic, the pack notices a player together because its members stand close to each other.
   - **Attack:** a slash with its right claw. The claw lands 0.2 s after the swipe starts (`attackHitDelay`). A player who is out of its reach (1.5 m) by then is not hit. It keeps up with the player during the swipe (`RunnerAI.cs`), so walking away does not dodge it, but sprinting does. It stops 1.3 m from a player who stands still.
@@ -621,6 +621,13 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
 - **Spitter:** comes to about 10 m from the closest player (`preferredDistance`), backs away when the player is closer than 7 m (`retreatDistance`), and keeps facing the player.
   - Spits acid when the player is within its attack range (12 m) and nothing solid is in the way. Without a clear line it walks closer.
   - The acid flies straight at 16 m/s (`projectileSpeed`), aimed at where the player is when it spits, so it can be sidestepped. It damages and poisons the first player it hits (see Poison in 6.3), passes through other enemies without hurting them, and ends on walls.
+  - There is no warning: the acid leaves the moment it attacks. In the same moment its mouth snaps wide open, its head jerks up and its acid glows up to four times brighter for half a second. It can spit while it walks or backs away. The acid starts at a fixed point in front of its mouth (1.5 m high), and leaves a short glowing trail that is only a visual effect.
+  - It has no close attack; its claws are only for looks.
+  - **Death:** it rears up and collapses onto its belly, and the glow goes out. The body stays for 3 s (`corpseTime`), then disappears. It does not block players or bullets.
+  - **Look:** a thin, pale, hunched body with an open belly and very long arms with dark claws. Its head is a hollow shell without eyes, with one big round mouth full of teeth. Four small acid canisters are stuck into its back. Above them four glowing hoses come out of the flesh and run into its cheeks, two on each side. Below the knees its legs are mechanical, each with a glowing hose.
+  - **Model:** low-poly, made in Blender, about 9,000 triangles, about 1.7 m high, with a 24-bone skeleton (`Assets/Models/Spitter/Spitter.fbx`). The lower half of the head opens like a jaw. Twelve URP/Lit materials in `Assets/Models/Spitter/Materials/`; the glowing parts have their own (`Spitter_Acid`).
+  - **Hitbox:** 13 low-poly pieces on the bones, like the Brute's (`Assets/Models/Spitter/SpitterCage.fbx`, 678 triangles): head, torso, hips, and on each side upper arm, forearm, thigh, shin and foot. The pieces are 2 to 4.5 cm bigger than the model, most of all around the thin steel rods above the feet. The hoses, canisters and fingers do not count. Every part takes the same damage. It also blocks players, except for the head and arms.
+  - **Animations:** idle, walk, walk backwards, spit and death (`Assets/Models/Spitter/Spitter_Animations.fbx`, played by `Spitter.controller`). The spit moves only the upper body. The walks are made for its current speed (4 m/s, and half of that when it wanders), so big changes to it need the clips adjusted.
 - **Screamer:** does not attack. When it notices a player it stops and winds up for 3 s (`screamWindup`), then screams once with loudness 2 (`screamLoudness`), so enemies with the normal hearing range of 40 m hear it from 80 m and come to investigate (5.3).
   - Killing it during the windup, or getting out of its lose range, prevents the scream.
   - The noise goes out at the start of the scream. It then stands still for 1.2 s with its mask open (`screamDuration`), even if the player is already gone.
@@ -656,7 +663,7 @@ All five wander, investigate noises and notice players like the Walker (5.2). Th
 - Like the Walker, they notice players through walls until line of sight is added (5.2). Only the Spitter's attack needs a clear line.
 - Loot drops for them: [Planned] (see 5.2).
 - Data: `Runner.asset` (`RunnerData`), `Spitter.asset` (`RangeEnemyData`), `Screamer.asset` (`ScreamerData`), `Brute.asset` (`BruteData`), `Bloater.asset` (`BloaterData`) in `Assets/ScriptableObjects/Enemies/`. Prefabs: `Assets/Prefabs/Enemies/`.
-- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Walker), `RunnerAI.cs` (keeps up with its target, extends `EnemyAI.cs`), `EnemyRunner.cs` (claw attack and death, extends `EnemyMelee.cs`), `RunnerAnimator.cs`, `SpitterAI.cs`, `EnemyRanged.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`, `EnemyScreamer.cs` (death), `ScreamerAnimator.cs`, `BruteAI.cs`, `EnemyBrute.cs` (punch and death, extends `EnemyMelee.cs`), `BruteAnimator.cs`, `BloaterAI.cs`, `EnemyBloater.cs` (burst), `BloaterAnimator.cs` (animations, glow and gas), `PoisonCloud.cs`.
+- Code: `EnemyAI.cs` (shared states), `EnemyMelee.cs` (Walker), `RunnerAI.cs` (keeps up with its target, extends `EnemyAI.cs`), `EnemyRunner.cs` (claw attack and death, extends `EnemyMelee.cs`), `RunnerAnimator.cs`, `SpitterAI.cs`, `EnemyRanged.cs` (acid attack and death), `SpitterAnimator.cs`, `AcidProjectile.cs`, `ScreamerAI.cs`, `EnemyScreamer.cs` (death), `ScreamerAnimator.cs`, `BruteAI.cs`, `EnemyBrute.cs` (punch and death, extends `EnemyMelee.cs`), `BruteAnimator.cs`, `BloaterAI.cs`, `EnemyBloater.cs` (burst), `BloaterAnimator.cs` (animations, glow and gas), `PoisonCloud.cs`.
 
 ---
 
@@ -870,3 +877,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-23:** Bloater changes (sections 5.4, 6.3): 15% bigger, it charges up for 0.6 s instead of 1 s, and every burst leaves a poison cloud for 5 s. A shorter poison no longer cuts a longer one short.
 - **2026-12-23:** Fix (section 5.2): an enemy whose prefab is scaled up notices players again. Its detection sphere grew beyond `loseRange`, so it forgot every player at once.
 - **2026-12-23:** Bloater scaled up again (section 5.4): the prefab is scaled by 1.25, so it is now about 3.2 m high, 3.7 m with the valves.
+- **2026-12-23:** Spitter model, animations and hitbox (section 5.4): rigged creature with a hollow head that is one big mouth, acid canisters and hoses, and mechanical lower legs, five animations, a hitbox of 13 pieces that follows its body, a trail behind the acid, and the body stays for 3 s. The acid still leaves at once, without a warning. Not playtested yet.
