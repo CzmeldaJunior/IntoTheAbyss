@@ -26,6 +26,6 @@ MonoBehaviour:
   loseRange: 22
   rotationSpeed: 8
   swellRange: 2
-  swellTime: 0.5
+  swellTime: 1
   burstRadius: 3
   burstLoudness: 1
