@@ -25,6 +25,7 @@ MonoBehaviour:
   investigateRange: 40
   loseRange: 22
   rotationSpeed: 8
+  bloodEffect: {fileID: 2284635940261978244, guid: d8991bb800f96704eaf008c5cb39a037, type: 3}
   projectilePrefab: {fileID: 7492331222017881070, guid: ca424fc55e940f94f9af273e0f4cc993, type: 3}
   projectileSpeed: 16
   preferredDistance: 10

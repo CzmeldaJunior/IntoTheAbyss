@@ -25,6 +25,7 @@ MonoBehaviour:
   investigateRange: 40
   loseRange: 22
   rotationSpeed: 8
+  bloodEffect: {fileID: 2284635940261978244, guid: d8991bb800f96704eaf008c5cb39a037, type: 3}
   screamWindup: 3
   screamLoudness: 2
   fleeDistance: 8

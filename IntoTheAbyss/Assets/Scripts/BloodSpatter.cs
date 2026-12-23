@@ -47,6 +47,9 @@ public class BloodSpatter : MonoBehaviour
     // This object stands on the spot that was hit.
     public void SprayBullet(Vector3 direction, float damage)
     {
+        // Emit with a velocity does nothing on a particle system that is not playing.
+        _drops.Play();
+
         Vector3 forward = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
         Vector3 side = Vector3.Cross(Vector3.up, forward);
 
@@ -83,6 +86,8 @@ public class BloodSpatter : MonoBehaviour
     // This object stands in the middle of the enemy's body.
     public void SprayExplosion()
     {
+        _drops.Play();
+
         for (int i = 0; i < _explosionDrops; i++)
         {
             Vector2 circle = Random.insideUnitCircle * 5f;
