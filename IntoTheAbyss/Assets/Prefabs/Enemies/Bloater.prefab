@@ -239,7 +239,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
   m_LocalPosition: {x: 0, y: -1, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.15, y: 1.15, z: 1.15}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 266077010515349049}
@@ -571,7 +571,7 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 8120051368001793869}
   m_AABB:
-    m_Center: {x: 0, y: 1.4000002, z: 0}
+    m_Center: {x: 0, y: 1.3913046, z: 0}
     m_Extent: {x: 2.5, y: 2.5, z: 2.5}
   m_DirtyAABB: 0
 --- !u!1 &2371651761244432490
@@ -994,6 +994,7 @@ MonoBehaviour:
   _enemyData: {fileID: 11400000, guid: ee0b62852af318642a48f6b1b71bc401, type: 2}
   _enemyHealthBar: {fileID: 3676143023938140227}
   _burstEffect: {fileID: 4455764037609700208, guid: da660c8b6c4c18f46b27296060cd67ce, type: 3}
+  _poisonCloud: {fileID: 8022315418849623417, guid: baca52c1e592945468ca72a0a7592be5, type: 3}
 --- !u!114 &5712684303976181733
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1933,7 +1934,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4680269499522791247, guid: 3f5d0ae159475cd44bd16f0572699663, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 1.85
+      value: 2.3
       objectReference: {fileID: 0}
     - target: {fileID: 4680269499522791247, guid: 3f5d0ae159475cd44bd16f0572699663, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

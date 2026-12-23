@@ -26,6 +26,10 @@ MonoBehaviour:
   loseRange: 22
   rotationSpeed: 8
   swellRange: 2
-  swellTime: 1
+  swellTime: 0.6
   burstRadius: 3
   burstLoudness: 1
+  cloudDuration: 5
+  poisonEffect: {fileID: 11400000, guid: 8610b4ade547c3649b8ce52b1fbdf305, type: 2}
+  poisonDamagePerSecond: 4
+  poisonDuration: 2
