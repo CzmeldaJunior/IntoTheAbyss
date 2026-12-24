@@ -403,7 +403,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 - The HUD shows the selected quick-use items (see 4.8 and 6.1). How the inventory looks: see 6.2.
 - If the backpack is full, the leftover amount stays on the ground.
 - Using a consumable or throwable takes it from the **smallest stack first**.
-- No dropping items yet. Items can be put into loot containers ([Planned], see 4.12).
+- No dropping items yet. Items can be put into loot containers (see 4.12).
 - Code: `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `HotbarUI.cs`, `AmmoManager.cs`.
 
 ### 4.4 Crafting [Planned]
@@ -584,8 +584,8 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 
 - A few other artifacts give **passive bonuses**. Which ones and what they do is decided later.
 
-### 4.12 Loot containers [Planned]
-Containers placed in a level hold random loot that players search for. Six types to begin with. All numbers are starting points to tune in playtests.
+### 4.12 Loot containers [Partial]
+Containers placed in a level hold random loot that players search for. Six types to begin with. Everything below works in the game; the boxes are still simple coloured placeholders. All numbers are starting points to tune in playtests.
 
 | Container | What is inside | Search time | Heard within |
 |---|---|---|---|
@@ -663,7 +663,8 @@ Containers placed in a level hold random loot that players search for. Six types
 - **Not in any container for now:** processor, explosive substance, CPR machine and Balance matrix. Where they are found is decided later.
 
 **Look and placing**
-- Stylized low-poly, worn and industrial. Each type has its own shape and accent colour, so it can be recognised from above. Models are chosen from concept images first.
+- Stylized low-poly, worn and industrial. Each type has its own shape and accent colour, so it can be recognised from above. Models are [Planned] and are chosen from concept images first.
+- **Placeholders:** one coloured box with a lid per type in `Assets/Prefabs/LootContainers/`: small weapon case dark green, big weapon case olive, medical bag red, medical cabinet white, toolbox orange, supply box brown. They block bullets, and enemies walk around them. One of each stands in `TestingArea`, left of the spawn.
 - Containers are solid objects placed by hand in a level. With the fog of war (see 7) they are hidden until a player sees them.
 - The contents, chances, amounts, search time and loudness are in one asset per container type in `Assets/ScriptableObjects/LootContainers/`.
 - Code: `LootContainerData.cs` (settings and rolling the loot), `LootContainer.cs` (on the container), `ContainerSearcher.cs` and `ContainerSearchIndicator.cs` (on the players), `InteractionManager.cs`, `ItemTooltip.cs`, `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `PlayerInput.cs`, `WeaponInput.cs`, `QuickUseInput.cs`.
@@ -701,7 +702,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Gunshots emit a noise at the shooter's position. A suppressor lowers its loudness by 20%, 35% or 50% (see 3.7). Each weapon has its own base loudness (`noiseLoudness` in `WeaponData`): 1 for all weapons except the AS Val, which has 0.5 because of its built-in suppressor (see 3.4).
 - Every enemy within its hearing range that is not already chasing goes to investigate.
 - **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor (AS Val 0.5), the frag grenade 2, the molotov breaking 1 (see 4.7).
-- **Weapon cases:** [Planned]. A weapon case makes a quiet noise when it has been searched (loudness 0.125 small, 0.25 big, see 4.12).
+- **Weapon cases:** [Implemented]. A weapon case makes a quiet noise when it has been searched (loudness 0.125 small, 0.25 big, see 4.12).
 - Code: `NoiseSystem.cs`.
 
 ### 5.4 Runner, Spitter, Screamer, Brute and Bloater [Implemented]
@@ -800,7 +801,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - The selected slot has a line in the player's colour, and the item's name, stack (`4/6`, for a weapon its durability) and description are shown at the bottom. With a mouse, pointing at a slot selects it.
 - **Rarity:** [Implemented]. A small triangle in the item's rarity colour (full strength, see 4.9) sits in the bottom right corner of the slot, just above the slot's line. The slot background stays as it is. The triangle is hidden while the slot is empty or the item has no rarity. This applies to backpack, weapon and attachment slots. The triangle is the `RarityCorner` object in `Assets/UI/ItemSlot.prefab`, `WeaponSlot.prefab` (16 px) and `AttachmentSlot.prefab` (10 px); the quick-use slots have a 12 px one. Sprite: `Assets/UI/Icons/RarityCorner.png`.
 - While moving an item its old slot is dimmed. With a mouse the target slot gets a white line.
-- **Loot window:** [Planned]. When a player opens a loot container, the Backpack tab gets a container row with 4 slots above the weapon lines (see 4.12).
+- **Loot window:** [Implemented]. When a player opens a loot container, the Backpack tab gets a container row with 4 slots above the weapon lines (see 4.12).
 - **Status tab:** health and the list of active status effects (see 6.3).
 - With a stick or keys: a weapon is left of its attachment slots, the backpack is below the weapons.
 - The bottom line shows the controls for the player's own device.
@@ -993,3 +994,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-23:** Spitter acid (section 5.4): its own model instead of a ball with a trail. It spins as it flies and sheds droplets. Speed, damage, poison and hit size are unchanged. Not playtested yet.
 - **2026-12-24:** Bandage and sterile bandage added (sections 4.2, 4.5, 4.9): items, models, pickups, icons and healing over time. Damage does not stop healing that has started, a second bandage replaces the running one. Test pickups in `TestingArea`. Not playtested yet. Code: `ConsumableData.cs`, `ConsumableUser.cs`.
 - **2026-12-24:** Loot containers added as [Planned] (new section 4.12, also 4.3, 5.3, 6.2): small and big weapon case, medical bag, medical cabinet, toolbox and supply box, with search times, noise, loot chances and a loot window in the inventory screen.
+- **2026-12-24:** Loot containers implemented (sections 4.12, 2.5, 4.3, 5.3, 6.2) with placeholder boxes: press to search, random loot, noise from weapon cases and the loot window with take, take all and put back. Six test containers in `TestingArea`. Not playtested yet.
