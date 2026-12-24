@@ -402,7 +402,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 - The HUD shows the selected quick-use items (see 4.8 and 6.1). How the inventory looks: see 6.2.
 - If the backpack is full, the leftover amount stays on the ground.
 - Using a consumable or throwable takes it from the **smallest stack first**.
-- No dropping items yet.
+- No dropping items yet. Items can be put into loot containers ([Planned], see 4.12).
 - Code: `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `HotbarUI.cs`, `AmmoManager.cs`.
 
 ### 4.4 Crafting [Planned]
@@ -583,6 +583,88 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 
 - A few other artifacts give **passive bonuses**. Which ones and what they do is decided later.
 
+### 4.12 Loot containers [Planned]
+Containers placed in a level hold random loot that players search for. Six types to begin with. All numbers are starting points to tune in playtests.
+
+| Container | What is inside | Search time | Heard within |
+|---|---|---|---|
+| Small weapon case | 1 handgun or SMG, 1 stack of light ammo, 35% chance of an attachment | 3 s | 5 m |
+| Big weapon case | 1 rifle, sniper or shotgun, 1 stack of its ammo, 35% chance of an attachment | 4 s | 10 m |
+| Medical bag | 1 to 2 kinds of bandages and adrenaline | 1.5 s | Silent |
+| Medical cabinet | 2 to 3 kinds of medkits, bandages and adrenaline | 2.5 s | Silent |
+| Toolbox | 2 to 3 stacks of mechanical and electronic materials, sometimes gun parts | 2 s | Silent |
+| Supply box | 2 to 3 stacks of basic materials and ammo, sometimes a throwable | 1.5 s | Silent |
+
+**Searching**
+- The closest container in interact range is highlighted like an item (see 4.6). If an item is closer, the item is highlighted instead. The tooltip (6.5) shows the container's name and the player's Interact key.
+- **Hold Interact** to search. A progress circle fills, like the one for reloading. The player cannot shoot while searching.
+- Releasing Interact, moving or taking damage (except poison, as in 4.5) stops the search. The progress is kept, so the next search continues from there.
+- When a weapon case has been searched it makes **one noise** at the case (see 5.3): loudness 0.125 for the small case and 0.25 for the big case, which is 5 m and 10 m for enemies with a hearing range of 40 m. The other containers are silent.
+- The contents are rolled once per container and do not change when it is closed and opened again.
+
+**Loot window**
+- When the search finishes, the player's inventory screen opens (see 6.2) with an extra **container row** above the weapon lines: the container's name and **4 slots** with icon, amount and rarity corner.
+- **Take one:** click a slot, or press South (A / Cross) on a gamepad, and the item goes to the first free place. With a mouse it can also be dragged to a chosen slot.
+- **Take all:** R / West (X / Square). What does not fit stays in the container.
+- **Put back:** the player's own items can be moved into the container's free slots, also to make room in a full backpack. A weapon keeps its rounds, durability and attachments.
+- **Closing:** ToggleInventory (Tab / D-pad down) closes it. Taking damage (except poison) closes it too.
+- The player cannot move or shoot while the window is open, as in the normal inventory.
+- A searched container opens at once, without searching again, and shows what is left. It stays visibly open. An empty one can still be opened to put items in.
+- **Two players:** only one player can search or use a container at a time. The other player's tooltip says `In use`. The other player can keep playing.
+
+**Contents**
+- No item is rolled twice in one container.
+- Stacks are small and set per container, not the random 1 to full stack of pickups on the ground (see 4.2). They are never bigger than the item's stack size.
+- A weapon has random rounds and durability, like any found weapon (see 3.2, 3.8).
+
+*Weapon cases*
+
+| Case | Weapon chances |
+|---|---|
+| Small | Glock 17, M45A1, MP7, MP5: 25% each (all uncommon) |
+| Big | Uncommon 55% (AR-15, TOZ-34), rare 33% (M5 SCW, AKM, Benelli M4), epic 12% (AK-12, AS Val, C14 Timberwolf, AA-12). Weapons of the same rarity are equally likely |
+
+- Ammo is the kind the weapon uses: light 10 to 25, medium 8 to 15, heavy 3 to 8, shotgun shells 4 to 10.
+- The attachment always fits the weapon in the case. Level 1 70%, level 2 25%, level 3 5%.
+
+*Medical*
+
+| Item | Medical bag | Medical cabinet | Amount |
+|---|---|---|---|
+| Bandage | 50% | 30% | 1 to 3 |
+| Sterile bandage | 30% | 25% | 1 to 2 |
+| Basic medkit | n/a | 25% | 1 |
+| Adrenaline shot | 20% | 12% | 1 |
+| Advanced medkit | n/a | 8% | 1 |
+
+*Toolbox and supply box*
+
+| Item | Toolbox | Supply box | Amount |
+|---|---|---|---|
+| Scrap metal | 22% | 18% | 3 to 8 |
+| Duct tape | 18% | n/a | 2 to 5 |
+| Mechanical components | 18% | n/a | 1 to 4 |
+| Steel spring | 14% | n/a | 1 to 4 |
+| Battery | 10% | n/a | 1 to 2 |
+| Electronic components | 8% | n/a | 1 to 2 |
+| Light gun parts | 6% | n/a | 1 to 2 |
+| Medium gun parts | 3% | n/a | 1 |
+| Heavy gun parts | 1% | n/a | 1 |
+| Cloth | n/a | 20% | 3 to 8 |
+| Plastic parts | n/a | 18% | 3 to 8 |
+| Chemicals | n/a | 12% | 2 to 5 |
+| Disinfectant | n/a | 8% | 1 to 3 |
+| Ammo (any of the four kinds) | n/a | 18% | As in the weapon cases |
+| Throwable (noise-maker 45%, molotov 40%, frag grenade 15%) | n/a | 6% | 1 |
+
+- The chances are per roll. A container rolls once for each kind or stack it holds.
+- **Not in any container for now:** processor, explosive substance, CPR machine and Balance matrix. Where they are found is decided later.
+
+**Look and placing**
+- Stylized low-poly, worn and industrial. Each type has its own shape and accent colour, so it can be recognised from above. Models are chosen from concept images first.
+- Containers are solid objects placed by hand in a level. With the fog of war (see 7) they are hidden until a player sees them.
+- The contents, chances, amounts, search time and loudness belong in one ScriptableObject per container type.
+
 ---
 
 ## 5. Enemies
@@ -616,6 +698,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Gunshots emit a noise at the shooter's position. A suppressor lowers its loudness by 20%, 35% or 50% (see 3.7). Each weapon has its own base loudness (`noiseLoudness` in `WeaponData`): 1 for all weapons except the AS Val, which has 0.5 because of its built-in suppressor (see 3.4).
 - Every enemy within its hearing range that is not already chasing goes to investigate.
 - **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor (AS Val 0.5), the frag grenade 2, the molotov breaking 1 (see 4.7).
+- **Weapon cases:** [Planned]. A weapon case makes a quiet noise when it has been searched (loudness 0.125 small, 0.25 big, see 4.12).
 - Code: `NoiseSystem.cs`.
 
 ### 5.4 Runner, Spitter, Screamer, Brute and Bloater [Implemented]
@@ -714,6 +797,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - The selected slot has a line in the player's colour, and the item's name, stack (`4/6`, for a weapon its durability) and description are shown at the bottom. With a mouse, pointing at a slot selects it.
 - **Rarity:** [Implemented]. A small triangle in the item's rarity colour (full strength, see 4.9) sits in the bottom right corner of the slot, just above the slot's line. The slot background stays as it is. The triangle is hidden while the slot is empty or the item has no rarity. This applies to backpack, weapon and attachment slots. The triangle is the `RarityCorner` object in `Assets/UI/ItemSlot.prefab`, `WeaponSlot.prefab` (16 px) and `AttachmentSlot.prefab` (10 px); the quick-use slots have a 12 px one. Sprite: `Assets/UI/Icons/RarityCorner.png`.
 - While moving an item its old slot is dimmed. With a mouse the target slot gets a white line.
+- **Loot window:** [Planned]. When a player opens a loot container, the Backpack tab gets a container row with 4 slots above the weapon lines (see 4.12).
 - **Status tab:** health and the list of active status effects (see 6.3).
 - With a stick or keys: a weapon is left of its attachment slots, the backpack is below the weapons.
 - The bottom line shows the controls for the player's own device.
@@ -905,3 +989,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-23:** Spitter scaled up (section 5.4): the prefab is scaled by 1.5, so it is now about 2.6 m high instead of 1.7 m and spits from about 2.2 m.
 - **2026-12-23:** Spitter acid (section 5.4): its own model instead of a ball with a trail. It spins as it flies and sheds droplets. Speed, damage, poison and hit size are unchanged. Not playtested yet.
 - **2026-12-24:** Bandage and sterile bandage added (sections 4.2, 4.5, 4.9): items, models, pickups, icons and healing over time. Damage does not stop healing that has started, a second bandage replaces the running one. Test pickups in `TestingArea`. Not playtested yet. Code: `ConsumableData.cs`, `ConsumableUser.cs`.
+- **2026-12-24:** Loot containers added as [Planned] (new section 4.12, also 4.3, 5.3, 6.2): small and big weapon case, medical bag, medical cabinet, toolbox and supply box, with search times, noise, loot chances and a loot window in the inventory screen.
