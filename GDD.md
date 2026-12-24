@@ -597,8 +597,8 @@ Containers placed in a level hold random loot that players search for. Six types
 
 **Searching**
 - The closest container in interact range is highlighted like an item (see 4.6). If an item is closer, the item is highlighted instead. The tooltip (6.5) shows the container's name and the player's Interact key.
-- **Hold Interact** to search. A progress circle fills, like the one for reloading. The player cannot shoot while searching.
-- Releasing Interact, moving or taking damage (except poison, as in 4.5) stops the search. The progress is kept, so the next search continues from there.
+- **Press Interact** once to start searching (no holding). A progress circle fills, like the one for reloading. The player cannot shoot while searching.
+- Pressing Interact again, moving or taking damage (except poison, as in 4.5) stops the search. The progress is kept, so the next search continues from there.
 - When a weapon case has been searched it makes **one noise** at the case (see 5.3): loudness 0.125 for the small case and 0.25 for the big case, which is 5 m and 10 m for enemies with a hearing range of 40 m. The other containers are silent.
 - The contents are rolled once per container and do not change when it is closed and opened again.
 
