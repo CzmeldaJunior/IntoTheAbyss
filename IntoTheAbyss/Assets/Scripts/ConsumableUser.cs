@@ -21,6 +21,11 @@ public class ConsumableUser : MonoBehaviour
 
     private Coroutine _useRoutine;
 
+    // GDD 4.5: how often a bandage heals, in seconds.
+    private const float HealTickInterval = 0.5f;
+
+    private Coroutine _healRoutine;
+
     public bool IsUsing
     {
         get { return _useRoutine != null; }
@@ -52,9 +57,9 @@ public class ConsumableUser : MonoBehaviour
 
     private bool CanUse(ConsumableData consumable)
     {
-        if (consumable.effect == ConsumableEffect.Heal)
+        if (consumable.effect == ConsumableEffect.Heal || consumable.effect == ConsumableEffect.HealOverTime)
         {
-            // Do not waste a medkit at full health.
+            // Do not waste a medkit or bandage at full health.
             return !_player.IsFullHealth;
         }
 
@@ -103,6 +108,32 @@ public class ConsumableUser : MonoBehaviour
             _stamina.ApplyFreeSprint(consumable.effectDuration);
             _statusEffects.Add(consumable.statusEffect, 0f, consumable.effectDuration);
         }
+        else if (consumable.effect == ConsumableEffect.HealOverTime)
+        {
+            // GDD 4.5: a new bandage replaces the running one, they do not add up.
+            if (_healRoutine != null)
+            {
+                StopCoroutine(_healRoutine);
+            }
+
+            _healRoutine = StartCoroutine(HealOverTimeRoutine(consumable.healPerSecond, consumable.effectDuration));
+        }
+    }
+
+    // GDD 4.5: bandages. Taking damage does not stop the healing once it has started.
+    private IEnumerator HealOverTimeRoutine(float healPerSecond, float duration)
+    {
+        int ticks = Mathf.RoundToInt(duration / HealTickInterval);
+        WaitForSeconds wait = new WaitForSeconds(HealTickInterval);
+
+        for (int i = 0; i < ticks; i++)
+        {
+            yield return wait;
+
+            _player.Heal(healPerSecond * HealTickInterval);
+        }
+
+        _healRoutine = null;
     }
 
     public void CancelUse()

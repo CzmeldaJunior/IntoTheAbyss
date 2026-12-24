@@ -372,8 +372,8 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Medium ammo | Ammo | 30 | Yes | Rifles |
 | Heavy ammo | Ammo | 20 | Yes | Sniper rifles (C14 Timberwolf) |
 | Shotgun shells | Ammo | 20 | Yes | Shotguns (Benelli M4, TOZ-34, AA-12). Pickup is an open box of shells |
-| Bandage | Consumable | 5 | Not decided | [Planned] Heals 2 HP per second for 10 s (20 HP in total), 2 s to use |
-| Sterile bandage | Consumable | 5 | Not decided | [Planned] Heals 10 HP per second for 5 s (50 HP in total), 2 s to use |
+| Bandage | Consumable | 5 | No | Heals 2 HP per second for 10 s (20 HP in total), 2 s to use |
+| Sterile bandage | Consumable | 5 | No | Heals 10 HP per second for 5 s (50 HP in total), 2 s to use |
 | Basic medkit | Consumable | 4* (6) | Yes | +25 HP, 4 s* (2 s) to use |
 | Advanced medkit | Consumable | 2* (4) | Yes | +100 HP* (75), 5 s* (4 s) to use |
 | Chemicals | Material | 50* (20) | Yes | |
@@ -436,7 +436,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 
 ### 4.5 Consumables [Partial] (roadmap: January)
 - Consumables: bandage, sterile bandage, basic medkit, advanced medkit, adrenaline shot (free sprinting, see 2.6) and CPR machine.
-- **Bandages** [Planned]: used from the consumable quick-use slot like medkits (2 s to use). Instead of healing at once, they heal over time: the bandage 2 HP per second for 10 s (20 HP), the sterile bandage 10 HP per second for 5 s (50 HP). Bandage is common, sterile bandage uncommon, stack size 5. Undecided: whether taking damage stops the healing once it has started, and whether a second bandage restarts or adds to it.
+- **Bandages** [Implemented]: used from the consumable quick-use slot like medkits (2 s to use). Instead of healing at once, they heal over time: the bandage 2 HP per second for 10 s (20 HP), the sterile bandage 10 HP per second for 5 s (50 HP). Bandage is common, sterile bandage uncommon, stack size 5. Taking damage cancels the 2 s of applying, but does not stop the healing once it has started. A second bandage of either kind replaces the running one and starts its own time from the beginning; they do not add up.
 - **New values** [Planned] (decided 2026-12-21, not in the assets yet): basic medkit stack 4, 4 s to use, rare; advanced medkit +100 HP, 5 s to use, stack 2, epic; adrenaline shot stack 5.
 - **Consumable slot:** see 4.8. The consumable slot shows which consumable will be used.
 - **Using a consumable** takes a short time and is interrupted if the player takes damage, so healing mid-fight is a risk.
@@ -456,6 +456,11 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
   - While using, the player **can move** but **cannot shoot**.
   - Taking any damage except poison (see 6.3) cancels the use; nothing is used up. One item is taken from the backpack only when the use finishes.
   - Medkits heal by `healthAdd`, up to max HP. A medkit cannot be used at full health.
+  - Bandages (effect `HealOverTime`) heal `healPerSecond` for `effectDuration` seconds, in steps of 0.5 s, up to max HP. A bandage cannot be used at full health. The running healing is not shown as a status effect on the HUD.
+  - **Bandage models:** stylized low-poly, made in Blender, pickups are single objects (mesh on the root, scale 4).
+    - Bandage: white elastic roll with thin stripes, its loose end lying on the ground with two metal clips, about 0.55 m long, 552 triangles (`Assets/Models/Bandage/`, pickup `Bandage.prefab`).
+    - Sterile bandage: white roll closed with two metal clips, under clear plastic on a blue hanging card with a white label, about 0.5 m long, 836 triangles (`Assets/Models/SterileBandage/`, pickup `SterileBandage.prefab`). The plastic uses a transparent material.
+  - **Bandage inventory icons:** renders of the same models, `Bandage.png` and `SterileBandage.png` in `Assets/UI/InventorySprites/`.
   - **Medkit models:** stylized low-poly, made in Blender, both olive green with an orange zip pull or cords and no lettering. They lie on the ground with the symbol facing up and differ in size, shape and symbol. Pickups are single objects (mesh on the root, scale 4).
     - Basic medkit: small zip pouch with a white cross, about 0.65 m wide, 1,416 triangles (`Assets/Models/BasicMedkit/`, pickup `BasicMedkit.prefab`).
     - Advanced medkit: large paramedic pack with a slanted pocket, handle and a white six-pointed medical star, about 1.1 m long, 1,788 triangles (`Assets/Models/AdvancedMedkit/`, pickup `AdvancedMedkit.prefab`).
@@ -464,7 +469,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
   - CPR machine: can be picked up and carried, but reviving is [Planned] and needs 2.4 (co-op death). Item: `CprMachine.asset` (effect `Revive`).
   - **CPR machine model:** a low-poly chest-compression arch (made in Blender, 1072 triangles, `Assets/Models/CprMachine/`): dark back board with a grey pad, light grey arch with dark joints, orange feet and trim, control panel with a green screen, piston with a suction cup. One mesh, so the piston does not move yet. The pickup `CprMachine.prefab` is a standalone single object (mesh on the root, scale 1.4, about 0.9 m wide).
   - **CPR machine inventory icon:** a render of the same model: `Assets/UI/InventorySprites/CprMachine.png`.
-  - Values (`effect`, `useTime`, `healthAdd`, `staminaAdd`, `effectDuration`) live in the `ConsumableData` assets.
+  - Values (`effect`, `useTime`, `healthAdd`, `healPerSecond`, `staminaAdd`, `effectDuration`) live in the `ConsumableData` assets.
   - **Adrenaline model:** a low-poly auto-injector pen (made in Blender, 504 triangles, `Assets/Models/Adrenaline/`): light grey body, dark collar and clip, blue button, amber liquid window, orange band. The pickup `Adrenaline.prefab` is a standalone single object like the throwable pickups (mesh on the root, scale 4, about 0.6 m long) and lies on the ground with the window facing up.
   - **Adrenaline inventory icon:** a render of the same model: `Assets/UI/InventorySprites/Adrenaline.png`, set as `icon` in `Adrenaline.asset`. It is shown in the inventory and the consumable quick-use slot.
 - Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `StatusEffects.cs` (adrenaline on the HUD, see 6.3).
@@ -546,8 +551,8 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | AK-12, AS Val, C14 Timberwolf, AA-12 | Epic |
 | Calibrated version of any weapon | Legendary |
 | All ammo | Uncommon |
-| Bandage | Common [Planned] |
-| Sterile bandage | Uncommon [Planned] |
+| Bandage | Common |
+| Sterile bandage | Uncommon |
 | Basic medkit | Rare [Planned] (asset: Uncommon) |
 | Adrenaline shot | Rare |
 | Advanced medkit | Epic [Planned] (asset: Rare) |
@@ -899,3 +904,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-23:** Spitter model, animations and hitbox (section 5.4): rigged creature with a hollow head that is one big mouth, acid canisters and hoses, and mechanical lower legs, five animations, a hitbox of 13 pieces that follows its body, a trail behind the acid, and the body stays for 3 s. The acid still leaves at once, without a warning. Not playtested yet.
 - **2026-12-23:** Spitter scaled up (section 5.4): the prefab is scaled by 1.5, so it is now about 2.6 m high instead of 1.7 m and spits from about 2.2 m.
 - **2026-12-23:** Spitter acid (section 5.4): its own model instead of a ball with a trail. It spins as it flies and sheds droplets. Speed, damage, poison and hit size are unchanged. Not playtested yet.
+- **2026-12-24:** Bandage and sterile bandage added (sections 4.2, 4.5, 4.9): items, models, pickups, icons and healing over time. Damage does not stop healing that has started, a second bandage replaces the running one. Test pickups in `TestingArea`. Not playtested yet. Code: `ConsumableData.cs`, `ConsumableUser.cs`.
