@@ -14,6 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FogOfWarFeature
   m_Active: 1
   _shader: {fileID: 4800000, guid: 7ebe5493e060be4429ea9d5f5289c8cd, type: 3}
+--- !u!114 &-3981816235347901951
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59e3961a84ff7c242b7f3fed7e24a8e0, type: 3}
+  m_Name: SplitScreen
+  m_EditorClassIdentifier: Assembly-CSharp::SplitScreenFeature
+  m_Active: 1
+  _shader: {fileID: 4800000, guid: ca252c47b6f8de64693c80acec321e9d, type: 3}
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41,7 +55,8 @@ MonoBehaviour:
   m_RendererFeatures:
   - {fileID: 7833122117494664109}
   - {fileID: -5378227178103342290}
-  m_RendererFeatureMap: ad6b866f10d7b46c2e7bcc67e0b25cb5l
+  - {fileID: -3981816235347901951}
+  m_RendererFeatureMap: ad6b866f10d7b46c2e7bcc67e0b25cb5018234033bbfbdc8l
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3

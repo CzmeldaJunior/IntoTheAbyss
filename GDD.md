@@ -105,7 +105,7 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 
 ### 2.7 Camera and split screen [Partial]
 - **One shared camera** while the players are close: it looks at the middle between them. Its height, angle and zoom never change. It moves smoothly, catching up in about 0.15 s.
-- **Split:** when the players get about half a screen apart (about 30 m side by side or 18 m up and down on a 16:9 screen), the picture splits into two views, one per player. Each player stays in the middle of their own half.
+- **Split:** when the players get about half a screen apart (about 20 m side by side or 12 m up and down on a 16:9 screen), the picture splits into two views, one per player. Each player stays in the middle of their own half.
 - **No jump:** at the moment of the split both views show the same picture, and they only start to differ as the players get further apart. Coming back together works the same way in reverse.
 - **Dividing line:** goes through the middle of the screen and turns with the direction between the players, so it can be vertical, horizontal or diagonal. It is thin, amber on player 1's side and teal on player 2's. It fades in over the first 3 m past the split distance.
 - There is no arrow to the other player: both are always on screen, and the line shows the direction.

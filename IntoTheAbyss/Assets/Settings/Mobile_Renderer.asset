@@ -26,7 +26,8 @@ MonoBehaviour:
     probeVolumeBlendStatesCS: {fileID: 0}
   m_RendererFeatures:
   - {fileID: 6066052019118932391}
-  m_RendererFeatureMap: a701a00c2cf22e54l
+  - {fileID: 1678998502203131555}
+  m_RendererFeatureMap: a701a00c2cf22e54a3063bf63d004d17l
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
@@ -55,6 +56,20 @@ MonoBehaviour:
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 0
   m_TileOnlyMode: 0
+--- !u!114 &1678998502203131555
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59e3961a84ff7c242b7f3fed7e24a8e0, type: 3}
+  m_Name: SplitScreen
+  m_EditorClassIdentifier: Assembly-CSharp::SplitScreenFeature
+  m_Active: 1
+  _shader: {fileID: 4800000, guid: ca252c47b6f8de64693c80acec321e9d, type: 3}
 --- !u!114 &6066052019118932391
 MonoBehaviour:
   m_ObjectHideFlags: 1
