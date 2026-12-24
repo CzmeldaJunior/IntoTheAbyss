@@ -9,7 +9,7 @@
 > - **[Planned]**: agreed design, not in the code yet.
 > - **[Idea]**: under discussion, not agreed yet.
 
-_Last updated: 2026-12-21. First version written from the code at commit `cc542aa` on 2026-12-17._
+_Last updated: 2026-12-24. First version written from the code at commit `cc542aa` on 2026-12-17._
 
 ---
 
@@ -472,6 +472,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 ### 4.6 Picking up [Implemented]
 - The closest item within the interaction radius is highlighted with an outline.
 - Press Interact to pick it up.
+- An item hidden by the fog of war (for example behind a wall) cannot be highlighted or picked up (see 7.1).
 - **Can't pick up:** [Implemented]. If the highlighted item cannot be picked up, its outline turns red. For now "cannot be picked up" means the inventory has no room for any of the item (for a weapon: weapon slots and inventory both full; for anything else: inventory full and no unfilled stack of the same item).
 - **Item tooltip:** [Implemented]. The highlighted item also shows a tooltip next to it on screen, see 6.5.
 - Code: `InteractionManager.cs`, `WorldItem.cs`.
@@ -603,7 +604,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - **Investigate:** walk at half speed to the place a noise was heard, wait `wanderCooldown` seconds there, then go back to wandering.
 - **Chase:** when a player enters the detection radius, run at the closest player and attack in melee range. The enemy keeps chasing a player until they are farther than `loseRange` (22 m for the Walker, 2 m more than its detection range), and returns to wandering when every player is that far away.
 - Detection is a sphere of `detectionRange` around the enemy: it notices players **through walls**, there is no line-of-sight check yet. The range stays the same when an enemy's prefab is scaled.
-- **Line of sight:** [Planned]. Enemies should only notice players they can see, to go with the fog of war and vision cones (see 7). Details are decided later.
+- **Line of sight:** [Planned]. Enemies should only notice players they can see, to go with the fog of war and vision cones (see 7.1). Details are decided later.
 - Enemies die (are destroyed) at 0 HP.
 - Loot drops: [Planned]. What an enemy drops depends on its type.
 
@@ -753,7 +754,22 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - Build settings: `MainMenu` (opens first, see 6.4) and `TestingArea`. `SampleScene` is in the list but disabled.
 - `PhotoRoom` is a scene for rendering item icons and model previews; it is not part of the game.
 - No real levels, level progression or win condition yet.
-- **Setting:** underground structures, dark, with a fog-of-war shader using vision cones.
+- **Setting:** underground structures, dark, with a fog-of-war shader using vision cones (see 7.1).
+
+### 7.1 Fog of war [Implemented] (roadmap: February)
+- **Sight:** each player sees in a cone in the direction they face (100 degrees wide, 25 m long, soft edges) and everything within 4 m around them, the same as the pickup radius.
+- **Shared:** the players share one screen, so what one of them sees is shown to both.
+- **Walls block sight.** Only objects on the `Wall` layer do. Tables, barrels, boxes, enemies and players do not.
+- **Outside sight** the world stays slightly visible: darkened with a cold tint, everywhere, whether or not the players have been there.
+- **Hidden outside sight:** enemies (with their health bars and bodies), loot on the ground (including weapons and attachments) and loot boxes. They appear as soon as a part of them is in sight. A hidden item cannot be highlighted or picked up (see 4.6).
+- Everything else outside sight is only darkened, also flying acid, bullet trails, blood and fire.
+- The HUD, inventory and tooltips are never darkened.
+- There is no fog until the first player joins. A dead player no longer sees anything; when nobody is left, everything is dark.
+- Enemies do not use this sight yet, they still notice players through walls (see 5.2).
+- **For new levels:** put the walls on the `Wall` layer, add a `FogOfWarManager` with the `FogOfWar` settings to the scene, and add `HiddenInFog` to loot boxes. Enemies and items on the ground get it by themselves. A scene without the manager has no fog.
+- **Data:** cone angle, distances, soft edges, ray count, darkness and tint are in `Assets/ScriptableObjects/Player/FogOfWar.asset` (`FogOfWarData`).
+- **How it works:** every frame each player casts 720 rays all around against the walls. The distances go into a small texture, and a full-screen HLSL shader darkens every pixel that no player can see. The same distances decide which enemies and items are hidden.
+- Code: `PlayerVision.cs` (on both player prefabs), `FogOfWarManager.cs`, `HiddenInFog.cs`, `FogOfWarData.cs`, `FogOfWarFeature.cs` (URP renderer feature, on the PC and Mobile renderers), `Assets/Shaders/FogOfWar.shader`; `EnemyBase.cs` and `WorldItem.cs` add `HiddenInFog`, `InteractionManager.cs` skips hidden items.
 
 ---
 
@@ -783,7 +799,7 @@ All items start as **[Planned]**. More features will be added later.
    - 1.2 Textures
    - 1.3 Scene lighting setup
 2. Fog-of-war shader
-   - 2.1 Implemented for both players
+   - 2.1 Implemented for both players (done, see 7.1)
 3. Main menu
    - 3.1 Start button
    - 3.2 Settings button
@@ -899,3 +915,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-23:** Spitter model, animations and hitbox (section 5.4): rigged creature with a hollow head that is one big mouth, acid canisters and hoses, and mechanical lower legs, five animations, a hitbox of 13 pieces that follows its body, a trail behind the acid, and the body stays for 3 s. The acid still leaves at once, without a warning. Not playtested yet.
 - **2026-12-23:** Spitter scaled up (section 5.4): the prefab is scaled by 1.5, so it is now about 2.6 m high instead of 1.7 m and spits from about 2.2 m.
 - **2026-12-23:** Spitter acid (section 5.4): its own model instead of a ball with a trail. It spins as it flies and sheds droplets. Speed, damage, poison and hit size are unchanged. Not playtested yet.
+- **2026-12-24:** Fog of war (new section 7.1, 4.6, 5.2): players see in a 100 degree cone and 4 m around them, walls block sight, the rest of the world is darkened, and enemies, loot and loot boxes outside sight are hidden. Items that are hidden cannot be picked up. Not playtested yet.
