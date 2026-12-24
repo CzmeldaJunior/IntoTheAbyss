@@ -21,7 +21,7 @@ _Last updated: 2026-12-21. First version written from the code at commit `cc542a
 | **Players** | 1 to 2, local co-op (same screen) |
 | **Platform** | PC (keyboard + mouse, gamepads) |
 | **Engine** | Unity 6 (6000.6.2f1), URP |
-| **Camera** | Shared top-down camera that keeps all players in frame |
+| **Camera** | Shared top-down camera that keeps all players in frame. One player alone sees about 19 m of the level from top to bottom; it moves back when the players walk apart (`defaultRadius` 8.5 on the `Target Group` in the scene) |
 
 **Pitch:** _TBD. To be written with the designer._
 
@@ -1034,3 +1034,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Loot containers (4.12): the ammo in a weapon case is a random kind and does not have to fit the weapon.
 - **2026-12-24:** Player model (new section 2.8): a hooded character with animations replaces the capsule, the hoodie colour can be changed, the armbands stay in the player's colour, both hands hold every weapon, and weapons in the hands are about half the size they have on the ground. Not playtested yet.
 - **2026-12-25:** Real scale (sections 2.8, 3.4, 3.7, 4.5, 4.7, 4.12, 7): 1 Unity unit is 1 metre. Weapons, items, thrown items, props and loot containers shrink to their real size, small pickups to twice their real size. Players, enemies, walls, speeds, ranges and radii are unchanged, and bullets fly at the same height. Code: `WeaponController.cs`, `WeaponGrip.cs`. Not playtested yet.
+- **2026-12-25:** Camera zoomed in (section 1): everything looks about 18% bigger (`defaultRadius` 10 -> 8.5 in `TestingArea`). Not playtested yet.
