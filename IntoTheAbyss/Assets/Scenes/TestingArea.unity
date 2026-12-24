@@ -474,7 +474,7 @@ GameObject:
   - component: {fileID: 151384798}
   - component: {fileID: 151384797}
   - component: {fileID: 151384796}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -767,7 +767,7 @@ GameObject:
   - component: {fileID: 171187948}
   - component: {fileID: 171187947}
   - component: {fileID: 171187946}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (6)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3927,7 +3927,7 @@ GameObject:
   - component: {fileID: 466239591}
   - component: {fileID: 466239590}
   - component: {fileID: 466239589}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5153,7 +5153,7 @@ GameObject:
   - component: {fileID: 607445119}
   - component: {fileID: 607445118}
   - component: {fileID: 607445117}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7719,7 +7719,7 @@ GameObject:
   - component: {fileID: 992434593}
   - component: {fileID: 992434592}
   - component: {fileID: 992434591}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8130,7 +8130,7 @@ GameObject:
   - component: {fileID: 1093990294}
   - component: {fileID: 1093990293}
   - component: {fileID: 1093990292}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (8)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8356,7 +8356,7 @@ GameObject:
   - component: {fileID: 1117351668}
   - component: {fileID: 1117351667}
   - component: {fileID: 1117351666}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8989,7 +8989,7 @@ GameObject:
   - component: {fileID: 1205057769}
   - component: {fileID: 1205057768}
   - component: {fileID: 1205057767}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10196,7 +10196,7 @@ GameObject:
   - component: {fileID: 1379011391}
   - component: {fileID: 1379011390}
   - component: {fileID: 1379011389}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (7)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11068,6 +11068,51 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2b5118ebffebf6f4ca43d68fee29b728, type: 3}
+--- !u!1 &1509108054
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1509108056}
+  - component: {fileID: 1509108055}
+  m_Layer: 0
+  m_Name: FogOfWar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1509108055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1509108054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d10e4d6cdbb2bdf4a93a27479fe0422f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FogOfWarManager
+  _data: {fileID: 11400000, guid: 275f18cc631d9fd4b95642e72ceb2460, type: 2}
+--- !u!4 &1509108056
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1509108054}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1513274223
 GameObject:
   m_ObjectHideFlags: 0
@@ -14349,6 +14394,7 @@ GameObject:
   - component: {fileID: 5053815271623171832}
   - component: {fileID: 2087155338920827473}
   - component: {fileID: 7720053613958680376}
+  - component: {fileID: 7720053613958680377}
   m_Layer: 0
   m_Name: LootBox
   m_TagString: Untagged
@@ -14377,6 +14423,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.6059496, y: 3.2086372, z: 1.3564149}
   m_Center: {x: 0.25742206, y: 0.000017166138, z: -0.068843365}
+--- !u!114 &7720053613958680377
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7720053613958680375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46bd607072a0acc4e8cb3f369a247d29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HiddenInFog
+  _radius: 1
 --- !u!1 &8390651882386975793
 GameObject:
   m_ObjectHideFlags: 0
@@ -14537,3 +14596,4 @@ SceneRoots:
   - {fileID: 1958960556}
   - {fileID: 1369485224}
   - {fileID: 510302939}
+  - {fileID: 1509108056}
