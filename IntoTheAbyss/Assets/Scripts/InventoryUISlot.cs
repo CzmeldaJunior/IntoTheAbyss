@@ -8,11 +8,12 @@ public enum InventorySlotType
 {
     Normal,
     Weapon,
-    Attachment
+    Attachment,
+    Container
 }
 
-// GDD 6.2: one slot of the inventory screen (backpack, weapon or attachment).
-public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler, ISubmitHandler
+// GDD 6.2: one slot of the inventory screen (backpack, weapon, attachment or loot container).
+public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler, ISubmitHandler
 {
 
     public string itemName;
@@ -340,6 +341,15 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     public void OnDeselect(BaseEventData eventData)
     {
         SetSelected(false);
+    }
+
+    // GDD 4.12: a click takes the item out of a loot container.
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (slotType != InventorySlotType.Container) return;
+        if (eventData.dragging || eventData.button != PointerEventData.InputButton.Left) return;
+
+        _inventoryManager.TakeFromContainer(slotIndex);
     }
 
     public void OnSubmit(BaseEventData eventData)

@@ -57,6 +57,10 @@ public class PlayerInput : MonoBehaviour, IDamageable
     [SerializeField]
     private PlayerStamina _stamina;
 
+    // GDD 4.12: searching loot containers.
+    [SerializeField]
+    private ContainerSearcher _containerSearcher;
+
 
     private void Awake()
     {
@@ -120,20 +124,43 @@ public class PlayerInput : MonoBehaviour, IDamageable
         
         if(context.performed && menuOpened)
         {
-            _inventoryUI.ToggleInventory(false);
-            _hud.SetVisible(true);
-            menuOpened = false;
-            _inputSystemPlayerInput.SwitchCurrentActionMap("Gameplay");
+            CloseInventory();
         }
         else if (context.performed && !menuOpened)
         {
-            _inventoryUI.ToggleInventory(true);
-            _hud.SetVisible(false);
-            menuOpened = true;
-            _inputSystemPlayerInput.SwitchCurrentActionMap("UI");
+            _containerSearcher.StopSearch();
+            _containerSearcher.Release();
+            OpenInventory(null);
         }
 
         
+    }
+
+    // GDD 4.12: the inventory screen with the contents of a loot container.
+    public void OpenLootWindow(LootContainer container)
+    {
+        OpenInventory(container);
+    }
+
+    private void OpenInventory(LootContainer container)
+    {
+        _inventoryUI.OpenContainer(container);
+        _inventoryUI.ToggleInventory(true);
+        _hud.SetVisible(false);
+        menuOpened = true;
+        _inputSystemPlayerInput.SwitchCurrentActionMap("UI");
+    }
+
+    public void CloseInventory()
+    {
+        if (!menuOpened) return;
+
+        _inventoryUI.ToggleInventory(false);
+        _inventoryUI.OpenContainer(null);
+        _containerSearcher.Release();
+        _hud.SetVisible(true);
+        menuOpened = false;
+        _inputSystemPlayerInput.SwitchCurrentActionMap("Gameplay");
     }
 
     private void Update()

@@ -14,12 +14,42 @@ public class InteractionManager : MonoBehaviour
     [SerializeField]
     private Color _cannotPickUpColor = Color.red;
 
+    [SerializeField]
+    private ContainerSearcher _containerSearcher;
+
     private WorldItem _target;
+
+    // GDD 4.12: the highlighted loot container. Only one of the two targets is set at a time.
+    private LootContainer _targetContainer;
 
     private Color _targetNormalColor;
 
     // GDD 6.5: the item tooltip follows the highlighted item.
     public event Action<WorldItem> OnTargetChanged;
+
+    // GDD 4.12, 6.5: the same for the highlighted loot container.
+    public event Action<LootContainer> OnTargetContainerChanged;
+
+    public LootContainer TargetContainer
+    {
+        get { return _targetContainer; }
+    }
+
+    public ContainerSearcher Searcher
+    {
+        get { return _containerSearcher; }
+    }
+
+    // GDD 4.12: false while the other player is using the highlighted container ("In use").
+    public bool CanUseTargetContainer
+    {
+        get
+        {
+            if (_targetContainer == null) return false;
+
+            return _targetContainer.User == null || _targetContainer.User == _containerSearcher;
+        }
+    }
 
     public WorldItem Target
     {
@@ -35,6 +65,19 @@ public class InteractionManager : MonoBehaviour
     public void TryInteract()
     {
         int amountLeft;
+
+        // GDD 4.12: pressing Interact again stops the search.
+        if (_containerSearcher.IsSearching)
+        {
+            _containerSearcher.StopSearch();
+            return;
+        }
+
+        if (_targetContainer != null)
+        {
+            _containerSearcher.Interact(_targetContainer);
+            return;
+        }
 
         if (_target == null) return;
 
@@ -71,6 +114,7 @@ public class InteractionManager : MonoBehaviour
         Collider[] found = Physics.OverlapSphere(center, _radius, interactionLayer);
 
         WorldItem closestItem = null;
+        LootContainer closestContainer = null;
         float bestDistance = _radius;
 
         foreach(var item in found)
@@ -84,11 +128,41 @@ public class InteractionManager : MonoBehaviour
                     bestDistance = distance;
 
                     closestItem = wItem;
+                    closestContainer = null;
+                }
+            }
+            else if (item.TryGetComponent<LootContainer>(out var container))
+            {
+                float distance = Vector3.Distance(item.transform.position, center);
+
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+
+                    closestContainer = container;
+                    closestItem = null;
                 }
             }
         }
 
-        
+        if (closestContainer != _targetContainer)
+        {
+            // The item goes first, so only one of the two is highlighted.
+            if (closestContainer != null && _target != null)
+            {
+                SetOutline(_target, false);
+                _target = null;
+                OnTargetChanged?.Invoke(null);
+            }
+
+            SetOutline(_targetContainer, false);
+
+            _targetContainer = closestContainer;
+
+            SetOutline(_targetContainer, true);
+
+            OnTargetContainerChanged?.Invoke(_targetContainer);
+        }
 
         if (closestItem != _target)
         {
@@ -105,8 +179,21 @@ public class InteractionManager : MonoBehaviour
     }
 
     // GDD 4.6: the outline turns red when the highlighted item cannot be picked up (no room in the inventory).
+    // GDD 4.12: a container turns red while the other player is using it.
     private void UpdateOutlineColor()
     {
+        if (_targetContainer != null && _targetContainer.TryGetComponent<Outline>(out var containerOutline))
+        {
+            if (CanUseTargetContainer)
+            {
+                containerOutline.OutlineColor = _targetNormalColor;
+            }
+            else
+            {
+                containerOutline.OutlineColor = _cannotPickUpColor;
+            }
+        }
+
         if (_target == null) return;
 
         if (_target.TryGetComponent<Outline>(out var iOutline))
@@ -127,7 +214,7 @@ public class InteractionManager : MonoBehaviour
         }
     }
 
-    private void SetOutline(WorldItem item, bool isOn)
+    private void SetOutline(Component item, bool isOn)
     {
         if (item == null) return;
 

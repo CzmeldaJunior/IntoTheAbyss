@@ -562,6 +562,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "TakeAll",
+                    "type": "Button",
+                    "id": "9a3294de-0120-4c9e-9e57-03973b896377",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -804,6 +814,28 @@
                     "processors": "",
                     "groups": ";Gamepad",
                     "action": "NextTab",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "af90b143-d8dc-4d79-8e94-84d4bae23bdf",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";WASD",
+                    "action": "TakeAll",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "95b7968f-3e9a-4bd7-ae23-5fc92ac4e0df",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
+                    "action": "TakeAll",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -8,6 +8,16 @@ using UnityEngine.UI;
 // When two players highlight the same item, the first player's tooltip shows both of them and the other one hides.
 public class ItemTooltip : MonoBehaviour
 {
+    private enum Prompt
+    {
+        PickUp,
+        InventoryFull,
+        Search,
+        Stop,
+        Open,
+        InUse
+    }
+
     // Every tooltip that is on, one per player. Used only to find another player on the same item.
     private static readonly List<ItemTooltip> _tooltips = new List<ItemTooltip>();
 
@@ -83,19 +93,33 @@ public class ItemTooltip : MonoBehaviour
     private Color _dangerColor = Color.red;
 
     private WorldItem _item;
+    // GDD 4.12: a loot container instead of an item. Only one of the two is set.
+    private LootContainer _container;
     private Camera _camera;
     private float _shownTime;
-    private bool _canPickUp;
     private int _shownAmount;
+    // The prompts on screen, to notice when they change.
+    private Prompt _shownPrompt;
+    private Prompt _shownPartnerPrompt;
 
     // Hidden because another player's tooltip shows this item for both.
     private bool _isHiddenByPartner;
     // The other player shown in this tooltip, or null.
     private ItemTooltip _partner;
-    private bool _partnerCanPickUp;
     private float _partnerTime;
 
     private TMP_Text[][] _rows;
+
+    // The item or container the tooltip is for, or null.
+    private Component TooltipTarget
+    {
+        get
+        {
+            if (_container != null) return _container;
+
+            return _item;
+        }
+    }
 
     private int PlayerNumber
     {
@@ -118,26 +142,39 @@ public class ItemTooltip : MonoBehaviour
     private void OnEnable()
     {
         _tooltips.Add(this);
-        _interactionManager.OnTargetChanged += Show;
+        _interactionManager.OnTargetChanged += ShowItem;
+        _interactionManager.OnTargetContainerChanged += ShowContainer;
 
-        Show(_interactionManager.Target);
+        Show(_interactionManager.Target, _interactionManager.TargetContainer);
     }
 
     private void OnDisable()
     {
         _tooltips.Remove(this);
-        _interactionManager.OnTargetChanged -= Show;
+        _interactionManager.OnTargetChanged -= ShowItem;
+        _interactionManager.OnTargetContainerChanged -= ShowContainer;
 
-        Show(null);
+        Show(null, null);
     }
 
-    private void Show(WorldItem item)
+    private void ShowItem(WorldItem item)
+    {
+        Show(item, null);
+    }
+
+    private void ShowContainer(LootContainer container)
+    {
+        Show(null, container);
+    }
+
+    private void Show(WorldItem item, LootContainer container)
     {
         _item = item;
+        _container = container;
         _isHiddenByPartner = false;
         SetPartner(null);
 
-        if (_item == null)
+        if (TooltipTarget == null)
         {
             _root.gameObject.SetActive(false);
             return;
@@ -145,15 +182,23 @@ public class ItemTooltip : MonoBehaviour
 
         _root.gameObject.SetActive(true);
 
-        ItemData data = _item.itemData;
+        if (_container != null)
+        {
+            IconFitter.Fit(_icon, null, _iconSize);
+            _nameText.text = _container.Data.containerName;
+            _typeText.text = GetContainerText();
+            _amountText.text = string.Empty;
+        }
+        else
+        {
+            ItemData data = _item.itemData;
 
-        IconFitter.Fit(_icon, data.icon, _iconSize);
-        _nameText.text = data.itemName;
-        _typeText.text = GetTypeText(data);
-        _amountText.text = GetAmountText();
-        _shownAmount = _item.amount;
-
-        _canPickUp = _interactionManager.CanPickUpTarget;
+            IconFitter.Fit(_icon, data.icon, _iconSize);
+            _nameText.text = data.itemName;
+            _typeText.text = GetTypeText(data);
+            _amountText.text = GetAmountText();
+            _shownAmount = _item.amount;
+        }
 
         // Another player may already be on this item.
         UpdatePartner();
@@ -197,6 +242,13 @@ public class ItemTooltip : MonoBehaviour
         return type;
     }
 
+    private string GetContainerText()
+    {
+        if (_container.IsSearched && _container.Items.Count == 0) return "EMPTY";
+
+        return "CONTAINER";
+    }
+
     private string GetAmountText()
     {
         if (_item.itemData.itemType == ItemType.Weapon)
@@ -232,26 +284,22 @@ public class ItemTooltip : MonoBehaviour
         return text;
     }
 
-    // In a shared tooltip "Inventory full" is in the player's colour, so it is clear whose it is. Alone it is red.
+    // In a shared tooltip "Inventory full" and "In use" are in the player's colour, so it is clear whose they are.
+    // Alone they are red.
     private void SetPrompt()
     {
-        if (_canPickUp)
+        _shownPrompt = GetPrompt();
+        _promptText.text = GetPromptText(_shownPrompt);
+
+        bool isBlocked = _shownPrompt == Prompt.InventoryFull || _shownPrompt == Prompt.InUse;
+
+        if (isBlocked && _partner == null)
         {
-            _promptText.text = GetPickUpText(_input);
-            _promptText.color = _playerColor;
+            _promptText.color = _dangerColor;
         }
         else
         {
-            _promptText.text = "Inventory full";
-
-            if (_partner != null)
-            {
-                _promptText.color = _playerColor;
-            }
-            else
-            {
-                _promptText.color = _dangerColor;
-            }
+            _promptText.color = _playerColor;
         }
 
         _promptText.ForceMeshUpdate();
@@ -261,29 +309,48 @@ public class ItemTooltip : MonoBehaviour
     {
         if (_partner == null) return;
 
-        if (_partnerCanPickUp)
-        {
-            _partnerPromptText.text = GetPickUpText(_partner._input);
-        }
-        else
-        {
-            _partnerPromptText.text = "Inventory full";
-        }
-
+        _shownPartnerPrompt = _partner.GetPrompt();
+        _partnerPromptText.text = _partner.GetPromptText(_shownPartnerPrompt);
         _partnerPromptText.color = _partner._playerColor;
         _partnerPromptText.ForceMeshUpdate();
     }
 
-    private static string GetPickUpText(UnityEngine.InputSystem.PlayerInput input)
+    // What this player can do with the item or container now.
+    private Prompt GetPrompt()
     {
-        return "[" + KeyNames.Get(input, "Gameplay/Interact") + "] Pick up";
+        if (_container != null)
+        {
+            if (!_interactionManager.CanUseTargetContainer) return Prompt.InUse;
+            if (_interactionManager.Searcher.IsSearching) return Prompt.Stop;
+            if (_container.IsSearched) return Prompt.Open;
+
+            return Prompt.Search;
+        }
+
+        if (_interactionManager.CanPickUpTarget) return Prompt.PickUp;
+
+        return Prompt.InventoryFull;
+    }
+
+    private string GetPromptText(Prompt prompt)
+    {
+        if (prompt == Prompt.InventoryFull) return "Inventory full";
+        if (prompt == Prompt.InUse) return "In use";
+
+        string key = "[" + KeyNames.Get(_input, "Gameplay/Interact") + "] ";
+
+        if (prompt == Prompt.Search) return key + "Search";
+        if (prompt == Prompt.Stop) return key + "Stop";
+        if (prompt == Prompt.Open) return key + "Open";
+
+        return key + "Pick up";
     }
 
     private ItemTooltip FindPartner()
     {
         foreach (ItemTooltip other in _tooltips)
         {
-            if (other != this && other._item != null && other._item == _item)
+            if (other != this && other.TooltipTarget != null && other.TooltipTarget == TooltipTarget)
             {
                 return other;
             }
@@ -325,11 +392,8 @@ public class ItemTooltip : MonoBehaviour
 
         if (_partner != null)
         {
-            bool partnerCanPickUp = _partner._interactionManager.CanPickUpTarget;
-
-            if (partnerCanPickUp != _partnerCanPickUp)
+            if (_partner.GetPrompt() != _shownPartnerPrompt)
             {
-                _partnerCanPickUp = partnerCanPickUp;
                 SetPartnerPrompt();
             }
         }
@@ -347,7 +411,6 @@ public class ItemTooltip : MonoBehaviour
         if (isShared)
         {
             _partnerTime = Time.unscaledTime;
-            _partnerCanPickUp = _partner._interactionManager.CanPickUpTarget;
             _partnerLine.GetComponent<Image>().color = _partner._playerColor;
             SetPartnerPrompt();
         }
@@ -357,7 +420,7 @@ public class ItemTooltip : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (_item == null)
+        if (TooltipTarget == null)
         {
             if (_root.gameObject.activeSelf)
             {
@@ -380,18 +443,15 @@ public class ItemTooltip : MonoBehaviour
         }
 
         // A partly picked-up stack or a fuller backpack changes these without changing the item.
-        if (_item.amount != _shownAmount)
+        if (_item != null && _item.amount != _shownAmount)
         {
             _shownAmount = _item.amount;
             _amountText.text = GetAmountText();
             _amountText.ForceMeshUpdate();
         }
 
-        bool canPickUp = _interactionManager.CanPickUpTarget;
-
-        if (canPickUp != _canPickUp)
+        if (GetPrompt() != _shownPrompt)
         {
-            _canPickUp = canPickUp;
             SetPrompt();
         }
 
@@ -463,7 +523,7 @@ public class ItemTooltip : MonoBehaviour
 
     private void Place()
     {
-        Vector3 screenPoint = _camera.WorldToScreenPoint(_item.transform.position + Vector3.up * _heightAboveItem);
+        Vector3 screenPoint = _camera.WorldToScreenPoint(TooltipTarget.transform.position + Vector3.up * _heightAboveItem);
 
         // Behind the camera.
         if (screenPoint.z < 0f)

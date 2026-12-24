@@ -19,6 +19,9 @@ public class InventoryManager : MonoBehaviour
 
     private InventoryUISlot _fromSlot;
 
+    // GDD 4.12: the loot container open in the inventory screen, or null.
+    public LootContainer OpenContainer { get; private set; }
+
     public event Action OnInventoryChange;
 
     public void NotifyInventoryChanged()
@@ -170,6 +173,12 @@ public class InventoryManager : MonoBehaviour
         {
             return weaponSlots;
         }
+        else if (type == InventorySlotType.Container)
+        {
+            if (OpenContainer == null) return null;
+
+            return OpenContainer.Items;
+        }
         else
         {
             return inventory;
@@ -191,6 +200,7 @@ public class InventoryManager : MonoBehaviour
         List<InventoryItem> fromList = GetList(fromType);
         List<InventoryItem> toList = GetList(toType);
 
+        if (fromList == null || toList == null) return;
         if (fromIndex >= fromList.Count) return;
 
         InventoryItem fromItem = fromList[fromIndex];
@@ -228,6 +238,9 @@ public class InventoryManager : MonoBehaviour
     {
         if (from.slotType == InventorySlotType.Attachment)
         {
+            // GDD 4.12: a fitted attachment goes to the backpack first.
+            if (to.slotType == InventorySlotType.Container) return;
+
             if (to.slotType == InventorySlotType.Normal)
             {
                 RemoveAttachment(from.slotIndex, from.attachmentSlot, to.slotIndex);
@@ -244,7 +257,7 @@ public class InventoryManager : MonoBehaviour
             && from.slotIndex < inventory.Count
             && inventory[from.slotIndex].itemData is AttachmentData;
 
-        if (isAttachment && to.slotType != InventorySlotType.Normal)
+        if (isAttachment && (to.slotType == InventorySlotType.Weapon || to.slotType == InventorySlotType.Attachment))
         {
             FitAttachment(from.slotIndex, to.slotIndex);
             return;
@@ -426,10 +439,101 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
+    // GDD 4.12: null when the inventory is opened without a container.
+    public void SetOpenContainer(LootContainer container)
+    {
+        OpenContainer = container;
+    }
+
+    // GDD 4.12: moves an item from the open container to the first free place. What does not fit stays inside.
+    // Returns true if the whole item was taken.
+    public bool TakeFromContainer(int index)
+    {
+        if (OpenContainer == null || index >= OpenContainer.Items.Count) return false;
+
+        InventoryItem item = OpenContainer.Items[index];
+        bool isTaken;
+
+        if (item.itemData is WeaponData)
+        {
+            isTaken = TakeWeapon(item);
+        }
+        else
+        {
+            isTaken = TakeStack(item);
+        }
+
+        if (isTaken)
+        {
+            OpenContainer.Items.RemoveAt(index);
+        }
+
+        OnInventoryChange?.Invoke();
+
+        return isTaken;
+    }
+
+    public void TakeAllFromContainer()
+    {
+        if (OpenContainer == null) return;
+
+        CancelPick();
+
+        int index = 0;
+
+        while (index < OpenContainer.Items.Count)
+        {
+            // A taken item is removed, so the next one is at the same index.
+            if (!TakeFromContainer(index))
+            {
+                index++;
+            }
+        }
+    }
+
+    // The same object moves, so the weapon keeps its rounds, durability and attachments.
+    private bool TakeWeapon(InventoryItem weapon)
+    {
+        if (weaponSlots.Count < weaponSlotsSize)
+        {
+            weaponSlots.Add(weapon);
+            return true;
+        }
+
+        if (inventory.Count < inventorySize)
+        {
+            inventory.Add(weapon);
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool TakeStack(InventoryItem item)
+    {
+        int leftBefore = item.amount + 1;
+
+        // AddToInventory fills one started stack per call.
+        while (item.amount > 0 && item.amount < leftBefore)
+        {
+            leftBefore = item.amount;
+            item.amount = AddToInventory(item.itemData, item.amount);
+        }
+
+        return item.amount <= 0;
+    }
+
     public void PickSlot(InventoryUISlot slot)
     {
         if (_fromSlot == null)
         {
+            // GDD 4.12: one press takes an item out of a loot container.
+            if (slot.slotType == InventorySlotType.Container)
+            {
+                TakeFromContainer(slot.slotIndex);
+                return;
+            }
+
             if (slot.quantity > 0)
             {
                 _fromSlot = slot;

@@ -89,6 +89,7 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 | InspectStatus | Left Alt | D-pad up | Hold to show the details of active status effects on the HUD |
 | Sprint | Left Shift | LT | Hold to sprint, see 2.6 |
 | PreviousTab, NextTab | Q, E | LB, RB | Switch between the Backpack and Status tabs while the inventory is open |
+| TakeAll | R | West button (X / Square) | Take everything out of the open loot container (see 4.12) |
 
 ### 2.6 Stamina and sprint [Implemented]
 - Each player has their own **stamina**, 100 at most. Sprinting is the only thing that uses it. There is no dodge roll.
@@ -596,9 +597,10 @@ Containers placed in a level hold random loot that players search for. Six types
 | Supply box | 2 to 3 stacks of basic materials and ammo, sometimes a throwable | 1.5 s | Silent |
 
 **Searching**
-- The closest container in interact range is highlighted like an item (see 4.6). If an item is closer, the item is highlighted instead. The tooltip (6.5) shows the container's name and the player's Interact key.
+- The closest container in interact range is highlighted like an item (see 4.6). If an item is closer, the item is highlighted instead. The tooltip (6.5) shows the container's name and what Interact does: `[E] Search`, `[E] Stop` or `[E] Open`.
 - **Press Interact** once to start searching (no holding). A progress circle fills, like the one for reloading. The player cannot shoot while searching.
-- Pressing Interact again, moving or taking damage (except poison, as in 4.5) stops the search. The progress is kept, so the next search continues from there.
+- Pressing Interact again, moving or taking damage (except poison, as in 4.5) stops the search. The progress is kept, so the next search continues from there. A player who presses Interact while walking has 0.3 s to stop. Opening the inventory also stops the search.
+- Throwing and using consumables do not work while searching either. Starting a search cancels aiming a throwable.
 - When a weapon case has been searched it makes **one noise** at the case (see 5.3): loudness 0.125 for the small case and 0.25 for the big case, which is 5 m and 10 m for enemies with a hearing range of 40 m. The other containers are silent.
 - The contents are rolled once per container and do not change when it is closed and opened again.
 
@@ -606,10 +608,10 @@ Containers placed in a level hold random loot that players search for. Six types
 - When the search finishes, the player's inventory screen opens (see 6.2) with an extra **container row** above the weapon lines: the container's name and **4 slots** with icon, amount and rarity corner.
 - **Take one:** click a slot, or press South (A / Cross) on a gamepad, and the item goes to the first free place. With a mouse it can also be dragged to a chosen slot.
 - **Take all:** R / West (X / Square). What does not fit stays in the container.
-- **Put back:** the player's own items can be moved into the container's free slots, also to make room in a full backpack. A weapon keeps its rounds, durability and attachments.
+- **Put back:** the player's own items can be moved into the container, also to make room in a full backpack. On an occupied slot the two items swap. An attachment fitted to a weapon has to go to the backpack first. A weapon keeps its rounds, durability and attachments.
 - **Closing:** ToggleInventory (Tab / D-pad down) closes it. Taking damage (except poison) closes it too.
 - The player cannot move or shoot while the window is open, as in the normal inventory.
-- A searched container opens at once, without searching again, and shows what is left. It stays visibly open. An empty one can still be opened to put items in.
+- A searched container opens at once, without searching again, and shows what is left. It stays visibly open. An empty one can still be opened to put items in; its tooltip says `EMPTY`.
 - **Two players:** only one player can search or use a container at a time. The other player's tooltip says `In use`. The other player can keep playing.
 
 **Contents**
@@ -663,7 +665,8 @@ Containers placed in a level hold random loot that players search for. Six types
 **Look and placing**
 - Stylized low-poly, worn and industrial. Each type has its own shape and accent colour, so it can be recognised from above. Models are chosen from concept images first.
 - Containers are solid objects placed by hand in a level. With the fog of war (see 7) they are hidden until a player sees them.
-- The contents, chances, amounts, search time and loudness belong in one ScriptableObject per container type.
+- The contents, chances, amounts, search time and loudness are in one asset per container type in `Assets/ScriptableObjects/LootContainers/`.
+- Code: `LootContainerData.cs` (settings and rolling the loot), `LootContainer.cs` (on the container), `ContainerSearcher.cs` and `ContainerSearchIndicator.cs` (on the players), `InteractionManager.cs`, `ItemTooltip.cs`, `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `PlayerInput.cs`, `WeaponInput.cs`, `QuickUseInput.cs`.
 
 ---
 

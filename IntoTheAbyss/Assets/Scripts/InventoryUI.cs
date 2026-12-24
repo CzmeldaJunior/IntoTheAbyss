@@ -62,6 +62,21 @@ public class InventoryUI : MonoBehaviour
     [SerializeField]
     private List<Sprite> _attachmentSymbols = new List<Sprite>();
 
+    [Header("--LOOT CONTAINER (GDD 4.12)--")]
+
+    // Above the weapons, shown only while a loot container is open.
+    [SerializeField]
+    private GameObject _containerRoot;
+    [SerializeField]
+    private TMP_Text _containerName;
+    [SerializeField]
+    private GameObject _UIcontainerSlotContainer;
+    // Everything below the container row, moved down to make room for it.
+    [SerializeField]
+    private List<RectTransform> _movedByContainer = new List<RectTransform>();
+    [SerializeField]
+    private float _containerRowHeight = 140f;
+
     [Header("--SELECTED ITEM--")]
 
     [SerializeField]
@@ -97,6 +112,9 @@ public class InventoryUI : MonoBehaviour
     private List<InventoryUISlot> _inventoryUIslots = new List<InventoryUISlot>();
     private List<InventoryUISlot> _weaponUIslots = new List<InventoryUISlot>();
     private List<InventoryUISlot> _attachmentUIslots = new List<InventoryUISlot>();
+    private List<InventoryUISlot> _containerUIslots = new List<InventoryUISlot>();
+
+    private bool _isMovedByContainer;
 
     private InventoryUISlot _selectedSlot;
 
@@ -113,6 +131,7 @@ public class InventoryUI : MonoBehaviour
         _inventoryManager.OnInventoryChange += SetDirty;
         _player.OnHealthChanged += SetDirty;
 
+        ShowContainerRow();
         UpdateKeys();
         ShowTab(false);
         UpdateUI();
@@ -150,6 +169,63 @@ public class InventoryUI : MonoBehaviour
             CreateSlot(_UIWeaponSlot, _UIweaponSlotContainer, InventorySlotType.Weapon, i, _weaponUIslots);
 
             CreateAttachmentSlots(i);
+        }
+
+        for (int i = 0; i < LootContainer.SlotCount; i++)
+        {
+            CreateSlot(_UIslot, _UIcontainerSlotContainer, InventorySlotType.Container, i, _containerUIslots);
+        }
+    }
+
+    // GDD 4.12: call before the inventory opens. Null = no container.
+    public void OpenContainer(LootContainer container)
+    {
+        _inventoryManager.SetOpenContainer(container);
+    }
+
+    private void ShowContainerRow()
+    {
+        LootContainer container = _inventoryManager.OpenContainer;
+        bool hasContainer = container != null;
+
+        _containerRoot.SetActive(hasContainer);
+
+        if (hasContainer)
+        {
+            _containerName.text = container.Data.containerName;
+        }
+
+        if (hasContainer == _isMovedByContainer) return;
+
+        _isMovedByContainer = hasContainer;
+
+        Vector2 move = new Vector2(0f, _containerRowHeight);
+
+        if (hasContainer)
+        {
+            move = -move;
+        }
+
+        foreach (RectTransform rect in _movedByContainer)
+        {
+            rect.anchoredPosition += move;
+        }
+    }
+
+    private void UpdateContainerSlots()
+    {
+        LootContainer container = _inventoryManager.OpenContainer;
+
+        for (int i = 0; i < _containerUIslots.Count; i++)
+        {
+            if (container != null && i < container.Items.Count)
+            {
+                _containerUIslots[i].SetSlot(container.Items[i]);
+            }
+            else
+            {
+                _containerUIslots[i].ClearSlot();
+            }
         }
     }
 
@@ -240,6 +316,7 @@ public class InventoryUI : MonoBehaviour
 
         }
 
+        UpdateContainerSlots();
         UpdateAttachmentSlots();
         UpdateNavigation();
         UpdateHealth();
@@ -247,6 +324,7 @@ public class InventoryUI : MonoBehaviour
     }
 
     // Moving with the stick or the keys: a weapon is left of its attachment slots, the backpack is below.
+    // An open loot container is above the weapons.
     private void UpdateNavigation()
     {
         int columns = _UISlotContainer.GetComponent<GridLayoutGroup>().constraintCount;
@@ -304,9 +382,30 @@ public class InventoryUI : MonoBehaviour
                     right = GetWeaponLineSlot(i, k + 1);
                 }
 
-                SetNavigation(GetWeaponLineSlot(i, k), GetWeaponLineSlot(i - 1, k), down, left, right);
+                Selectable up = GetWeaponLineSlot(i - 1, k);
+
+                if (up == null)
+                {
+                    up = GetContainerSlot(Mathf.Min(k, _containerUIslots.Count - 1));
+                }
+
+                SetNavigation(GetWeaponLineSlot(i, k), up, down, left, right);
             }
         }
+
+        for (int i = 0; i < _containerUIslots.Count; i++)
+        {
+            SetNavigation(_containerUIslots[i].GetComponent<Selectable>(), null, GetWeaponLineSlot(0, i), GetContainerSlot(i - 1), GetContainerSlot(i + 1));
+        }
+    }
+
+    // Null while no loot container is open.
+    private Selectable GetContainerSlot(int index)
+    {
+        if (_inventoryManager.OpenContainer == null) return null;
+        if (index < 0 || index >= _containerUIslots.Count) return null;
+
+        return _containerUIslots[index].GetComponent<Selectable>();
     }
 
     private void SetNavigation(Selectable slot, Selectable up, Selectable down, Selectable left, Selectable right)
@@ -459,6 +558,19 @@ public class InventoryUI : MonoBehaviour
             moveItem = Colored(KeyNames.Get(_input, "UI/Submit"), _textColor) + " Pick up, place";
         }
 
+        // GDD 4.12
+        if (_inventoryManager.OpenContainer != null)
+        {
+            string takeKey = "Click";
+
+            if (_input.currentControlScheme == "Gamepad")
+            {
+                takeKey = KeyNames.Get(_input, "UI/Submit");
+            }
+
+            moveItem = Colored(takeKey, _textColor) + " Take     " + Colored(KeyNames.Get(_input, "UI/TakeAll"), _textColor) + " Take all";
+        }
+
         _controlsText.text = moveItem + "     " + Colored(KeyNames.Get(_input, "UI/ToggleInventory"), _textColor) + " Close";
     }
 
@@ -475,6 +587,15 @@ public class InventoryUI : MonoBehaviour
         if (context.performed)
         {
             ShowTab(true);
+        }
+    }
+
+    // GDD 4.12: takes everything out of the open loot container (R / X).
+    public void OnTakeAll(InputAction.CallbackContext context)
+    {
+        if (context.performed && _backpackTab.activeSelf)
+        {
+            _inventoryManager.TakeAllFromContainer();
         }
     }
 
@@ -499,7 +620,14 @@ public class InventoryUI : MonoBehaviour
             _backpackTitle.color = _textColor;
             _statusTitle.color = _dimColor;
 
-            _eventSystem.SetSelectedGameObject(_inventoryUIslots[0].gameObject);
+            InventoryUISlot firstSlot = _inventoryUIslots[0];
+
+            if (_inventoryManager.OpenContainer != null)
+            {
+                firstSlot = _containerUIslots[0];
+            }
+
+            _eventSystem.SetSelectedGameObject(firstSlot.gameObject);
         }
     }
 
