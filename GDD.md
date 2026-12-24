@@ -200,8 +200,8 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 
 **Attachments that change bloom** [Planned]: see 3.7.
 
-### 3.7 Weapon attachments [Partial] (roadmap: January)
-- **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Attachment items, fitting them in the inventory and their bonuses, attachments shown on the weapon and the Laser aim line are [Implemented]. The Flashlight is [Planned].
+### 3.7 Weapon attachments [Implemented] (roadmap: January)
+- **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Attachment items, fitting them in the inventory and their bonuses, attachments shown on the weapon, the Laser aim line and the Flashlight are [Implemented].
 - Four slots, one attachment in each: **magazine**, **barrel**, **optic**, **handguard**. Every attachment has 3 levels. Any attachment fits every weapon that has its slot, except magazines: each ammo type (light, medium, heavy, shotgun shells) has its own magazines, and they only fit weapons that use that ammo.
 - Attachments are fitted and removed in the inventory, and stay on the weapon when it is stored, dropped or picked up.
 - **Inventory screen:** on each weapon's line, between its icon and its name, is one small slot per attachment slot of the weapon in it (magazine, barrel, optic, handguard). A weapon without a slot simply shows one fewer. An empty slot shows a dim symbol of what goes there, a filled slot shows the attachment's icon with a white line under it. Only weapons in the weapon slots can be changed, not weapons in the backpack.
@@ -214,10 +214,11 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 **Attachments on the weapon**
 - A fitted attachment is shown on the weapon in the player's hands.
 - It hides the original part it replaces: the magazine, the muzzle device, the iron sights, or the folding foregrip of the MP7. Parts that are one piece with the weapon stay.
-- Optics sit on the top rail, grips under the handguard, the Laser on the right side of the handguard. On the Benelli M4 the shell tube sits at the front end of the original tube and the spare shells on the right side of the receiver.
+- Optics sit on the top rail, grips under the handguard, the Laser and the Flashlight on the right side of the handguard. On the Benelli M4 the shell tube sits at the front end of the original tube and the spare shells on the right side of the receiver.
 - Attachments can be a little bigger or smaller on each weapon, so they fit its size.
 - **Barrel attachments** move the muzzle to their tip: shots, bullet trails and noise start at the new tip. The blocked muzzle rule (3.1) uses the new tip too.
 - **Laser:** a thin red line from the muzzle straight ahead. It ends at the first thing it hits, or after 1/3, 2/3 or the full `range` of the weapon (with bonuses). It shows where the weapon points, not the spread. It is hidden while the muzzle is blocked.
+- **Flashlight:** makes the player's vision cone (see 7.1) wider: 60, 80 or 100 degrees by level, 45 without one. The length of the cone stays the same. It is always on while the weapon is in the player's hands and has no on/off key. Each player has their own cone. Enemies do not react to the light.
 - Weapons lying on the ground show no attachments, because weapons cannot be dropped yet (see 4.3).
 - Bonuses to the same stat add up. Ammo capacity rounds up. A bigger magazine is not filled by itself, the player has to reload.
 - Maximum spread bonuses only reduce the growth above the starting spread, so the Benelli M4's first shot stays as wide as today.
@@ -258,12 +259,12 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 | Handguard | Vertical grip | Maximum spread | -15% | -22% | -30% |
 | Handguard | Horizontal grip | Maximum spread / move speed | -5% / +5% | -8% / +10% | -12% / +15% |
 | Handguard | Laser | Maximum spread / aim line from the muzzle | -5% / 1/3 of range | -8% / 2/3 of range | -12% / full range |
-| Handguard | Flashlight | Maximum spread / light cone | -5% / small | -8% / wider | -12% / widest |
+| Handguard | Flashlight | Maximum spread / vision cone angle (45° without) | -5% / 60° | -8% / 80° | -12% / 100° |
 | Optic | Red dot | Recovery per second | +30% | +60% | +100% |
 | Optic | Scope | Maximum spread | -10% | -15% | -20% |
 | Optic | Holographic | Recovery per second / maximum spread | +15% / -5% | +30% / -8% | +50% / -12% |
 
-Notes: the Flashlight is built last, together with the dark levels (February). The Laser numbers are a suggestion. Range, noise and move speed are the weapon's `range`, its noise (see 5.3) and the player's move speed (see 2.2).
+Notes: the Laser numbers are a suggestion. Range, noise and move speed are the weapon's `range`, its noise (see 5.3) and the player's move speed (see 2.2).
 
 **Attachment models** [Implemented]: all 66 models.
 - Every level of every attachment has its own model: stylized low-poly, dark metal and polymer, made in Blender, no real logos.
@@ -307,11 +308,11 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 
 - Files: models in `Assets/Models/Attachments/<Category>/`, shared materials in `Assets/Models/Attachments/Materials/`, pickups in `Assets/Prefabs/Attachments/<Category>/`, icons in `Assets/UI/InventorySprites/`. The categories are `Optics`, `Barrel`, `Handguard` and `Magazines`. Names follow `RedDotLvl1`; magazines are `LightMag`, `MediumMag`, `HeavyMag` or `ShellTube` plus `Extended`, `Fast` or `Hybrid`, e.g. `LightMagFastLvl2`.
 - 300 to 4,156 triangles each. The meshes are sized to match the weapons in the game. Pickups are single objects that lie on their side and are enlarged by the root scale (red dots 3.1, holographic 2.5, scopes 2.1, barrel attachments 2.7, handguard attachments 2.9, magazines 2.6) so they are easier to see.
-- The pickups have their item data, except the three Flashlights, which cannot be placed in a level yet.
+- The pickups have their item data.
 
-**Data and code:** one `AttachmentData` asset per attachment and level in `Assets/ScriptableObjects/Items/Attachments/<Category>/` (63 items), with its slot, level, bonuses and, for magazines, ammo type. Which slots a weapon has is `attachmentSlots` in its `WeaponData`. Fitted attachments are stored on the weapon's `InventoryItem`. Code: `AttachmentData.cs`, `WeaponData.cs`, `InventoryItem.cs` (attachments, ammo capacity), `InventoryManager.cs` (fitting, removing, extra rounds), `Weapon.cs` (bonuses), `WeaponController.cs`, `PlayerInput.cs` (move speed), `InventoryUI.cs` and `InventoryUISlot.cs` (slots, prefab `Assets/UI/AttachmentSlot.prefab`).
+**Data and code:** one `AttachmentData` asset per attachment and level in `Assets/ScriptableObjects/Items/Attachments/<Category>/` (66 items), with its slot, level, bonuses and, for magazines, ammo type. Which slots a weapon has is `attachmentSlots` in its `WeaponData`. Fitted attachments are stored on the weapon's `InventoryItem`. Code: `AttachmentData.cs`, `WeaponData.cs`, `InventoryItem.cs` (attachments, ammo capacity), `InventoryManager.cs` (fitting, removing, extra rounds), `Weapon.cs` (bonuses), `WeaponController.cs`, `PlayerInput.cs` (move speed), `InventoryUI.cs` and `InventoryUISlot.cs` (slots, prefab `Assets/UI/AttachmentSlot.prefab`).
 
-**On the weapon:** each weapon prefab has a `WeaponAttachmentView` with mount points (children of `AttachmentMounts`: position, angle and size of the attachment) and the original parts each one hides. The models to show, their mount and the point that touches the weapon are in `fittedParts` of each `AttachmentData`; the laser length is `laserLength`. The shotgun Hybrid is shown as two models (tube and shell holder, `Assets/Models/Attachments/Magazines/Fitted/`). The laser line is `LaserSight` on each player prefab. Code: `WeaponAttachmentView.cs`, `LaserSight.cs`, `Weapon.cs` (`TryGetLaserLine`).
+**On the weapon:** each weapon prefab has a `WeaponAttachmentView` with mount points (children of `AttachmentMounts`: position, angle and size of the attachment) and the original parts each one hides. The models to show, their mount and the point that touches the weapon are in `fittedParts` of each `AttachmentData`; the laser length is `laserLength`, the flashlight's cone is `flashlightConeAngle`. The shotgun Hybrid is shown as two models (tube and shell holder, `Assets/Models/Attachments/Magazines/Fitted/`). The laser line is `LaserSight` on each player prefab. Code: `WeaponAttachmentView.cs`, `LaserSight.cs`, `Weapon.cs` (`TryGetLaserLine`, `FlashlightConeAngle`), `PlayerVision.cs` (cone of the player).
 
 ### 3.8 Weapon durability [Partial]
 - **Status:** everything except repairs is [Implemented]. Repairs are [Planned], they need the stash.
@@ -361,7 +362,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
 | Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). CPR machine not usable yet |
 | Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
-| Attachment | [Partial]: can be picked up and fitted, bonuses work, shown on the weapon. No Flashlight yet (see 3.7) |
+| Attachment | [Implemented]: can be picked up and fitted, bonuses work, shown on the weapon (see 3.7) |
 | Backpack | [Planned]: three tiers, each adds 4 backpack slots (see 4.10) |
 | Artifact | [Planned]: rare legendary items, e.g. the Balance matrix used to calibrate weapons (see 3.9, 4.11) |
 
@@ -538,7 +539,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 - **Colours:** [Implemented]. Common `#9A9A9A`, uncommon `#4CAF50`, rare `#3D8BF2`, epic `#A64DF0`, legendary `#F28C28`. Kept in one asset, `Assets/ScriptableObjects/UI/RarityColors.asset`, used by all slots and tooltips.
 - **Data:** each item asset has a `rarity` field (`ItemData.rarity`). `None` means no rarity and no colour; nothing in the game is left on `None` now.
 
-**Rarity per item** [Implemented] for every item already in the game (weapons, ammo, consumables, throwables, all 63 attachments by their level, materials). Calibrated weapons, backpacks and artifacts do not exist yet.
+**Rarity per item** [Implemented] for every item already in the game (weapons, ammo, consumables, throwables, all 66 attachments by their level, materials). Calibrated weapons, backpacks and artifacts do not exist yet.
 
 | Items | Rarity |
 |---|---|
@@ -757,7 +758,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - **Setting:** underground structures, dark, with a fog-of-war shader using vision cones (see 7.1).
 
 ### 7.1 Fog of war [Implemented] (roadmap: February)
-- **Sight:** each player sees in a cone in the direction they face (45 degrees wide, 20 m long) and everything within 2 m around them. The edges are sharp, with only a thin fade.
+- **Sight:** each player sees in a cone in the direction they face (45 degrees wide, 20 m long; a Flashlight on the weapon in hand makes it 60, 80 or 100 degrees wide, see 3.7) and everything within 2 m around them. The edges are sharp, with only a thin fade.
 - **Shared:** the players share one screen, so what one of them sees is shown to both.
 - **Walls block sight.** Only objects on the `Wall` layer do. Tables, barrels, boxes, enemies and players do not.
 - **Outside sight** the world stays slightly visible: darkened with a cold tint, everywhere, whether or not the players have been there.
@@ -917,3 +918,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-23:** Spitter acid (section 5.4): its own model instead of a ball with a trail. It spins as it flies and sheds droplets. Speed, damage, poison and hit size are unchanged. Not playtested yet.
 - **2026-12-24:** Fog of war (new section 7.1, 4.6, 5.2): players see in a 100 degree cone and 4 m around them, walls block sight, the rest of the world is darkened, and enemies, loot and loot boxes outside sight are hidden. Items that are hidden cannot be picked up. Not playtested yet.
 - **2026-12-24:** Fog of war tuned after the first playtest (section 7.1): cone 100 -> 45 degrees and 25 -> 20 m, circle 4 -> 2 m, sharp edges instead of wide soft ones, and no dark notch where the circle meets the cone.
+- **2026-12-24:** Flashlight (sections 3.7, 4.1, 4.9, 7.1): three handguard attachments that widen the player's vision cone to 60, 80 or 100 degrees and lower the maximum spread by 5%, 8% or 12%. All attachments are done. Not playtested yet.
