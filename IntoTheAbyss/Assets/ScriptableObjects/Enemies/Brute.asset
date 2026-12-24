@@ -26,6 +26,8 @@ MonoBehaviour:
   loseRange: 22
   rotationSpeed: 8
   bloodEffect: {fileID: 2284635940261978244, guid: d8991bb800f96704eaf008c5cb39a037, type: 3}
+  punchHitDelay: 0.4
+  corpseTime: 3
   chargeMinRange: 5
   chargeMaxRange: 12
   chargeWindup: 1

@@ -33,3 +33,4 @@ MonoBehaviour:
   poisonEffect: {fileID: 11400000, guid: 8610b4ade547c3649b8ce52b1fbdf305, type: 2}
   poisonDamagePerSecond: 4
   poisonDuration: 5
+  corpseTime: 3

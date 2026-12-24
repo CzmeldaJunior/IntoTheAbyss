@@ -1,15 +1,24 @@
+using System;
 using UnityEngine;
+using UnityEngine.AI;
 
 // GDD 5.4: an enemy that shoots projectiles at players it has a clear line to (Spitter).
+// Its body stays on the ground for a while after it dies.
 public class EnemyRanged : EnemyBase, IAttacker
 {
     // Where the projectile starts.
     [SerializeField]
     private Transform _firePoint;
+    [SerializeField]
+    private GameObject _healthBarObject;
 
     private RangeEnemyData _rangeData;
     private float _nextAttackTime;
+    private bool _isDead;
     private RaycastHit[] _sightHits = new RaycastHit[16];
+
+    public event Action OnSpit;
+    public event Action OnDied;
 
     public float AttackRange => _rangeData.attackRange;
 
@@ -33,6 +42,8 @@ public class EnemyRanged : EnemyBase, IAttacker
 
         AcidProjectile projectile = Instantiate(_rangeData.projectilePrefab, _firePoint.position, Quaternion.LookRotation(direction));
         projectile.Launch(direction, _rangeData);
+
+        OnSpit?.Invoke();
     }
 
     // Walls and other objects block the line. Enemies and players do not.
@@ -51,6 +62,29 @@ public class EnemyRanged : EnemyBase, IAttacker
         }
 
         return true;
+    }
+
+    protected override void Die()
+    {
+        // Several hits can land in the same frame.
+        if (_isDead) return;
+
+        _isDead = true;
+
+        // The body only lies there: it does not move, notice players, or block players and bullets.
+        GetComponent<EnemyAI>().enabled = false;
+        GetComponent<NavMeshAgent>().enabled = false;
+
+        foreach (Collider bodyCollider in GetComponentsInChildren<Collider>())
+        {
+            bodyCollider.enabled = false;
+        }
+
+        _healthBarObject.SetActive(false);
+
+        OnDied?.Invoke();
+
+        Destroy(gameObject, _rangeData.corpseTime);
     }
 
     private Vector3 GetCenter(Transform target)

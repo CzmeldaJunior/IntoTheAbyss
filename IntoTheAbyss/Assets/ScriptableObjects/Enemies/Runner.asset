@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0b50b429f696fe947bbeb57dee6be612, type: 3}
+  m_Script: {fileID: 11500000, guid: d7195dfbe1305804e8f1e9701801fdb0, type: 3}
   m_Name: Runner
   m_EditorClassIdentifier: Assembly-CSharp::MeleeEnemyData
   enemyName: Runner
@@ -26,3 +26,5 @@ MonoBehaviour:
   loseRange: 22
   rotationSpeed: 8
   bloodEffect: {fileID: 2284635940261978244, guid: d8991bb800f96704eaf008c5cb39a037, type: 3}
+  attackHitDelay: 0.2
+  corpseTime: 3

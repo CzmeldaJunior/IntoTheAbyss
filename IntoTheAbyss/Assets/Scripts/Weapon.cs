@@ -405,7 +405,10 @@ public class Weapon : MonoBehaviour
         {
             Debug.Log("Hit" + hit.collider.name);
 
-            if(hit.collider.TryGetComponent<IDamageable>(out var damageTarget))
+            // GDD 5.4: the Brute's colliders sit on its limbs, below the object that takes the damage.
+            IDamageable damageTarget = hit.collider.GetComponentInParent<IDamageable>();
+
+            if (damageTarget != null)
             {
                 damageTarget.TakeDamage(_damage);
             }

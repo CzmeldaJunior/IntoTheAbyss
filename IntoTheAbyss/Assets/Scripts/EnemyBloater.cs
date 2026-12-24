@@ -1,14 +1,20 @@
+using System;
 using UnityEngine;
 
 // GDD 5.4 Bloater: bursts when it dies, however it dies. The burst hurts players and other enemies,
 // so one Bloater can set off another.
 public class EnemyBloater : EnemyBase
 {
-    // Placeholder burst flash when no effect visuals exist yet.
-    private const float FlashTime = 0.2f;
+    // The gas cloud of the burst. It removes itself when it has faded out.
+    [SerializeField]
+    private GameObject _burstEffect;
+    [SerializeField]
+    private PoisonCloud _poisonCloud;
 
     private BloaterData _bloaterData;
     private bool _hasBurst;
+
+    public event Action OnBurst;
 
     protected override void Awake()
     {
@@ -35,23 +41,13 @@ public class EnemyBloater : EnemyBase
 
         NoiseSystem.EmitSound(position, _bloaterData.burstLoudness);
 
-        SpawnFlash(position);
+        Instantiate(_burstEffect, position, Quaternion.identity);
+
+        PoisonCloud cloud = Instantiate(_poisonCloud, position, Quaternion.identity);
+        cloud.StartCloud(_bloaterData);
+
+        OnBurst?.Invoke();
 
         base.Die();
-    }
-
-    // Placeholder visual: a green sphere the size of the burst for a moment.
-    private void SpawnFlash(Vector3 position)
-    {
-        GameObject flash = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        flash.name = "BloaterBurstFlash";
-
-        Destroy(flash.GetComponent<Collider>());
-
-        flash.transform.position = position;
-        flash.transform.localScale = Vector3.one * _bloaterData.burstRadius * 2f;
-        flash.GetComponent<Renderer>().material.color = new Color(0.55f, 0.8f, 0.2f);
-
-        Destroy(flash, FlashTime);
     }
 }

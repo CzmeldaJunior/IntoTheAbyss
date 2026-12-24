@@ -7,8 +7,15 @@ public class ScreamerData : EnemyData
     [Header("Scream")]
     public float screamWindup;
 
+    // It stands still with its mask open for this long before it runs away.
+    public float screamDuration = 1.2f;
+
     // Loudness multiplies the hearing range of enemies (gunshot = 1).
     public float screamLoudness;
+
+    [Header("Death")]
+    // The body stays on the ground this long.
+    public float corpseTime = 3f;
 
     [Header("Flee")]
     // How far ahead it picks the point it runs to.

@@ -27,6 +27,10 @@ MonoBehaviour:
   rotationSpeed: 8
   bloodEffect: {fileID: 2284635940261978244, guid: d8991bb800f96704eaf008c5cb39a037, type: 3}
   swellRange: 2
-  swellTime: 0.5
+  swellTime: 0.6
   burstRadius: 3
   burstLoudness: 1
+  cloudDuration: 5
+  poisonEffect: {fileID: 11400000, guid: 8610b4ade547c3649b8ce52b1fbdf305, type: 2}
+  poisonDamagePerSecond: 4
+  poisonDuration: 2
