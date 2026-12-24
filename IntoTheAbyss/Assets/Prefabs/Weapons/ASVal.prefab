@@ -667,7 +667,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
+  m_LocalScale: {x: 0.09775, y: 0.09775, z: 0.09775}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7592280304852585135}
@@ -794,6 +794,8 @@ MonoBehaviour:
   leftHand: {fileID: 1958349793224294887}
   magazine: {fileID: 3094829198112399682}
   extraForward: 0
+  muzzleHeight: 0.0525
+  handScale: 1
   chestTurn: 32
   leftElbowDirection: {x: -0.75, y: -0.8, z: 0.1}
 --- !u!1 &3012919043827763815

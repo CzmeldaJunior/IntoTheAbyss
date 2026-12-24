@@ -31,7 +31,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.00000008146034, y: 0, z: -0, w: 1}
   m_LocalPosition: {x: -33.28, y: 0.01, z: -9.46}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.556, y: 0.556, z: 0.556}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -112,6 +112,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   itemData: {fileID: 11400000, guid: b9397043743a56a4fa6f9b5ebcba3c68, type: 2}
   amount: 0
+  _fixedDurability: -1
 --- !u!65 &7882319769910426742
 BoxCollider:
   m_ObjectHideFlags: 0
