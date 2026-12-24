@@ -90,6 +90,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &734145221279649083
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5323824459970888897}
+  m_Layer: 6
+  m_Name: RightHandGrip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5323824459970888897
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 734145221279649083}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.25881907, y: 0, z: 0, w: 0.9659259}
+  m_LocalPosition: {x: 0, y: -0.72, z: -1.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 652139356754187558}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2146774801231953214
 GameObject:
   m_ObjectHideFlags: 0
@@ -711,6 +742,37 @@ Transform:
   - {fileID: 8112564317313288218}
   m_Father: {fileID: 652139356754187558}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+--- !u!1 &4362860660456765784
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7388123872480005209}
+  m_Layer: 6
+  m_Name: LeftHandGrip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7388123872480005209
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4362860660456765784}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.2538203, y: 0.39854765, z: 0.74337244, w: 0.47342643}
+  m_LocalPosition: {x: 0, y: 0, z: 0.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 652139356754187558}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4601013274034864273
 GameObject:
   m_ObjectHideFlags: 0
@@ -1304,6 +1366,7 @@ GameObject:
   - component: {fileID: 8372965110247869984}
   - component: {fileID: 2763339596181722797}
   - component: {fileID: 2167617984943799768}
+  - component: {fileID: 8906632708591275536}
   m_Layer: 6
   m_Name: M5SCW
   m_TagString: Untagged
@@ -1327,6 +1390,9 @@ Transform:
   - {fileID: 9133357869700173671}
   - {fileID: 3165809078412687047}
   - {fileID: 5164728587619448803}
+  - {fileID: 5323824459970888897}
+  - {fileID: 7388123872480005209}
+  - {fileID: 8291087215140516376}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1407593168915977191
@@ -1362,6 +1428,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   itemData: {fileID: 11400000, guid: ef2c1d856d322d040bbe71eefeaf061f, type: 2}
   amount: 0
+  _fixedDurability: -1
 --- !u!65 &8372965110247869984
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1433,6 +1500,24 @@ MonoBehaviour:
   - mount: 4
     point: {fileID: 6562428902817197418}
     replacedParts: []
+--- !u!114 &8906632708591275536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7087896402383487755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f14ef042d55cce543a416d92399be49b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponGrip
+  rightHand: {fileID: 5323824459970888897}
+  leftHand: {fileID: 7388123872480005209}
+  magazine: {fileID: 8291087215140516376}
+  extraForward: 0
+  chestTurn: 32
+  leftElbowDirection: {x: -0.75, y: -0.8, z: 0.1}
 --- !u!1 &7228593111254632836
 GameObject:
   m_ObjectHideFlags: 0
@@ -1946,6 +2031,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8961221804493215466
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8291087215140516376}
+  m_Layer: 6
+  m_Name: MagazineGrip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8291087215140516376
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8961221804493215466}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.18038508, y: 0.3806563, z: 0.8195851, w: 0.38838428}
+  m_LocalPosition: {x: 0, y: -1.4, z: -0.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 652139356754187558}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &9079431199360431640
 GameObject:
   m_ObjectHideFlags: 0
