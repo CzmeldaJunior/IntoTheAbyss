@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd1a999c11e7b8845a6991b02e232996, type: 3}
+  m_Name: Bandage
+  m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
+  itemId: 
+  itemName: Bandage
+  description: Heals 2 HP per second for 10 seconds. Takes 2 seconds to use.
+  icon: {fileID: 21300000, guid: 18d022044367ad042a7450a0f038d6d6, type: 3}
+  prefab: {fileID: 4518033920483663759, guid: 5952a4c53aba6eb4f911800a44e97df4, type: 3}
+  stackSize: 5
+  itemType: 0
+  rarity: 1
+  canSpawnMultiple: 0
+  healthAdd: 0
+  staminaAdd: 0
+  effect: 3
+  useTime: 2
+  healPerSecond: 2
+  effectDuration: 10
+  statusEffect: {fileID: 0}
