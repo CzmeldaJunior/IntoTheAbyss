@@ -40,5 +40,6 @@ public class FogOfWarData : ScriptableObject
     public Color hiddenTint = new Color(0.16f, 0.18f, 0.24f);
 
     // How far behind the visible side of a wall the picture stays lit, so the walls themselves can be seen.
-    public float wallDepth = 0.6f;
+    // It fades out over another 0.15 m. Together they must not be more than the thinnest wall (0.5 m), or light shows behind it.
+    public float wallDepth = 0.35f;
 }

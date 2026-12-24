@@ -52,9 +52,9 @@ Shader "Hidden/IntoTheAbyss/FogOfWar"
             }
 
             // 1 in front of the wall, 0 behind it.
-            float GetWallSight(int player, int ray, float distance)
+            float GetWallSight(float wallDistance, float distance)
             {
-                float lit = _FogWallDistances.Load(int3(ray, player, 0)) + _FogNear.z;
+                float lit = wallDistance + _FogNear.z;
                 return 1.0 - smoothstep(lit, lit + 0.15, distance);
             }
 
@@ -71,11 +71,24 @@ Shader "Hidden/IntoTheAbyss/FogOfWar"
 
                 float nearCircle = 1.0 - smoothstep(_FogNear.x, _FogNear.x + _FogNear.y, distance);
 
-                // Blend the results of the two closest rays, so the edges of shadows are smooth.
+                // Use the two closest rays, so the edges of shadows are smooth.
                 float ray = frac(atan2(direction.x, direction.y) / TWO_PI) * _FogRayCount;
                 int firstRay = (int)floor(ray) % _FogRayCount;
                 int secondRay = (firstRay + 1) % _FogRayCount;
-                float wall = lerp(GetWallSight(player, firstRay, distance), GetWallSight(player, secondRay, distance), frac(ray));
+                float firstWall = _FogWallDistances.Load(int3(firstRay, player, 0));
+                float secondWall = _FogWallDistances.Load(int3(secondRay, player, 0));
+                float wall;
+
+                if (abs(firstWall - secondWall) < 1.0)
+                {
+                    // Both rays hit the same wall: blend the distances, or the edge along the wall is jagged.
+                    wall = GetWallSight(lerp(firstWall, secondWall, frac(ray)), distance);
+                }
+                else
+                {
+                    // The edge of a wall: blend the results.
+                    wall = lerp(GetWallSight(firstWall, distance), GetWallSight(secondWall, distance), frac(ray));
+                }
 
                 return max(cone, nearCircle) * wall;
             }
