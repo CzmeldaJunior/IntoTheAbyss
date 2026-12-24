@@ -113,9 +113,9 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - The collider is the same capsule as before (2 m tall), so nothing changes for hits and walking.
 - **Animations:** idle, running forward, back, left and right (relative to where the player looks), sprint, aiming a throwable, throwing, and using a consumable. The steps follow the real speed, so the feet do not slide. Throwing and using items only move the left arm.
 - **Hands on the weapon:** both hands hold whichever weapon is equipped, and the chest turns so the left hand reaches the front of the weapon. Each weapon has its own hand points. While reloading or clearing a jam, the left hand goes to the magazine, then to the hip, and back. Without a weapon, the arms swing freely. While throwing or using an item, only the right hand holds the weapon.
-- **Weapon size:** weapons in the hands are 0.52 times the size of the same weapon lying on the ground, so they fit the body. Bullets fly at the same height as before, but they start closer to the player because the barrels are shorter. Damage and `range` stay the same.
+- **Weapon size:** weapons have their real size (see 7 and the lengths in 3.4), the same in the hands and on the ground. Only pistols lie on the ground at twice their size, so they are easier to see (`handScale` 0.5 on the `WeaponGrip`). Each weapon has its own muzzle height (`muzzleHeight` on the `WeaponGrip`), so bullets fly at the same height whatever the size of the weapon.
 - Not made yet: animations for being downed and reviving (2.4).
-- Assets: `Assets/Models/Player/`. Code: `PlayerAppearance.cs` (colours), `PlayerAnimator.cs` (animations), `PlayerHands.cs` (arms), `WeaponGrip.cs` (hand points on each weapon prefab), `WeaponController.cs` (size and position of the weapon), `Weapon.cs` (reload progress), `ThrowController.cs` (tells when something is thrown).
+- Assets: `Assets/Models/Player/`. Code: `PlayerAppearance.cs` (colours), `PlayerAnimator.cs` (animations), `PlayerHands.cs` (arms), `WeaponGrip.cs` (hand points, size in the hands and muzzle height on each weapon prefab), `WeaponController.cs` (size and position of the weapon), `Weapon.cs` (reload progress), `ThrowController.cs` (tells when something is thrown).
 
 ---
 
@@ -168,6 +168,7 @@ Values from `Assets/ScriptableObjects/Items/Weapons/`.
 
 Notes: the Benelli M4, TOZ-34 and AA-12 are shotguns: damage is **per pellet**, 8 pellets per shot (see 3.5). How the spread grows while firing is in 3.6.
 
+- **Lengths** (stock extended): C14 Timberwolf 1.20 m, TOZ-34 1.16 m, Benelli M4 1.01 m, AA-12 0.97 m, AK-12 0.94 m, AKM 0.88 m, AS Val 0.88 m, AR-15 0.84 m, M5 SCW 0.76 m, MP5 0.70 m, MP7 0.64 m, M45A1 0.22 m, Glock 17 0.20 m.
 - **AS Val:** has a built-in suppressor: its shots are always 50% quieter (`noiseLoudness` 0.5 in `WeaponData`, 1 on every other weapon, see 5.3). It has no barrel slot.
 - **C14 Timberwolf:** sniper rifle, the only weapon that uses heavy ammo. One hit kills a Walker (200 HP). The bolt action is only the long delay between shots, there is no bolt animation.
 - **TOZ-34:** double-barrelled shotgun: two quick shots, then a reload.
@@ -320,7 +321,7 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 - Heavy magazines are for sniper rifles (C14 Timberwolf).
 
 - Files: models in `Assets/Models/Attachments/<Category>/`, shared materials in `Assets/Models/Attachments/Materials/`, pickups in `Assets/Prefabs/Attachments/<Category>/`, icons in `Assets/UI/InventorySprites/`. The categories are `Optics`, `Barrel`, `Handguard` and `Magazines`. Names follow `RedDotLvl1`; magazines are `LightMag`, `MediumMag`, `HeavyMag` or `ShellTube` plus `Extended`, `Fast` or `Hybrid`, e.g. `LightMagFastLvl2`.
-- 300 to 4,156 triangles each. The meshes are sized to match the weapons in the game. Pickups are single objects that lie on their side and are enlarged by the root scale (red dots 3.1, holographic 2.5, scopes 2.1, barrel attachments 2.7, handguard attachments 2.9, magazines 2.6) so they are easier to see.
+- 300 to 4,156 triangles each. The meshes are sized to match the weapons in the game. Pickups are single objects that lie on their side, at root scale 1, which is about twice the size of the same attachment on a weapon, so they are easier to see (see 7).
 - The pickups have their item data, except the three Flashlights, which cannot be placed in a level yet.
 
 **Data and code:** one `AttachmentData` asset per attachment and level in `Assets/ScriptableObjects/Items/Attachments/<Category>/` (63 items), with its slot, level, bonuses and, for magazines, ammo type. Which slots a weapon has is `attachmentSlots` in its `WeaponData`. Fitted attachments are stored on the weapon's `InventoryItem`. Code: `AttachmentData.cs`, `WeaponData.cs`, `InventoryItem.cs` (attachments, ammo capacity), `InventoryManager.cs` (fitting, removing, extra rounds), `Weapon.cs` (bonuses), `WeaponController.cs`, `PlayerInput.cs` (move speed), `InventoryUI.cs` and `InventoryUISlot.cs` (slots, prefab `Assets/UI/AttachmentSlot.prefab`).
@@ -471,20 +472,20 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
   - Taking any damage except poison (see 6.3) cancels the use; nothing is used up. One item is taken from the backpack only when the use finishes.
   - Medkits heal by `healthAdd`, up to max HP. A medkit cannot be used at full health.
   - Bandages (effect `HealOverTime`) heal `healPerSecond` for `effectDuration` seconds, in steps of 0.5 s, up to max HP. A bandage cannot be used at full health. The running healing is not shown as a status effect on the HUD.
-  - **Bandage models:** stylized low-poly, made in Blender, pickups are single objects (mesh on the root, scale 4).
-    - Bandage: white elastic roll with thin stripes, its loose end lying on the ground with two metal clips, about 0.55 m long, 552 triangles (`Assets/Models/Bandage/`, pickup `Bandage.prefab`).
-    - Sterile bandage: white roll closed with two metal clips, under clear plastic on a blue hanging card with a white label, about 0.5 m long, 836 triangles (`Assets/Models/SterileBandage/`, pickup `SterileBandage.prefab`). The plastic uses a transparent material.
+  - **Bandage models:** stylized low-poly, made in Blender, pickups are single objects (mesh on the root, scale 2, twice real size).
+    - Bandage: white elastic roll with thin stripes, its loose end lying on the ground with two metal clips, about 0.28 m long, 552 triangles (`Assets/Models/Bandage/`, pickup `Bandage.prefab`).
+    - Sterile bandage: white roll closed with two metal clips, under clear plastic on a blue hanging card with a white label, about 0.26 m long, 836 triangles (`Assets/Models/SterileBandage/`, pickup `SterileBandage.prefab`). The plastic uses a transparent material.
   - **Bandage inventory icons:** renders of the same models, `Bandage.png` and `SterileBandage.png` in `Assets/UI/InventorySprites/`.
-  - **Medkit models:** stylized low-poly, made in Blender, both olive green with an orange zip pull or cords and no lettering. They lie on the ground with the symbol facing up and differ in size, shape and symbol. Pickups are single objects (mesh on the root, scale 4).
-    - Basic medkit: small zip pouch with a white cross, about 0.65 m wide, 1,416 triangles (`Assets/Models/BasicMedkit/`, pickup `BasicMedkit.prefab`).
-    - Advanced medkit: large paramedic pack with a slanted pocket, handle and a white six-pointed medical star, about 1.1 m long, 1,788 triangles (`Assets/Models/AdvancedMedkit/`, pickup `AdvancedMedkit.prefab`).
+  - **Medkit models:** stylized low-poly, made in Blender, both olive green with an orange zip pull or cords and no lettering. They lie on the ground with the symbol facing up and differ in size, shape and symbol. Pickups are single objects (mesh on the root). The basic medkit lies on the ground at twice its real size, the advanced medkit at its real size.
+    - Basic medkit: small zip pouch with a white cross, about 0.4 m wide on the ground, 1,416 triangles (`Assets/Models/BasicMedkit/`, pickup `BasicMedkit.prefab`).
+    - Advanced medkit: large paramedic pack with a slanted pocket, handle and a white six-pointed medical star, about 0.45 m long, 1,788 triangles (`Assets/Models/AdvancedMedkit/`, pickup `AdvancedMedkit.prefab`).
   - **Medkit inventory icons:** renders of the same models, `BasicMedkit.png` and `AdvancedMedkit.png` in `Assets/UI/InventorySprites/`, set as `icon` in `BasicMedkit.asset` and `AdvancedMedkit.asset`.
   - **Adrenaline** (effect `FreeSprint`): no speed boost. For `effectDuration` (8 s) sprinting costs no stamina, and using it refills stamina by `staminaAdd` (100, so to full) and ends Exhausted (see 2.6). Using another one restarts the timer.
   - CPR machine: can be picked up and carried, but reviving is [Planned] and needs 2.4 (co-op death). Item: `CprMachine.asset` (effect `Revive`).
-  - **CPR machine model:** a low-poly chest-compression arch (made in Blender, 1072 triangles, `Assets/Models/CprMachine/`): dark back board with a grey pad, light grey arch with dark joints, orange feet and trim, control panel with a green screen, piston with a suction cup. One mesh, so the piston does not move yet. The pickup `CprMachine.prefab` is a standalone single object (mesh on the root, scale 1.4, about 0.9 m wide).
+  - **CPR machine model:** a low-poly chest-compression arch (made in Blender, 1072 triangles, `Assets/Models/CprMachine/`): dark back board with a grey pad, light grey arch with dark joints, orange feet and trim, control panel with a green screen, piston with a suction cup. One mesh, so the piston does not move yet. The pickup `CprMachine.prefab` is a standalone single object (mesh on the root, scale 0.84, about 0.55 m wide).
   - **CPR machine inventory icon:** a render of the same model: `Assets/UI/InventorySprites/CprMachine.png`.
   - Values (`effect`, `useTime`, `healthAdd`, `healPerSecond`, `staminaAdd`, `effectDuration`) live in the `ConsumableData` assets.
-  - **Adrenaline model:** a low-poly auto-injector pen (made in Blender, 504 triangles, `Assets/Models/Adrenaline/`): light grey body, dark collar and clip, blue button, amber liquid window, orange band. The pickup `Adrenaline.prefab` is a standalone single object like the throwable pickups (mesh on the root, scale 4, about 0.6 m long) and lies on the ground with the window facing up.
+  - **Adrenaline model:** a low-poly auto-injector pen (made in Blender, 504 triangles, `Assets/Models/Adrenaline/`): light grey body, dark collar and clip, blue button, amber liquid window, orange band. The pickup `Adrenaline.prefab` is a standalone single object like the throwable pickups (mesh on the root, scale 2, twice real size, about 0.3 m long) and lies on the ground with the window facing up.
   - **Adrenaline inventory icon:** a render of the same model: `Assets/UI/InventorySprites/Adrenaline.png`, set as `icon` in `Adrenaline.asset`. It is shown in the inventory and the consumable quick-use slot.
 - Code: `ConsumableUser.cs`, `ConsumableUseIndicator.cs`, `ConsumableData.cs`, `PlayerInput.cs` (`Heal`, `OnDamaged`), `WeaponInput.cs` (no firing while using), `StatusEffects.cs` (adrenaline on the HUD, see 6.3).
 
@@ -519,12 +520,12 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
   - **Noise-maker:** after `fuseTime` it makes a noise with `noiseLoudness` every `effectInterval` seconds for `effectDuration` seconds, from where it lies, then disappears. Enemies that are not chasing go to investigate it (5.3).
   - **Molotov:** `triggerOnImpact`: it breaks on the first thing it hits (the fuse is not used) and leaves a fire on the ground below. Breaking makes one noise with `noiseLoudness` (1, half the frag grenade's 2); the fire itself is silent. The fire deals `damage` per second to everything with health within `radius` (players and enemies), in ticks every `effectInterval` seconds, for `effectDuration` seconds.
   - Placeholders: without a `projectilePrefab` a small sphere is thrown; the explosion is a short orange sphere the size of the blast; the fire is a flat orange disc.
-  - **Molotov model:** a low-poly glass bottle with a rag stuffed in the neck and a label (made in Blender, 326 triangles, `Assets/Models/Molotov/Molotov.fbx`). Materials: semi-transparent green glass (URP Lit, transparent, both sides rendered), off-white rag, pale label (`Assets/Models/Molotov/Materials/`). It is shown at four times real size (1.2 m tall). It is used for the thrown molotov (`MolotovProjectile.prefab`, set as `projectilePrefab` in `Molotov.asset`, capsule collider) and for the molotov pickup lying in the world (`Molotov.prefab`, the bottle stands upright).
+  - **Molotov model:** a low-poly glass bottle with a rag stuffed in the neck and a label (made in Blender, 326 triangles, `Assets/Models/Molotov/Molotov.fbx`). Materials: semi-transparent green glass (URP Lit, transparent, both sides rendered), off-white rag, pale label (`Assets/Models/Molotov/Materials/`). It is shown at twice its real size (0.6 m tall). It is used for the thrown molotov (`MolotovProjectile.prefab`, set as `projectilePrefab` in `Molotov.asset`, capsule collider) and for the molotov pickup lying in the world (`Molotov.prefab`, the bottle stands upright).
   - **Molotov inventory icon:** a render of the same model in the style of the other item icons (1920x1080, transparent background): `Assets/UI/InventorySprites/Molotov.png`, set as `icon` in `Molotov.asset`.
   - **Frag grenade model:** a low-poly olive egg-shaped grenade with a yellow band, a metal fuse, lever and pin ring (made in Blender, 320 triangles, `Assets/Models/FragGrenade/`). Thrown as `FragGrenadeProjectile.prefab` (sphere collider, so it rolls); the pickup `FragGrenade.prefab` shows the model upright. Icon: `Assets/UI/InventorySprites/FragGrenade.png`.
   - **Noise-maker model:** a low-poly olive canister with two light bands, a metal top, lever and pin ring (made in Blender, 396 triangles, `Assets/Models/NoiseMaker/`). Thrown as `NoiseMakerProjectile.prefab` (capsule collider); the pickup `NoiseMaker.prefab` shows the model upright. Icon: `Assets/UI/InventorySprites/NoiseMaker.png`.
-  - Like the molotov, both are shown at four times real size (frag grenade about 0.34 m, noise-maker about 0.55 m tall) and set as `projectilePrefab` and `icon` in their `ThrowableData` assets.
-  - The three throwable pickups (`Molotov.prefab`, `FragGrenade.prefab`, `NoiseMaker.prefab`) are standalone prefabs (no longer variants of `BasicMedkit`): an unrotated root on the Interact layer holding `WorldItem`, a trigger `BoxCollider` fitted to the model and `Outline`. Each is a single object: the mesh sits on the root, at scale 4. The thrown `<Name>Projectile.prefab` roots are also at scale 4.
+  - Like the molotov, both are shown at twice their real size (frag grenade about 0.17 m, noise-maker about 0.28 m tall) and set as `projectilePrefab` and `icon` in their `ThrowableData` assets.
+  - The three throwable pickups (`Molotov.prefab`, `FragGrenade.prefab`, `NoiseMaker.prefab`) are standalone prefabs (no longer variants of `BasicMedkit`): an unrotated root on the Interact layer holding `WorldItem`, a trigger `BoxCollider` fitted to the model and `Outline`. Each is a single object: the mesh sits on the root, at scale 2. The thrown `<Name>Projectile.prefab` roots are also at scale 2, with continuous collision detection so they do not slip through thin things.
   - Values live in the `ThrowableData` assets (`Assets/ScriptableObjects/Items/Throwable/`).
 - Code: `ThrowController.cs`, `ImpactMarker.cs`, `Throwable.cs`, `AreaDamage.cs`, `FireArea.cs`, `ThrowableData.cs`, `QuickUseInput.cs`, `WeaponInput.cs` (Fire throws while aiming), `PlayerInput.cs` (mouse / right stick move the landing point).
 
@@ -684,12 +685,12 @@ Containers placed in a level hold random loot that players search for. Six types
 
 | Container | Look | Opening | Size (width x depth x height) |
 |---|---|---|---|
-| Small weapon case | Black hard case, orange detail on the handle | Lid folds back; pistol and 2 magazines cut out of grey foam | 1.0 x 0.7 x 0.4 m |
-| Big weapon case | Long black ribbed case, orange latches | Lid folds back; rifle and 3 magazines cut out of grey foam | 1.9 x 0.6 x 0.4 m |
-| Small medical cabinet | White metal cabinet, green cross on top, plain door with a lock | One door | 0.75 x 0.3 x 1.0 m |
+| Small weapon case | Black hard case, orange detail on the handle | Lid folds back; pistol and 2 magazines cut out of grey foam | 0.6 x 0.4 x 0.25 m |
+| Big weapon case | Long black ribbed case, orange latches | Lid folds back; rifle and 3 magazines cut out of grey foam | 1.3 x 0.4 x 0.25 m |
+| Small medical cabinet | White metal cabinet, green cross on top, plain door with a lock | One door | 0.45 x 0.2 x 0.6 m |
 | Big medical cabinet | Tall white cabinet, green cross on top, two glass doors, the left one shattered | Two doors | 1.3 x 0.5 x 2.0 m |
-| Toolbox | Red tool trolley on wheels, black frame and top | Six drawers slide out, the lower ones farther | 1.0 x 0.6 x 1.1 m |
-| Supply box | Dark grey tote, orange latches and corners | Lid folds back | 1.2 x 0.8 x 0.8 m |
+| Toolbox | Red tool trolley on wheels, black frame and top | Six drawers slide out, the lower ones farther | 0.85 x 0.5 x 0.85 m |
+| Supply box | Dark grey tote, orange latches and corners | Lid folds back | 0.8 x 0.5 x 0.5 m |
 
 - The lid, doors or drawers move in 0.3 s when the container is opened for the first time. The loot window does not wait for them.
 - Open weapon cases are empty, with only the cut-outs. The other containers show 3 items inside. These are decoration: they do not match the rolled loot and do not disappear when it is taken.
@@ -875,6 +876,9 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - `TestingArea` scene is the current playground (NavMesh baked for enemies).
 - Build settings: `MainMenu` (opens first, see 6.4) and `TestingArea`. `SampleScene` is in the list but disabled.
 - `PhotoRoom` is a scene for rendering item icons and model previews; it is not part of the game.
+- **Scale:** 1 Unity unit is 1 metre. The players are 2 m tall, and items, weapons, props and loot containers have their real size next to them. New models follow this.
+  - **Small pickups:** things smaller than about 30 cm lie on the ground at twice their real size, so they can be seen from the camera. This covers ammo, attachments, pistols, throwables (also when thrown), bandages, the basic medkit, adrenaline and most crafting materials. On a weapon and in the hands, weapons and attachments have their real size.
+  - Enemies are monsters with sizes of their own (see 5.4). Walls are 4.4 m high.
 - No real levels, level progression or win condition yet.
 - **Setting:** underground structures, dark, with a fog-of-war shader using vision cones.
 
@@ -1029,3 +1033,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Loot container models (4.12): the coloured placeholders are replaced by real models with moving lids, doors and drawers. The medical bag is now the small medical cabinet and the medical cabinet is the big medical cabinet, with the same loot.
 - **2026-12-24:** Loot containers (4.12): the ammo in a weapon case is a random kind and does not have to fit the weapon.
 - **2026-12-24:** Player model (new section 2.8): a hooded character with animations replaces the capsule, the hoodie colour can be changed, the armbands stay in the player's colour, both hands hold every weapon, and weapons in the hands are about half the size they have on the ground. Not playtested yet.
+- **2026-12-25:** Real scale (sections 2.8, 3.4, 3.7, 4.5, 4.7, 4.12, 7): 1 Unity unit is 1 metre. Weapons, items, thrown items, props and loot containers shrink to their real size, small pickups to twice their real size. Players, enemies, walls, speeds, ranges and radii are unchanged, and bullets fly at the same height. Code: `WeaponController.cs`, `WeaponGrip.cs`. Not playtested yet.

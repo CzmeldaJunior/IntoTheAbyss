@@ -13,6 +13,12 @@ public class WeaponGrip : MonoBehaviour
     // How much farther from the body it is held (metres). Pistols are held with straighter arms.
     public float extraForward = 0f;
 
+    // How high the muzzle is above the point the weapon hangs on (metres).
+    public float muzzleHeight = 0.05f;
+
+    // Size in the hands compared to the prefab. Pistols lie on the ground at twice their real size (GDD 7), so they use 0.5.
+    public float handScale = 1f;
+
     // How far the chest turns to bring the left shoulder forward (degrees).
     public float chestTurn = 32f;
 

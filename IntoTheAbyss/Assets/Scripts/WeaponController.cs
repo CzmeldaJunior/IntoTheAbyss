@@ -7,10 +7,6 @@ public class WeaponController : MonoBehaviour
     [SerializeField]
     private InventoryManager _inventoryManager;
 
-    // GDD 2.8: weapon prefabs are sized for lying on the ground. In the hands they are smaller.
-    [SerializeField]
-    private float _handScale = 0.52f;
-
     // How far in front of this object the right hand holds the weapon (metres, negative = closer to the body).
     [SerializeField]
     private float _gripForward = -0.244f;
@@ -103,26 +99,23 @@ public class WeaponController : MonoBehaviour
         }
     }
 
-    // GDD 2.8: shrinks the weapon and moves its grip to the right hand.
-    // The muzzle stays as high as with the full size, so bullets fly at the same height.
+    // GDD 2.8: gives the weapon its real size and moves its grip to the right hand.
+    // The muzzle goes to the weapon's own height, so its size does not change how high bullets fly.
     private void PlaceInHands(Weapon weapon)
     {
-        Transform weaponTransform = weapon.transform;
-        float muzzleHeight = transform.InverseTransformPoint(weapon.firePoint.position).y;
-
-        weaponTransform.localScale *= _handScale;
-
         WeaponGrip grip = weapon.GetComponent<WeaponGrip>();
+
+        if (grip == null) return;
+
+        Transform weaponTransform = weapon.transform;
+
+        weaponTransform.localScale *= grip.handScale;
+
         Vector3 position = weaponTransform.localPosition;
+        float gripForward = transform.InverseTransformPoint(grip.rightHand.position).z;
 
-        if (grip != null)
-        {
-            float gripForward = transform.InverseTransformPoint(grip.rightHand.position).z;
-
-            position.z += _gripForward + grip.extraForward - gripForward;
-        }
-
-        position.y += muzzleHeight - transform.InverseTransformPoint(weapon.firePoint.position).y;
+        position.z += _gripForward + grip.extraForward - gripForward;
+        position.y += grip.muzzleHeight - transform.InverseTransformPoint(weapon.firePoint.position).y;
 
         weaponTransform.localPosition = position;
     }
