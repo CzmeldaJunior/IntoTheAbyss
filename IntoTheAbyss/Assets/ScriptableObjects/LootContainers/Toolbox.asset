@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdfa1eb212c1b754d90729590ad8e749, type: 3}
+  m_Name: Toolbox
+  m_EditorClassIdentifier: Assembly-CSharp::LootContainerData
+  containerName: Toolbox
+  searchTime: 2
+  noiseLoudness: 0
+  minRolls: 2
+  maxRolls: 3
+  loot:
+  - item: {fileID: 11400000, guid: b9397043743a56a4fa6f9b5ebcba3c68, type: 2}
+    weight: 22
+    minAmount: 3
+    maxAmount: 8
+  - item: {fileID: 11400000, guid: e353ec3524fa0b048bd4bc60aef5ad2f, type: 2}
+    weight: 18
+    minAmount: 2
+    maxAmount: 5
+  - item: {fileID: 11400000, guid: 24f45c3ecc3a8094ab89897e61401f71, type: 2}
+    weight: 18
+    minAmount: 1
+    maxAmount: 4
+  - item: {fileID: 11400000, guid: e424b36a74e93934cb94d0bcee6d144a, type: 2}
+    weight: 14
+    minAmount: 1
+    maxAmount: 4
+  - item: {fileID: 11400000, guid: c79c859e23f8346439c23cbedfadd25a, type: 2}
+    weight: 10
+    minAmount: 1
+    maxAmount: 2
+  - item: {fileID: 11400000, guid: 9d7725ae2e71fd94a8917f65d5be64d3, type: 2}
+    weight: 8
+    minAmount: 1
+    maxAmount: 2
+  - item: {fileID: 11400000, guid: 792833e0fea71e54589345f74f4b8fac, type: 2}
+    weight: 6
+    minAmount: 1
+    maxAmount: 2
+  - item: {fileID: 11400000, guid: c95aa282610bb834798068e50b2488ba, type: 2}
+    weight: 3
+    minAmount: 1
+    maxAmount: 1
+  - item: {fileID: 11400000, guid: a1b4c542b5f84ec4bb269d9db07c558a, type: 2}
+    weight: 1
+    minAmount: 1
+    maxAmount: 1
+  weapons: []
+  weaponAmmo: []
+  attachmentChance: 0
+  attachments: []

@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdfa1eb212c1b754d90729590ad8e749, type: 3}
+  m_Name: SupplyBox
+  m_EditorClassIdentifier: Assembly-CSharp::LootContainerData
+  containerName: Supply box
+  searchTime: 1.5
+  noiseLoudness: 0
+  minRolls: 2
+  maxRolls: 3
+  loot:
+  - item: {fileID: 11400000, guid: b9397043743a56a4fa6f9b5ebcba3c68, type: 2}
+    weight: 18
+    minAmount: 3
+    maxAmount: 8
+  - item: {fileID: 11400000, guid: f5a3d65caa836194bbce9b72d121e62e, type: 2}
+    weight: 20
+    minAmount: 3
+    maxAmount: 8
+  - item: {fileID: 11400000, guid: 462a71fd8344ff6439594ba885613232, type: 2}
+    weight: 18
+    minAmount: 3
+    maxAmount: 8
+  - item: {fileID: 11400000, guid: 9b308522c706a88488f39117e2ae778e, type: 2}
+    weight: 12
+    minAmount: 2
+    maxAmount: 5
+  - item: {fileID: 11400000, guid: 08c11820fb4b8374bbe125b1264b95bc, type: 2}
+    weight: 8
+    minAmount: 1
+    maxAmount: 3
+  - item: {fileID: 11400000, guid: c8fb8ccf809bf52439b45aa028d146a8, type: 2}
+    weight: 4.5
+    minAmount: 10
+    maxAmount: 25
+  - item: {fileID: 11400000, guid: 5cf492809606f054ea05e0e935832f06, type: 2}
+    weight: 4.5
+    minAmount: 8
+    maxAmount: 15
+  - item: {fileID: 11400000, guid: 25a71f4e98864a24ab9d0dd40b17e4c0, type: 2}
+    weight: 4.5
+    minAmount: 3
+    maxAmount: 8
+  - item: {fileID: 11400000, guid: e639bfcb643fbc740a48681b8a6e131d, type: 2}
+    weight: 4.5
+    minAmount: 4
+    maxAmount: 10
+  - item: {fileID: 11400000, guid: 054e398f19a4c9a48b3a6cf571366989, type: 2}
+    weight: 2.7
+    minAmount: 1
+    maxAmount: 1
+  - item: {fileID: 11400000, guid: 31f4373fcff2f4a40a5b116f632fbc73, type: 2}
+    weight: 2.4
+    minAmount: 1
+    maxAmount: 1
+  - item: {fileID: 11400000, guid: 1deb7462e7b273f4a80114fea286d399, type: 2}
+    weight: 0.9
+    minAmount: 1
+    maxAmount: 1
+  weapons: []
+  weaponAmmo: []
+  attachmentChance: 0
+  attachments: []
