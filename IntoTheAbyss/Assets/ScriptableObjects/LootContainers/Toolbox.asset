@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: Toolbox
   m_EditorClassIdentifier: Assembly-CSharp::LootContainerData
   containerName: Toolbox
-  searchTime: 2
   noiseLoudness: 0
   minRolls: 2
   maxRolls: 3

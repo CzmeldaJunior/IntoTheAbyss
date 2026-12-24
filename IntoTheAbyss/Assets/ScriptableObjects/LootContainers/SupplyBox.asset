@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: SupplyBox
   m_EditorClassIdentifier: Assembly-CSharp::LootContainerData
   containerName: Supply box
-  searchTime: 1.5
   noiseLoudness: 0
   minRolls: 2
   maxRolls: 3

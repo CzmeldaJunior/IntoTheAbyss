@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: MedicalBag
   m_EditorClassIdentifier: Assembly-CSharp::LootContainerData
   containerName: Medical bag
-  searchTime: 1.5
   noiseLoudness: 0
   minRolls: 1
   maxRolls: 2

@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: BigWeaponCase
   m_EditorClassIdentifier: Assembly-CSharp::LootContainerData
   containerName: Big weapon case
-  searchTime: 4
   noiseLoudness: 0.25
   minRolls: 0
   maxRolls: 0
