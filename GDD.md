@@ -761,12 +761,12 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - **Shared:** the players share one screen, so what one of them sees is shown to both.
 - **Walls block sight.** Only objects on the `Wall` layer do. Tables, barrels, boxes, enemies and players do not.
 - **Outside sight** the world stays slightly visible: darkened with a cold tint, everywhere, whether or not the players have been there.
-- **Hidden outside sight:** enemies (with their health bars and bodies), loot on the ground (including weapons and attachments) and loot boxes. They appear as soon as a part of them is in sight. A hidden item cannot be highlighted or picked up (see 4.6).
+- **Hidden outside sight:** enemies (with their health bars and bodies, also the dummy targets), loot on the ground (including weapons and attachments) and loot boxes. They appear as soon as a part of them is in sight. A hidden item cannot be highlighted or picked up (see 4.6).
 - Everything else outside sight is only darkened, also flying acid, bullet trails, blood and fire.
 - The HUD, inventory and tooltips are never darkened.
 - There is no fog until the first player joins. A dead player no longer sees anything; when nobody is left, everything is dark.
 - Enemies do not use this sight yet, they still notice players through walls (see 5.2).
-- **For new levels:** put the walls on the `Wall` layer, add a `FogOfWarManager` with the `FogOfWar` settings to the scene, and add `HiddenInFog` to loot boxes. Enemies and items on the ground get it by themselves. A scene without the manager has no fog.
+- **For new levels:** put the walls on the `Wall` layer and make them at least 0.5 m thick (thinner ones let light through, or lower `wallDepth`), add a `FogOfWarManager` with the `FogOfWar` settings to the scene, and add `HiddenInFog` to loot boxes. Enemies and items on the ground get it by themselves. A scene without the manager has no fog.
 - **Data:** cone angle, distances, soft edges, ray count, darkness and tint are in `Assets/ScriptableObjects/Player/FogOfWar.asset` (`FogOfWarData`).
 - **How it works:** every frame each player casts 720 rays all around against the walls. The distances go into a small texture, and a full-screen HLSL shader darkens every pixel that no player can see. The same distances decide which enemies and items are hidden.
 - Code: `PlayerVision.cs` (on both player prefabs), `FogOfWarManager.cs`, `HiddenInFog.cs`, `FogOfWarData.cs`, `FogOfWarFeature.cs` (URP renderer feature, on the PC and Mobile renderers), `Assets/Shaders/FogOfWar.shader`; `EnemyBase.cs` and `WorldItem.cs` add `HiddenInFog`, `InteractionManager.cs` skips hidden items.
