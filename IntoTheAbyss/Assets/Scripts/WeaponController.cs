@@ -6,6 +6,15 @@ public class WeaponController : MonoBehaviour
 {
     [SerializeField]
     private InventoryManager _inventoryManager;
+
+    // GDD 2.8: weapon prefabs are sized for lying on the ground. In the hands they are smaller.
+    [SerializeField]
+    private float _handScale = 0.52f;
+
+    // How far in front of this object the right hand holds the weapon (metres, negative = closer to the body).
+    [SerializeField]
+    private float _gripForward = -0.244f;
+
     private List<InventoryItem> _inventoryWeapons = new List<InventoryItem>();
 
     private Dictionary<InventoryItem, Weapon> _spawnedWeapons = new Dictionary<InventoryItem, Weapon>();
@@ -86,10 +95,36 @@ public class WeaponController : MonoBehaviour
 
             Weapon weapon = created.GetComponent<Weapon>();
 
+            PlaceInHands(weapon);
+
             weapon.SetItem(item);
 
             _spawnedWeapons.Add(item, weapon);
         }
+    }
+
+    // GDD 2.8: shrinks the weapon and moves its grip to the right hand.
+    // The muzzle stays as high as with the full size, so bullets fly at the same height.
+    private void PlaceInHands(Weapon weapon)
+    {
+        Transform weaponTransform = weapon.transform;
+        float muzzleHeight = transform.InverseTransformPoint(weapon.firePoint.position).y;
+
+        weaponTransform.localScale *= _handScale;
+
+        WeaponGrip grip = weapon.GetComponent<WeaponGrip>();
+        Vector3 position = weaponTransform.localPosition;
+
+        if (grip != null)
+        {
+            float gripForward = transform.InverseTransformPoint(grip.rightHand.position).z;
+
+            position.z += _gripForward + grip.extraForward - gripForward;
+        }
+
+        position.y += muzzleHeight - transform.InverseTransformPoint(weapon.firePoint.position).y;
+
+        weaponTransform.localPosition = position;
     }
 
     public void Fire()

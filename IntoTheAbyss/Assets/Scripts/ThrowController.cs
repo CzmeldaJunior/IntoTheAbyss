@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -53,6 +54,9 @@ public class ThrowController : MonoBehaviour
     private RaycastHit[] _arcHits = new RaycastHit[16];
 
     private List<Vector3> _arcPoints = new List<Vector3>();
+
+    // GDD 2.8: a throwable has just left the hand.
+    public event Action OnThrown;
 
     public bool IsAiming
     {
@@ -155,6 +159,8 @@ public class ThrowController : MonoBehaviour
         if (!_quickUseSlots.ConsumeOne(throwable)) return;
 
         SpawnProjectile(throwable, velocity);
+
+        OnThrown?.Invoke();
     }
 
     public void CancelAim()

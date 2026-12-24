@@ -104,6 +104,19 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - **Data:** the values (max stamina, sprint multiplier, drain, regen, regen delay, exhausted delay, exhausted threshold, exhausted spread multiplier) live in `Assets/ScriptableObjects/Player/Stamina.asset` (`StaminaData`), not in the scripts.
 - Code: `PlayerStamina.cs` (stamina, sprint, Exhausted), `StaminaData.cs`, `PlayerInput.cs` (Sprint input, speed), `WeaponInput.cs` (no firing while sprinting), `Weapon.cs` (Exhausted spread), `ConsumableUser.cs` and `ConsumableData.cs` (adrenaline, effect `FreeSprint`), `PlayerHUD.cs` (stamina line), `StatusEffects.cs` and `StatusEffectRow.cs` (effects without a timer).
 
+### 2.8 Player model [Partial]
+- Both players use the same low-poly model: a person in a hoodie with the hood up, dark trousers with grey camo below the knees, knee pads, gloves and boots. 2 m tall, 2,830 triangles, 21 bones.
+- **Hoodie colour:** the whole hoodie (hood, body and sleeves) is one colour with a camo pattern, and the game can change it at any time. Player 1 starts with amber, player 2 with teal.
+- **Player creator menu [Planned]:** players will choose their hoodie colour there.
+- **Armbands** always stay in the player's colour (amber for player 1, teal for player 2), so the players can be told apart even with the same hoodie colour.
+- The model has no backpack. Backpacks are upgrades that come later (4.10).
+- The collider is the same capsule as before (2 m tall), so nothing changes for hits and walking.
+- **Animations:** idle, running forward, back, left and right (relative to where the player looks), sprint, aiming a throwable, throwing, and using a consumable. The steps follow the real speed, so the feet do not slide. Throwing and using items only move the left arm.
+- **Hands on the weapon:** both hands hold whichever weapon is equipped, and the chest turns so the left hand reaches the front of the weapon. Each weapon has its own hand points. While reloading or clearing a jam, the left hand goes to the magazine, then to the hip, and back. Without a weapon, the arms swing freely. While throwing or using an item, only the right hand holds the weapon.
+- **Weapon size:** weapons in the hands are 0.52 times the size of the same weapon lying on the ground, so they fit the body. Bullets fly at the same height as before, but they start closer to the player because the barrels are shorter. Damage and `range` stay the same.
+- Not made yet: animations for being downed and reviving (2.4).
+- Assets: `Assets/Models/Player/`. Code: `PlayerAppearance.cs` (colours), `PlayerAnimator.cs` (animations), `PlayerHands.cs` (arms), `WeaponGrip.cs` (hand points on each weapon prefab), `WeaponController.cs` (size and position of the weapon), `Weapon.cs` (reload progress), `ThrowController.cs` (tells when something is thrown).
+
 ---
 
 ## 3. Weapons [Implemented]
@@ -868,7 +881,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 ---
 
 ## 8. Art and audio
-- 3D models: custom weapon models (Blender), free asset packs (KayKit Resource Bits, ammo/first-aid pack, plastic bottles).
+- 3D models: custom player model (2.8) and weapon models (Blender), free asset packs (KayKit Resource Bits, ammo/first-aid pack, plastic bottles).
 - **Credits needed in the game** (license CC Attribution 4.0, https://creativecommons.org/licenses/by/4.0/): the MP5, AR-15, AKM, AS Val, C14 Timberwolf, TOZ-34 and AA-12 are based on models by **D_U (DU1701)** on Sketchfab, https://sketchfab.com/DU1701, changed for this game (repainted, parts removed, resized). Original names: low-poly HK MP5, low-poly UAR15 S1, low-poly AKM, low-poly ASM Val, low-poly C14 Timberwolf, low-poly TOZ-34, low-poly AA-12. There is no credits screen yet.
 - UI: Wenrexa hologram UI and military icon packs.
 - Placeholder materials in `Assets/TestingMaterials/`.
@@ -1015,3 +1028,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Loot containers (section 4.12): they open at once and their slots are searched one by one, 1.5 s each in every container, with a loading circle on the slot. Weapon cases make their noise when first opened. The circle above the player is gone.
 - **2026-12-24:** Loot container models (4.12): the coloured placeholders are replaced by real models with moving lids, doors and drawers. The medical bag is now the small medical cabinet and the medical cabinet is the big medical cabinet, with the same loot.
 - **2026-12-24:** Loot containers (4.12): the ammo in a weapon case is a random kind and does not have to fit the weapon.
+- **2026-12-24:** Player model (new section 2.8): a hooded character with animations replaces the capsule, the hoodie colour can be changed, the armbands stay in the player's colour, both hands hold every weapon, and weapons in the hands are about half the size they have on the ground. Not playtested yet.

@@ -101,6 +101,15 @@ public class Weapon : MonoBehaviour
     bool _isReloading;
     float _fireTime;
 
+    // GDD 2.8: the left hand follows the reload.
+    public bool IsReloading
+    {
+        get { return _isReloading; }
+    }
+
+    // 0..1 while reloading.
+    public float ReloadProgress { get; private set; }
+
 
 
     protected virtual void Awake()
@@ -317,12 +326,15 @@ public class Weapon : MonoBehaviour
     private IEnumerator ReloadRoutine()
     {
         _isReloading = true;
+        ReloadProgress = 0f;
 
         float elapsed = 0;
 
         while (elapsed < _reloadTime)
         {
             elapsed += Time.deltaTime;
+
+            ReloadProgress = Mathf.Clamp01(elapsed / _reloadTime);
 
             OnReloadProgress?.Invoke(elapsed / _reloadTime);
 
