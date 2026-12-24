@@ -44,13 +44,18 @@ Shader "Hidden/IntoTheAbyss/SplitScreen"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                // The second view always has the full size, this picture can be smaller (render scale under 1).
+                float2 fullSize;
+                _SplitSecondView.GetDimensions(fullSize.x, fullSize.y);
+                float2 uv = input.positionCS.xy / _ScaledScreenParams.xy;
+
                 // Pixels from the line: negative on player 1's side, positive on player 2's.
-                float side = dot(input.positionCS.xy - _ScaledScreenParams.xy * 0.5, _SplitLine.xy);
+                float side = dot((uv - 0.5) * fullSize, _SplitLine.xy);
 
                 float isSecond = saturate(side + 0.5);
                 float isLine = saturate(_SplitLine.z - abs(side) + 0.5) * saturate(_SplitLine.z);
 
-                float3 view = _SplitSecondView.Load(int3(input.positionCS.xy, 0)).rgb;
+                float3 view = _SplitSecondView.SampleLevel(sampler_LinearClamp, uv, 0).rgb;
                 float3 lineColor = lerp(_SplitColor1.rgb, _SplitColor2.rgb, isSecond);
 
                 // The line lies over both views, the second view only over its own side.

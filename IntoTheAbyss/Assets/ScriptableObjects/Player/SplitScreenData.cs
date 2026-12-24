@@ -7,7 +7,7 @@ public class SplitScreenData : ScriptableObject
     [Header("--CAMERA--")]
 
     // Distance from the camera to the point it looks at, in metres. It never changes during play.
-    public float cameraDistance = 29f;
+    public float cameraDistance = 19.245f;
 
     // Degrees down from the horizon. 90 looks straight down.
     [Range(30f, 89f)]
