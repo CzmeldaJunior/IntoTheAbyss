@@ -32,6 +32,9 @@ public class FittedPart
 
     // Point of the model that touches the weapon, in the model's own space.
     public Vector3 fitPoint;
+
+    // Turns the model around its front axis, in degrees. 180 for models with their clamp on top.
+    public float roll;
 }
 
 // GDD 3.7: one level of one weapon attachment.
