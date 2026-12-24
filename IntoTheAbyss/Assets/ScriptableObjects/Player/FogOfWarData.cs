@@ -6,7 +6,7 @@ public class FogOfWarData : ScriptableObject
 {
     [Header("--SIGHT--")]
 
-    // Full angle of the vision cone in degrees.
+    // Full angle of the vision cone in degrees, without a flashlight (GDD 3.7).
     [Range(1f, 360f)]
     public float coneAngle = 100f;
 

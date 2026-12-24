@@ -64,6 +64,10 @@ public class AttachmentData : ItemData
     [Range(0f, 1f)]
     public float laserLength;
 
+    // Flashlight only: full angle of the player's vision cone in degrees (GDD 7.1), 0 = no flashlight.
+    [Range(0f, 360f)]
+    public float flashlightConeAngle;
+
     [Header("--ON THE WEAPON (GDD 3.7)--")]
 
     public List<FittedPart> fittedParts = new List<FittedPart>();

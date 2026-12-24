@@ -82,7 +82,11 @@ public class FogOfWarManager : MonoBehaviour
             player.UpdateSight(_data);
 
             _positions[i] = player.Position;
-            _forwards[i] = player.Forward;
+
+            // The w of the direction holds half of this player's cone angle.
+            Vector4 forward = player.Forward;
+            forward.w = player.ConeAngle * 0.5f * Mathf.Deg2Rad;
+            _forwards[i] = forward;
 
             NativeArray<float>.Copy(player.WallDistances, 0, pixels, i * _data.rayCount, _data.rayCount);
         }
@@ -94,7 +98,7 @@ public class FogOfWarManager : MonoBehaviour
         Shader.SetGlobalVectorArray(ForwardsId, _forwards);
         Shader.SetGlobalInteger(PlayerCountId, count);
         Shader.SetGlobalInteger(RayCountId, _data.rayCount);
-        Shader.SetGlobalVector(ConeId, new Vector4(_data.coneAngle * 0.5f * Mathf.Deg2Rad, _data.coneEdgeSoftness * Mathf.Deg2Rad, _data.coneRange, _data.coneRangeSoftness));
+        Shader.SetGlobalVector(ConeId, new Vector4(0f, _data.coneEdgeSoftness * Mathf.Deg2Rad, _data.coneRange, _data.coneRangeSoftness));
         Shader.SetGlobalVector(NearId, new Vector4(_data.nearRange, _data.nearRangeSoftness, _data.wallDepth, 0f));
         Shader.SetGlobalVector(TintId, _data.hiddenTint.linear);
     }

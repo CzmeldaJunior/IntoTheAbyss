@@ -32,10 +32,10 @@ Shader "Hidden/IntoTheAbyss/FogOfWar"
             Texture2D<float> _FogWallDistances;
 
             float4 _FogPlayerPositions[MAX_PLAYERS];
-            float4 _FogPlayerForwards[MAX_PLAYERS];
+            float4 _FogPlayerForwards[MAX_PLAYERS]; // w half angle of the cone (radians)
             int _FogPlayerCount;
             int _FogRayCount;
-            float4 _FogCone; // x half angle, y edge softness (radians), z range, w range softness
+            float4 _FogCone; // y edge softness (radians), z range, w range softness
             float4 _FogNear; // x range, y softness, z wall depth
             float4 _FogHiddenTint;
 
@@ -66,7 +66,8 @@ Shader "Hidden/IntoTheAbyss/FogOfWar"
                 float2 direction = offset / distance;
 
                 float angle = acos(clamp(dot(direction, _FogPlayerForwards[player].xz), -1.0, 1.0));
-                float cone = 1.0 - smoothstep(_FogCone.x - _FogCone.y, _FogCone.x, angle);
+                float halfAngle = _FogPlayerForwards[player].w;
+                float cone = 1.0 - smoothstep(halfAngle - _FogCone.y, halfAngle, angle);
                 cone *= 1.0 - smoothstep(_FogCone.z - _FogCone.w, _FogCone.z, distance);
 
                 float nearCircle = 1.0 - smoothstep(_FogNear.x, _FogNear.x + _FogNear.y, distance);

@@ -18,12 +18,23 @@ public class PlayerVision : MonoBehaviour
 
     private Vector3 _position;
     private Vector3 _forward;
+    private float _coneAngle;
+
+    // GDD 3.7: a flashlight on the weapon in hand makes the cone wider.
+    private WeaponController _weaponController;
 
     public static IReadOnlyList<PlayerVision> Players => _players;
 
     public Vector3 Position => _position;
     public Vector3 Forward => _forward;
+    // Full angle of this player's cone in degrees.
+    public float ConeAngle => _coneAngle;
     public float[] WallDistances => _wallDistances;
+
+    private void Awake()
+    {
+        _weaponController = GetComponentInChildren<WeaponController>();
+    }
 
     private void OnEnable()
     {
@@ -40,6 +51,14 @@ public class PlayerVision : MonoBehaviour
     {
         if (_commands.IsCreated) _commands.Dispose();
         if (_hits.IsCreated) _hits.Dispose();
+    }
+
+    private float GetConeAngle(FogOfWarData data)
+    {
+        if (_weaponController == null || _weaponController.currentWeapon == null) return data.coneAngle;
+
+        // Never narrower than without a flashlight.
+        return Mathf.Max(data.coneAngle, _weaponController.currentWeapon.FlashlightConeAngle);
     }
 
     public void UpdateSight(FogOfWarData data)
@@ -61,12 +80,14 @@ public class PlayerVision : MonoBehaviour
         _forward.y = 0f;
         _forward.Normalize();
 
+        _coneAngle = GetConeAngle(data);
+
         QueryParameters query = new QueryParameters(data.wallMask, false, QueryTriggerInteraction.Ignore, false);
         float farRange = data.coneRange;
         float nearRange = data.nearRange + data.nearRangeSoftness;
 
         // One degree more than the cone, so the rays right next to its edge are long enough too.
-        float minConeDot = Mathf.Cos(Mathf.Min(data.coneAngle * 0.5f + 1f, 180f) * Mathf.Deg2Rad);
+        float minConeDot = Mathf.Cos(Mathf.Min(_coneAngle * 0.5f + 1f, 180f) * Mathf.Deg2Rad);
 
         for (int i = 0; i < count; i++)
         {
@@ -113,7 +134,7 @@ public class PlayerVision : MonoBehaviour
         if (distance < 0.01f) return true;
 
         bool isNear = distance < data.nearRange + data.nearRangeSoftness;
-        bool isInCone = distance < data.coneRange && Vector3.Angle(_forward, offset) < data.coneAngle * 0.5f;
+        bool isInCone = distance < data.coneRange && Vector3.Angle(_forward, offset) < _coneAngle * 0.5f;
 
         if (!isNear && !isInCone) return false;
 
