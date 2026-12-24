@@ -19,7 +19,7 @@ public class PlayerAnimator : MonoBehaviour
     [SerializeField]
     private Animator _animator;
 
-    // The speeds (metres per second) the run and sprint animations were made for, at model scale 1.
+    // The speeds (metres per second) the run and sprint animations were made for.
     [SerializeField]
     private float _runSpeed = 7f;
     [SerializeField]
@@ -91,10 +91,7 @@ public class PlayerAnimator : MonoBehaviour
         float sprintAmount = Mathf.InverseLerp(_runSpeed, _sprintSpeed, local.z);
         float animationSpeed = Mathf.Lerp(_runSpeed, _sprintSpeed, sprintAmount);
 
-        // A bigger model takes longer steps, so it needs fewer of them.
-        float modelScale = _animator.transform.lossyScale.y;
-
-        _animator.SetFloat(PaceId, speed / (animationSpeed * modelScale));
+        _animator.SetFloat(PaceId, speed / animationSpeed);
     }
 
     private void UpdateLeftArm()
