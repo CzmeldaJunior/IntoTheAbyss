@@ -625,7 +625,7 @@ Containers placed in a level hold random loot that players search for. Six types
 | Big | Uncommon 55% (AR-15, TOZ-34), rare 33% (M5 SCW, AKM, Benelli M4), epic 12% (AK-12, AS Val, C14 Timberwolf, AA-12). Weapons of the same rarity are equally likely |
 
 - Ammo is the kind the weapon uses: light 10 to 25, medium 8 to 15, heavy 3 to 8, shotgun shells 4 to 10.
-- The attachment always fits the weapon in the case. Level 1 70%, level 2 25%, level 3 5%.
+- The attachment can be any attachment; it does not have to fit the weapon in the case. Level 1 70%, level 2 25%, level 3 5%.
 
 *Medical*
 
