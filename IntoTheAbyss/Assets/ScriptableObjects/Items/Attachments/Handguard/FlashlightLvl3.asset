@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
+  m_Name: FlashlightLvl3
+  m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
+  itemId: 
+  itemName: Flashlight 3
+  description: -12% maximum spread. Vision cone 100 degrees.
+  icon: {fileID: 21300000, guid: 3d197acabefd7fe4494a8daaf5195ea5, type: 3}
+  prefab: {fileID: 350168401026482839, guid: 512ccae554e798141849c4dc966a0b8c, type: 3}
+  stackSize: 1
+  itemType: 5
+  rarity: 4
+  canSpawnMultiple: 0
+  slot: 3
+  level: 3
+  ammoType: 0
+  magazineSizeBonus: 0
+  reloadTimeBonus: 0
+  bloomPerShotBonus: 0
+  maxSpreadBonus: -0.12
+  bloomRecoveryBonus: 0
+  rangeBonus: 0
+  noiseBonus: 0
+  moveSpeedBonus: 0
+  laserLength: 0
+  flashlightConeAngle: 100
+  fittedParts:
+  - model: {fileID: 919132149155446097, guid: c9c68504413cbac4cb422a35e0c9348f, type: 3}
+    mount: 4
+    fitPoint: {x: 0, y: 0.0781, z: 0.0539}
+    roll: 180
