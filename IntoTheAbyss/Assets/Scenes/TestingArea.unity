@@ -2365,7 +2365,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1665486987344458853, guid: e9772b3a2d21f0344acebb3bd5b605fd, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: -0.00000004371139
       objectReference: {fileID: 0}
     - target: {fileID: 1665486987344458853, guid: e9772b3a2d21f0344acebb3bd5b605fd, type: 3}
       propertyPath: m_LocalRotation.x
@@ -2373,7 +2373,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1665486987344458853, guid: e9772b3a2d21f0344acebb3bd5b605fd, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1665486987344458853, guid: e9772b3a2d21f0344acebb3bd5b605fd, type: 3}
       propertyPath: m_LocalRotation.z
@@ -3698,7 +3698,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9072673612823018683, guid: 3334ece0553ebde489a40c1cc5e2c894, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: -0.00000004371139
       objectReference: {fileID: 0}
     - target: {fileID: 9072673612823018683, guid: 3334ece0553ebde489a40c1cc5e2c894, type: 3}
       propertyPath: m_LocalRotation.x
@@ -3706,7 +3706,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9072673612823018683, guid: 3334ece0553ebde489a40c1cc5e2c894, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9072673612823018683, guid: 3334ece0553ebde489a40c1cc5e2c894, type: 3}
       propertyPath: m_LocalRotation.z
@@ -3818,7 +3818,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5352869359458284437, guid: 64c0cd579968d9c41b0fefb28e432a76, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: -0.00000004371139
       objectReference: {fileID: 0}
     - target: {fileID: 5352869359458284437, guid: 64c0cd579968d9c41b0fefb28e432a76, type: 3}
       propertyPath: m_LocalRotation.x
@@ -3826,7 +3826,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5352869359458284437, guid: 64c0cd579968d9c41b0fefb28e432a76, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5352869359458284437, guid: 64c0cd579968d9c41b0fefb28e432a76, type: 3}
       propertyPath: m_LocalRotation.z
@@ -6924,7 +6924,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4043140903540537881, guid: 8d30ff30b6abd2f4bbdb6c4814ba2acb, type: 3}
       propertyPath: m_Name
-      value: MedicalBag
+      value: SmallMedicalCabinet
       objectReference: {fileID: 0}
     - target: {fileID: 7608334439373211355, guid: 8d30ff30b6abd2f4bbdb6c4814ba2acb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6940,7 +6940,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7608334439373211355, guid: 8d30ff30b6abd2f4bbdb6c4814ba2acb, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: -0.00000004371139
       objectReference: {fileID: 0}
     - target: {fileID: 7608334439373211355, guid: 8d30ff30b6abd2f4bbdb6c4814ba2acb, type: 3}
       propertyPath: m_LocalRotation.x
@@ -6948,7 +6948,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7608334439373211355, guid: 8d30ff30b6abd2f4bbdb6c4814ba2acb, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7608334439373211355, guid: 8d30ff30b6abd2f4bbdb6c4814ba2acb, type: 3}
       propertyPath: m_LocalRotation.z
@@ -10373,7 +10373,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 699040657620871254, guid: 6e2e0ca6b6b494640a7cf8f1604082af, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: -0.00000004371139
       objectReference: {fileID: 0}
     - target: {fileID: 699040657620871254, guid: 6e2e0ca6b6b494640a7cf8f1604082af, type: 3}
       propertyPath: m_LocalRotation.x
@@ -10381,7 +10381,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 699040657620871254, guid: 6e2e0ca6b6b494640a7cf8f1604082af, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 699040657620871254, guid: 6e2e0ca6b6b494640a7cf8f1604082af, type: 3}
       propertyPath: m_LocalRotation.z
@@ -12005,7 +12005,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3037799695407220948, guid: 373eca31888d78f4a88e3366728d3747, type: 3}
       propertyPath: m_Name
-      value: MedicalCabinet
+      value: BigMedicalCabinet
       objectReference: {fileID: 0}
     - target: {fileID: 3394468725579470466, guid: 373eca31888d78f4a88e3366728d3747, type: 3}
       propertyPath: m_LocalPosition.x
@@ -12021,7 +12021,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3394468725579470466, guid: 373eca31888d78f4a88e3366728d3747, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: -0.00000004371139
       objectReference: {fileID: 0}
     - target: {fileID: 3394468725579470466, guid: 373eca31888d78f4a88e3366728d3747, type: 3}
       propertyPath: m_LocalRotation.x
@@ -12029,7 +12029,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3394468725579470466, guid: 373eca31888d78f4a88e3366728d3747, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3394468725579470466, guid: 373eca31888d78f4a88e3366728d3747, type: 3}
       propertyPath: m_LocalRotation.z
