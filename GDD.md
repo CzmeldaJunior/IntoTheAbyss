@@ -18,10 +18,10 @@ _Last updated: 2026-12-24. First version written from the code at commit `cc542a
 | | |
 |---|---|
 | **Genre** | Top-down extraction shooter |
-| **Players** | 1 to 2, local co-op (same screen) |
+| **Players** | 1 to 2, local co-op (same screen, splits when far apart) |
 | **Platform** | PC (keyboard + mouse, gamepads) |
 | **Engine** | Unity 6 (6000.6.2f1), URP |
-| **Camera** | Shared top-down camera that keeps all players in frame |
+| **Camera** | Shared top-down camera that splits into two views when the players are far apart (see 2.7) |
 
 **Pitch:** _TBD. To be written with the designer._
 
@@ -51,7 +51,7 @@ _Last updated: 2026-12-24. First version written from the code at commit `cc542a
 
 ### 2.2 Movement and aiming [Implemented]
 - Move on the ground plane with WASD / left stick at a fixed speed (set on the prefab). Walk speed is **7** (`_speed` on `Player1`/`Player2`), so Walkers (speed 5) are still slower than a walking player.
-- **Mouse:** the player turns to face the point under the cursor.
+- **Mouse:** the player turns to face the point under the cursor, in their own view while the screen is split (see 2.7).
 - **Gamepad:** the player turns toward the right-stick direction.
 - **Aim assist:** [Planned]. For both mouse and gamepad: aiming slows down around an enemy's collider.
 - **Sprint:** uses stamina, see 2.6. No dodge or jump.
@@ -102,6 +102,20 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - **Later status effects** can change how fast stamina drains and regenerates (a drain multiplier and a regen multiplier), for example an injury or a heavy load. None exist yet.
 - **Data:** the values (max stamina, sprint multiplier, drain, regen, regen delay, exhausted delay, exhausted threshold, exhausted spread multiplier) live in `Assets/ScriptableObjects/Player/Stamina.asset` (`StaminaData`), not in the scripts.
 - Code: `PlayerStamina.cs` (stamina, sprint, Exhausted), `StaminaData.cs`, `PlayerInput.cs` (Sprint input, speed), `WeaponInput.cs` (no firing while sprinting), `Weapon.cs` (Exhausted spread), `ConsumableUser.cs` and `ConsumableData.cs` (adrenaline, effect `FreeSprint`), `PlayerHUD.cs` (stamina line), `StatusEffects.cs` and `StatusEffectRow.cs` (effects without a timer).
+
+### 2.7 Camera and split screen [Partial]
+- **One shared camera** while the players are close: it looks at the middle between them. Its height, angle and zoom never change. It moves smoothly, catching up in about 0.15 s.
+- **Split:** when the players get about half a screen apart (about 30 m side by side or 18 m up and down on a 16:9 screen), the picture splits into two views, one per player. Each player stays in the middle of their own half.
+- **No jump:** at the moment of the split both views show the same picture, and they only start to differ as the players get further apart. Coming back together works the same way in reverse.
+- **Dividing line:** goes through the middle of the screen and turns with the direction between the players, so it can be vertical, horizontal or diagonal. It is thin, amber on player 1's side and teal on player 2's. It fades in over the first 3 m past the split distance.
+- There is no arrow to the other player: both are always on screen, and the line shows the direction.
+- **Joining and dying:** when the second player joins, the camera widens to them (or splits) in 0.8 s. When a player dies, the other one gets the whole screen back in the same time. With nobody left the camera stays where it is.
+- **HUD and inventory** keep their fixed places (player 1 left, player 2 right, see 6), so they can lie over the other player's view when the line turns.
+- **Aiming and tooltips** use the player's own view. The mouse cursor is not kept inside it.
+- The world is drawn twice while the screen is split, so the game is heavier then.
+- **For new levels:** add `SplitScreenCamera` with the `SplitScreen` settings to the main camera, and do not move that camera with Cinemachine. A scene without it uses the main camera as it is.
+- **Data:** distance, angle, follow and join time, split position and the line are in `Assets/ScriptableObjects/Player/SplitScreen.asset` (`SplitScreenData`).
+- Code: `SplitScreenCamera.cs` (on the main camera; places both views), `SplitScreenFeature.cs` (URP renderer feature, on the PC and Mobile renderers), `Assets/Shaders/SplitScreen.shader`, `SplitScreenData.cs`; `PlayerInput.cs` (registers the player, mouse aim), `ItemTooltip.cs` (placement).
 
 ---
 
@@ -741,7 +755,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - **Rarity:** [Implemented]. The rarity word is written in its colour before the type, e.g. `RARE  ·  WEAPON` (types: Ammo, Weapon, Consumable, Throwable, Material, Attachment). An item without a rarity shows only the type. The tooltip **no longer shows the description** (its text object is turned off in `ItemTooltip.prefab`).
 - **Can't pick up:** when the outline is red (no room, see 4.6), the pickup line is red and says `Inventory full`.
 - **Look:** no panel. A thin line in the player's colour (player 1 amber, player 2 teal) runs down the left side, over the same soft dark fade as the inventory. The text uses the HUD font and colours.
-- **Placement:** player 1's tooltip opens to the left of the item, player 2's to the right, so two tooltips on one item do not cover each other. It follows the item while the camera moves and is kept inside the screen.
+- **Placement:** player 1's tooltip opens to the left of the item, player 2's to the right, so two tooltips on one item do not cover each other. It follows the item while the camera moves and is kept inside the screen. While the screen is split (see 2.7) it is placed in the player's own view.
 - **Animation:** when the item changes, the colour line grows in first (about 0.1 s), then each text line is written in letter by letter from left to right, each starting a moment after the one above. The whole tooltip is written in about 0.3 s. When the player walks away it disappears at once.
 - **Both players on one item:** the two tooltips merge into one. Player 1's tooltip shows it (on player 1's side) and player 2's hides. The colour line is split: the top half amber, the bottom half teal. Each player has their own pickup line in their colour (`[E] Pick up`, then `[A] Pick up`). A player with no room gets `Inventory full` in their own colour, not red, so it is clear whose it is. When the second player joins, only the line splits and their pickup line is written in; the rest is not written again. When one of them leaves, it goes back to a single tooltip. If player 1's inventory is open, player 2 gets their normal tooltip.
 - Hidden while the player's own inventory is open, together with the rest of their HUD.
@@ -759,7 +773,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 
 ### 7.1 Fog of war [Implemented] (roadmap: February)
 - **Sight:** each player sees in a cone in the direction they face (45 degrees wide, 20 m long; a Flashlight on the weapon in hand makes it 60, 80 or 100 degrees wide, see 3.7) and everything within 2 m around them. The edges are sharp, with only a thin fade.
-- **Shared:** the players share one screen, so what one of them sees is shown to both.
+- **Shared:** the players share one screen, so what one of them sees is shown to both. This stays the same while the screen is split (see 2.7): each view shows the sight of both players.
 - **Walls block sight.** Only objects on the `Wall` layer do. Tables, barrels, boxes, enemies and players do not.
 - **Outside sight** the world stays slightly visible: darkened with a cold tint, everywhere, whether or not the players have been there.
 - **Hidden outside sight:** enemies (with their health bars and bodies, also the dummy targets), loot on the ground (including weapons and attachments) and loot boxes. They appear as soon as a part of them is in sight. A hidden item cannot be highlighted or picked up (see 4.6), so an item 2 to 4 m away can only be picked up while a player looks at it.
@@ -919,3 +933,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Fog of war (new section 7.1, 4.6, 5.2): players see in a 100 degree cone and 4 m around them, walls block sight, the rest of the world is darkened, and enemies, loot and loot boxes outside sight are hidden. Items that are hidden cannot be picked up. Not playtested yet.
 - **2026-12-24:** Fog of war tuned after the first playtest (section 7.1): cone 100 -> 45 degrees and 25 -> 20 m, circle 4 -> 2 m, sharp edges instead of wide soft ones, and no dark notch where the circle meets the cone.
 - **2026-12-24:** Flashlight (sections 3.7, 4.1, 4.9, 7.1): three handguard attachments that widen the player's vision cone to 60, 80 or 100 degrees and lower the maximum spread by 5%, 8% or 12%. All attachments are done. Not playtested yet.
+- **2026-12-24:** Dynamic split screen (new section 2.7; 1, 2.2, 6.5, 7.1): the shared camera no longer zooms out when the players separate, the screen splits into two views with a turning line instead. Not playtested yet.
