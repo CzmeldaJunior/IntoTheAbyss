@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 344134c3493e1174f98a04af39d2d499, type: 3}
   m_Name: FogOfWar
   m_EditorClassIdentifier: Assembly-CSharp::FogOfWarData
-  coneAngle: 100
-  coneRange: 25
-  nearRange: 4
+  coneAngle: 45
+  coneRange: 20
+  nearRange: 2
   wallMask:
     serializedVersion: 2
     m_Bits: 256
