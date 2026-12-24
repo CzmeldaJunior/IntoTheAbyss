@@ -40,10 +40,10 @@ public class LootContainerData : ScriptableObject
 
     [Header("--ONLY IN WEAPON CASES--")]
 
-    // One of these is always inside, together with its ammo.
+    // One of these is always inside, together with one kind of ammo.
     public List<LootEntry> weapons = new List<LootEntry>();
 
-    // Amounts for each kind of ammo. The weapon decides which one is used, so the weights do nothing here.
+    // One of these is always inside. It does not have to fit the weapon.
     public List<LootEntry> weaponAmmo = new List<LootEntry>();
 
     [Range(0f, 1f)]
@@ -104,12 +104,7 @@ public class LootContainerData : ScriptableObject
 
         items.Add(new InventoryItem(weaponData, 1, rounds, durability));
 
-        LootEntry ammo = weaponAmmo.Find(ammoEntry => ammoEntry.item is AmmoData ammoData && ammoData.ammoType == weaponData.ammoType);
-
-        if (ammo != null)
-        {
-            AddItem(ammo, items);
-        }
+        RollEntry(weaponAmmo, items);
     }
 
     private void RollEntry(List<LootEntry> entries, List<InventoryItem> items)

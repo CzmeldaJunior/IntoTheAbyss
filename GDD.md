@@ -589,8 +589,8 @@ Containers placed in a level hold random loot that players search for. Six types
 
 | Container | What is inside | Heard within |
 |---|---|---|
-| Small weapon case | 1 handgun or SMG, 1 stack of light ammo, 35% chance of an attachment | 5 m |
-| Big weapon case | 1 rifle, sniper or shotgun, 1 stack of its ammo, 35% chance of an attachment | 10 m |
+| Small weapon case | 1 handgun or SMG, 1 stack of random ammo, 35% chance of an attachment | 5 m |
+| Big weapon case | 1 rifle, sniper or shotgun, 1 stack of random ammo, 35% chance of an attachment | 10 m |
 | Small medical cabinet | 1 to 2 kinds of bandages and adrenaline | Silent |
 | Big medical cabinet | 2 to 3 kinds of medkits, bandages and adrenaline | Silent |
 | Toolbox | 2 to 3 stacks of mechanical and electronic materials, sometimes gun parts | Silent |
@@ -630,7 +630,7 @@ Containers placed in a level hold random loot that players search for. Six types
 | Small | Glock 17, M45A1, MP7, MP5: 25% each (all uncommon) |
 | Big | Uncommon 55% (AR-15, TOZ-34), rare 33% (M5 SCW, AKM, Benelli M4), epic 12% (AK-12, AS Val, C14 Timberwolf, AA-12). Weapons of the same rarity are equally likely |
 
-- Ammo is the kind the weapon uses: light 10 to 25, medium 8 to 15, heavy 3 to 8, shotgun shells 4 to 10.
+- The ammo is a random kind, 25% each; it does not have to fit the weapon in the case. Light 10 to 25, medium 8 to 15, heavy 3 to 8, shotgun shells 4 to 10.
 - The attachment can be any attachment; it does not have to fit the weapon in the case. Level 1 70%, level 2 25%, level 3 5%.
 
 *Medical*
@@ -1014,3 +1014,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Loot containers implemented (sections 4.12, 2.5, 4.3, 5.3, 6.2) with placeholder boxes: press to search, random loot, noise from weapon cases and the loot window with take, take all and put back. Six test containers in `TestingArea`. Not playtested yet.
 - **2026-12-24:** Loot containers (section 4.12): they open at once and their slots are searched one by one, 1.5 s each in every container, with a loading circle on the slot. Weapon cases make their noise when first opened. The circle above the player is gone.
 - **2026-12-24:** Loot container models (4.12): the coloured placeholders are replaced by real models with moving lids, doors and drawers. The medical bag is now the small medical cabinet and the medical cabinet is the big medical cabinet, with the same loot.
+- **2026-12-24:** Loot containers (4.12): the ammo in a weapon case is a random kind and does not have to fit the weapon.
