@@ -105,15 +105,15 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - Code: `PlayerStamina.cs` (stamina, sprint, Exhausted), `StaminaData.cs`, `PlayerInput.cs` (Sprint input, speed), `WeaponInput.cs` (no firing while sprinting), `Weapon.cs` (Exhausted spread), `ConsumableUser.cs` and `ConsumableData.cs` (adrenaline, effect `FreeSprint`), `PlayerHUD.cs` (stamina line), `StatusEffects.cs` and `StatusEffectRow.cs` (effects without a timer).
 
 ### 2.8 Player model [Partial]
-- Both players use the same low-poly model: a person in a hoodie with the hood up, dark trousers with grey camo below the knees, knee pads, gloves and boots. 2 m tall, 2,830 triangles, 21 bones.
+- Both players use the same low-poly model: a person in a hoodie with the hood up, dark trousers with grey camo below the knees, knee pads, gloves and boots. 2,830 triangles, 21 bones. The model is scaled by 1.5 in the player prefabs, so the players are about 3 m tall.
 - **Hoodie colour:** the whole hoodie (hood, body and sleeves) is one colour with a camo pattern, and the game can change it at any time. Player 1 starts with amber, player 2 with teal.
 - **Player creator menu [Planned]:** players will choose their hoodie colour there.
 - **Armbands** always stay in the player's colour (amber for player 1, teal for player 2), so the players can be told apart even with the same hoodie colour.
 - The model has no backpack. Backpacks are upgrades that come later (4.10).
-- The collider is the same capsule as before (2 m tall), so nothing changes for hits and walking.
+- The collider is a capsule as tall as the model (3 m) and 1 m wide. The width has not changed since the 2 m placeholder, so players fit through the same gaps and enemies reach them from the same distance.
 - **Animations:** idle, running forward, back, left and right (relative to where the player looks), sprint, aiming a throwable, throwing, and using a consumable. The steps follow the real speed, so the feet do not slide. Throwing and using items only move the left arm.
 - **Hands on the weapon:** both hands hold whichever weapon is equipped, and the chest turns so the left hand reaches the front of the weapon. Each weapon has its own hand points. While reloading or clearing a jam, the left hand goes to the magazine, then to the hip, and back. Without a weapon, the arms swing freely. While throwing or using an item, only the right hand holds the weapon.
-- **Weapon size:** weapons in the hands are 0.52 times the size of the same weapon lying on the ground, so they fit the body. Bullets fly at the same height as before, but they start closer to the player because the barrels are shorter. Damage and `range` stay the same.
+- **Weapon size:** weapons in the hands are 0.78 times the size of the same weapon lying on the ground, so they fit the body. The muzzle is about 1.85 m above the floor: high enough for the 3 m body and low enough to hit every enemy, also the 2 m Runner and Walker. Damage and `range` stay the same.
 - Not made yet: animations for being downed and reviving (2.4).
 - Assets: `Assets/Models/Player/`. Code: `PlayerAppearance.cs` (colours), `PlayerAnimator.cs` (animations), `PlayerHands.cs` (arms), `WeaponGrip.cs` (hand points on each weapon prefab), `WeaponController.cs` (size and position of the weapon), `Weapon.cs` (reload progress), `ThrowController.cs` (tells when something is thrown).
 
@@ -1029,3 +1029,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Loot container models (4.12): the coloured placeholders are replaced by real models with moving lids, doors and drawers. The medical bag is now the small medical cabinet and the medical cabinet is the big medical cabinet, with the same loot.
 - **2026-12-24:** Loot containers (4.12): the ammo in a weapon case is a random kind and does not have to fit the weapon.
 - **2026-12-24:** Player model (new section 2.8): a hooded character with animations replaces the capsule, the hoodie colour can be changed, the armbands stay in the player's colour, both hands hold every weapon, and weapons in the hands are about half the size they have on the ground. Not playtested yet.
+- **2026-12-25:** Players scaled up (section 2.8): the model is scaled by 1.5, so the players are about 3 m tall instead of 2 m. The collider is as tall as the model and as wide as before, weapons in the hands are 0.78 times their size on the ground, and bullets fly at about 1.85 m instead of 1.3 m. Not playtested yet.
