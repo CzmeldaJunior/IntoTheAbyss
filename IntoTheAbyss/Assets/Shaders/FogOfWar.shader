@@ -90,7 +90,10 @@ Shader "Hidden/IntoTheAbyss/FogOfWar"
                     wall = lerp(GetWallSight(firstWall, distance), GetWallSight(secondWall, distance), frac(ray));
                 }
 
-                return max(cone, nearCircle) * wall;
+                // Not max(): where both are half faded it leaves a dark notch between the circle and the cone.
+                float shape = 1.0 - (1.0 - cone) * (1.0 - nearCircle);
+
+                return shape * wall;
             }
 
             half4 Frag(Varyings input) : SV_Target

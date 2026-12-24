@@ -757,11 +757,11 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - **Setting:** underground structures, dark, with a fog-of-war shader using vision cones (see 7.1).
 
 ### 7.1 Fog of war [Implemented] (roadmap: February)
-- **Sight:** each player sees in a cone in the direction they face (100 degrees wide, 25 m long, soft edges) and everything within 4 m around them, the same as the pickup radius.
+- **Sight:** each player sees in a cone in the direction they face (45 degrees wide, 20 m long) and everything within 2 m around them. The edges are sharp, with only a thin fade.
 - **Shared:** the players share one screen, so what one of them sees is shown to both.
 - **Walls block sight.** Only objects on the `Wall` layer do. Tables, barrels, boxes, enemies and players do not.
 - **Outside sight** the world stays slightly visible: darkened with a cold tint, everywhere, whether or not the players have been there.
-- **Hidden outside sight:** enemies (with their health bars and bodies, also the dummy targets), loot on the ground (including weapons and attachments) and loot boxes. They appear as soon as a part of them is in sight. A hidden item cannot be highlighted or picked up (see 4.6).
+- **Hidden outside sight:** enemies (with their health bars and bodies, also the dummy targets), loot on the ground (including weapons and attachments) and loot boxes. They appear as soon as a part of them is in sight. A hidden item cannot be highlighted or picked up (see 4.6), so an item 2 to 4 m away can only be picked up while a player looks at it.
 - Everything else outside sight is only darkened, also flying acid, bullet trails, blood and fire.
 - The HUD, inventory and tooltips are never darkened.
 - There is no fog until the first player joins. A dead player no longer sees anything; when nobody is left, everything is dark.
@@ -916,3 +916,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-23:** Spitter scaled up (section 5.4): the prefab is scaled by 1.5, so it is now about 2.6 m high instead of 1.7 m and spits from about 2.2 m.
 - **2026-12-23:** Spitter acid (section 5.4): its own model instead of a ball with a trail. It spins as it flies and sheds droplets. Speed, damage, poison and hit size are unchanged. Not playtested yet.
 - **2026-12-24:** Fog of war (new section 7.1, 4.6, 5.2): players see in a 100 degree cone and 4 m around them, walls block sight, the rest of the world is darkened, and enemies, loot and loot boxes outside sight are hidden. Items that are hidden cannot be picked up. Not playtested yet.
+- **2026-12-24:** Fog of war tuned after the first playtest (section 7.1): cone 100 -> 45 degrees and 25 -> 20 m, circle 4 -> 2 m, sharp edges instead of wide soft ones, and no dark notch where the circle meets the cone.

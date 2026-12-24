@@ -19,8 +19,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   rayCount: 720
-  coneEdgeSoftness: 8
-  coneRangeSoftness: 4
-  nearRangeSoftness: 1
+  coneEdgeSoftness: 1
+  coneRangeSoftness: 0.5
+  nearRangeSoftness: 0.15
   hiddenTint: {r: 0.16, g: 0.18, b: 0.24, a: 1}
   wallDepth: 0.35
