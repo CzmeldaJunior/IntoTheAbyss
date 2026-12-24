@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,16 +8,28 @@ public class LootContainer : MonoBehaviour, IInteractable
 {
     public const int SlotCount = 4;
 
+    // A lid, door or drawer that moves when the container is opened for the first time.
+    [Serializable]
+    private class MovingPart
+    {
+        public Transform part;
+
+        // Both are added to the closed pose, in the part's local space.
+        public Vector3 openRotation;
+        public Vector3 openMove;
+    }
+
     [SerializeField]
     private LootContainerData _data;
 
     [Header("--LOOK--")]
 
-    // Optional. Turned by this much when the container is opened for the first time.
     [SerializeField]
-    private Transform _lid;
+    private MovingPart[] _movingParts = new MovingPart[0];
+
+    // Seconds the parts take to move. The loot window does not wait for them.
     [SerializeField]
-    private Vector3 _openLidRotation = new Vector3(-110f, 0f, 0f);
+    private float _openTime = 0.3f;
 
     // Null = nothing in the slot. An item keeps its slot when others are taken.
     private readonly InventoryItem[] _items = new InventoryItem[SlotCount];
@@ -80,9 +94,12 @@ public class LootContainer : MonoBehaviour, IInteractable
             _items[i] = loot[i];
         }
 
-        if (_lid != null)
+        foreach (MovingPart movingPart in _movingParts)
         {
-            _lid.localRotation *= Quaternion.Euler(_openLidRotation);
+            if (movingPart.part != null)
+            {
+                StartCoroutine(MoveToOpen(movingPart));
+            }
         }
 
         // GDD 5.3: weapon cases are heard by enemies nearby.
@@ -90,6 +107,33 @@ public class LootContainer : MonoBehaviour, IInteractable
         {
             NoiseSystem.EmitSound(transform.position, _data.noiseLoudness);
         }
+    }
+
+    private IEnumerator MoveToOpen(MovingPart movingPart)
+    {
+        Transform part = movingPart.part;
+
+        Vector3 closedPosition = part.localPosition;
+        Vector3 openPosition = closedPosition + part.localRotation * movingPart.openMove;
+        Quaternion closedRotation = part.localRotation;
+
+        float time = 0f;
+
+        while (time < _openTime)
+        {
+            time += Time.deltaTime;
+
+            float progress = Mathf.SmoothStep(0f, 1f, time / _openTime);
+
+            // The angle itself is scaled, so a part always turns the way its hinge allows.
+            part.localPosition = Vector3.Lerp(closedPosition, openPosition, progress);
+            part.localRotation = closedRotation * Quaternion.Euler(movingPart.openRotation * progress);
+
+            yield return null;
+        }
+
+        part.localPosition = openPosition;
+        part.localRotation = closedRotation * Quaternion.Euler(movingPart.openRotation);
     }
 
     public InventoryItem GetItem(int slot)

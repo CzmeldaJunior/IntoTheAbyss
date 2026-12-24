@@ -585,14 +585,14 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 - A few other artifacts give **passive bonuses**. Which ones and what they do is decided later.
 
 ### 4.12 Loot containers [Partial]
-Containers placed in a level hold random loot that players search for. Six types to begin with. Everything below works in the game; the boxes are still simple coloured placeholders. All numbers are starting points to tune in playtests.
+Containers placed in a level hold random loot that players search for. Six types to begin with. Everything below works in the game with its own models; it has not been playtested yet. All numbers are starting points to tune in playtests.
 
 | Container | What is inside | Heard within |
 |---|---|---|
 | Small weapon case | 1 handgun or SMG, 1 stack of light ammo, 35% chance of an attachment | 5 m |
 | Big weapon case | 1 rifle, sniper or shotgun, 1 stack of its ammo, 35% chance of an attachment | 10 m |
-| Medical bag | 1 to 2 kinds of bandages and adrenaline | Silent |
-| Medical cabinet | 2 to 3 kinds of medkits, bandages and adrenaline | Silent |
+| Small medical cabinet | 1 to 2 kinds of bandages and adrenaline | Silent |
+| Big medical cabinet | 2 to 3 kinds of medkits, bandages and adrenaline | Silent |
 | Toolbox | 2 to 3 stacks of mechanical and electronic materials, sometimes gun parts | Silent |
 | Supply box | 2 to 3 stacks of basic materials and ammo, sometimes a throwable | Silent |
 
@@ -635,7 +635,7 @@ Containers placed in a level hold random loot that players search for. Six types
 
 *Medical*
 
-| Item | Medical bag | Medical cabinet | Amount |
+| Item | Small medical cabinet | Big medical cabinet | Amount |
 |---|---|---|---|
 | Bandage | 50% | 30% | 1 to 3 |
 | Sterile bandage | 30% | 25% | 1 to 2 |
@@ -667,8 +667,21 @@ Containers placed in a level hold random loot that players search for. Six types
 - **Not in any container for now:** processor, explosive substance, CPR machine and Balance matrix. Where they are found is decided later.
 
 **Look and placing**
-- Stylized low-poly, worn and industrial. Each type has its own shape and accent colour, so it can be recognised from above. Models are [Planned] and are chosen from concept images first.
-- **Placeholders:** one coloured box with a lid per type in `Assets/Prefabs/LootContainers/`: small weapon case dark green, big weapon case olive, medical bag red, medical cabinet white, toolbox orange, supply box brown. They block bullets, and enemies walk around them. One of each stands in `TestingArea`, left of the spawn.
+- Stylized low-poly. Each type has its own shape and accent colour, so it can be recognised from above.
+
+| Container | Look | Opening | Size (width x depth x height) |
+|---|---|---|---|
+| Small weapon case | Black hard case, orange detail on the handle | Lid folds back; pistol and 2 magazines cut out of grey foam | 1.0 x 0.7 x 0.4 m |
+| Big weapon case | Long black ribbed case, orange latches | Lid folds back; rifle and 3 magazines cut out of grey foam | 1.9 x 0.6 x 0.4 m |
+| Small medical cabinet | White metal cabinet, green cross on top, plain door with a lock | One door | 0.75 x 0.3 x 1.0 m |
+| Big medical cabinet | Tall white cabinet, green cross on top, two glass doors, the left one shattered | Two doors | 1.3 x 0.5 x 2.0 m |
+| Toolbox | Red tool trolley on wheels, black frame and top | Six drawers slide out, the lower ones farther | 1.0 x 0.6 x 1.1 m |
+| Supply box | Dark grey tote, orange latches and corners | Lid folds back | 1.2 x 0.8 x 0.8 m |
+
+- The lid, doors or drawers move in 0.3 s when the container is opened for the first time. The loot window does not wait for them.
+- Open weapon cases are empty, with only the cut-outs. The other containers show 3 items inside. These are decoration: they do not match the rolled loot and do not disappear when it is taken.
+- Containers block bullets, and enemies walk around them. Open lids, doors and drawers do not block anything.
+- Models and materials are in `Assets/Models/LootContainers/`, prefabs in `Assets/Prefabs/LootContainers/`. One of each stands in `TestingArea`, left of the spawn.
 - Containers are solid objects placed by hand in a level. With the fog of war (see 7) they are hidden until a player sees them.
 - The contents, chances, amounts and loudness are in one asset per container type in `Assets/ScriptableObjects/LootContainers/`. The time per slot is in `LootSearch.asset` in the same folder, shared by all containers.
 - Code: `LootContainerData.cs` (settings and rolling the loot), `LootSearchData.cs` (time per slot), `LootContainer.cs` (on the container), `ContainerSearcher.cs` (on the players), `InteractionManager.cs`, `ItemTooltip.cs`, `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `PlayerInput.cs`.
@@ -1000,3 +1013,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Loot containers added as [Planned] (new section 4.12, also 4.3, 5.3, 6.2): small and big weapon case, medical bag, medical cabinet, toolbox and supply box, with search times, noise, loot chances and a loot window in the inventory screen.
 - **2026-12-24:** Loot containers implemented (sections 4.12, 2.5, 4.3, 5.3, 6.2) with placeholder boxes: press to search, random loot, noise from weapon cases and the loot window with take, take all and put back. Six test containers in `TestingArea`. Not playtested yet.
 - **2026-12-24:** Loot containers (section 4.12): they open at once and their slots are searched one by one, 1.5 s each in every container, with a loading circle on the slot. Weapon cases make their noise when first opened. The circle above the player is gone.
+- **2026-12-24:** Loot container models (4.12): the coloured placeholders are replaced by real models with moving lids, doors and drawers. The medical bag is now the small medical cabinet and the medical cabinet is the big medical cabinet, with the same loot.
