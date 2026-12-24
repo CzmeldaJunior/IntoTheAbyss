@@ -77,6 +77,9 @@ public class InteractionManager : MonoBehaviour
         {
             if(item.TryGetComponent<WorldItem>(out var wItem))
             {
+                // GDD 7.1: an item no player can see, for example behind a wall.
+                if (item.TryGetComponent<HiddenInFog>(out var hidden) && hidden.IsHidden) continue;
+
                 float distance = Vector3.Distance(item.transform.position, center);
 
                 if (distance < bestDistance)
