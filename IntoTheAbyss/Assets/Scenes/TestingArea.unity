@@ -9190,7 +9190,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MultiplayerCameraGroupManager
   _targetGroup: {fileID: 1192321536}
   defaultWeight: 1
-  defaultRadius: 10
+  defaultRadius: 8.5
 --- !u!1001 &1196153860
 PrefabInstance:
   m_ObjectHideFlags: 0
