@@ -46,6 +46,14 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     [SerializeField]
     private RarityColors _rarityColors;
 
+    [Header("--SEARCHING (GDD 4.12)--")]
+
+    // Only used in loot containers: a mark on a slot that is not searched yet and the circle on the one being searched.
+    [SerializeField]
+    private GameObject _hiddenMark;
+    [SerializeField]
+    private Image _searchCircle;
+
     // White line under the slot a dragged item would go to.
     [SerializeField]
     private GameObject _dropTargetLine;
@@ -124,6 +132,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         Item = item;
 
+        ShowSearch(false, false, 0f);
+
         itemName = item.itemData.itemName;
 
         quantity = item.amount;
@@ -151,6 +161,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     {
         Item = null;
 
+        ShowSearch(false, false, 0f);
+
         itemName = string.Empty;
 
         quantity = 0;
@@ -176,6 +188,31 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         if (_ammoText != null)
         {
             _ammoText.text = string.Empty;
+        }
+    }
+
+    // GDD 4.12: a container slot with something in it that has not been found yet.
+    public void SetHidden(bool isSearching, float progress)
+    {
+        if (Item != null)
+        {
+            ClearSlot();
+        }
+
+        ShowSearch(!isSearching, isSearching, progress);
+    }
+
+    private void ShowSearch(bool showMark, bool showCircle, float progress)
+    {
+        if (_hiddenMark != null && _hiddenMark.activeSelf != showMark)
+        {
+            _hiddenMark.SetActive(showMark);
+        }
+
+        if (_searchCircle != null)
+        {
+            _searchCircle.enabled = showCircle;
+            _searchCircle.fillAmount = progress;
         }
     }
 

@@ -128,7 +128,6 @@ public class PlayerInput : MonoBehaviour, IDamageable
         }
         else if (context.performed && !menuOpened)
         {
-            _containerSearcher.StopSearch();
             _containerSearcher.Release();
             OpenInventory(null);
         }

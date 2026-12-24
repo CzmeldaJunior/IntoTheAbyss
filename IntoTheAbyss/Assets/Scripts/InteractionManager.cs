@@ -35,11 +35,6 @@ public class InteractionManager : MonoBehaviour
         get { return _targetContainer; }
     }
 
-    public ContainerSearcher Searcher
-    {
-        get { return _containerSearcher; }
-    }
-
     // GDD 4.12: false while the other player is using the highlighted container ("In use").
     public bool CanUseTargetContainer
     {
@@ -65,13 +60,6 @@ public class InteractionManager : MonoBehaviour
     public void TryInteract()
     {
         int amountLeft;
-
-        // GDD 4.12: pressing Interact again stops the search.
-        if (_containerSearcher.IsSearching)
-        {
-            _containerSearcher.StopSearch();
-            return;
-        }
 
         if (_targetContainer != null)
         {

@@ -13,7 +13,6 @@ public class ItemTooltip : MonoBehaviour
         PickUp,
         InventoryFull,
         Search,
-        Stop,
         Open,
         InUse
     }
@@ -244,7 +243,7 @@ public class ItemTooltip : MonoBehaviour
 
     private string GetContainerText()
     {
-        if (_container.IsSearched && _container.Items.Count == 0) return "EMPTY";
+        if (_container.IsSearched && _container.IsEmpty) return "EMPTY";
 
         return "CONTAINER";
     }
@@ -321,7 +320,6 @@ public class ItemTooltip : MonoBehaviour
         if (_container != null)
         {
             if (!_interactionManager.CanUseTargetContainer) return Prompt.InUse;
-            if (_interactionManager.Searcher.IsSearching) return Prompt.Stop;
             if (_container.IsSearched) return Prompt.Open;
 
             return Prompt.Search;
@@ -340,7 +338,6 @@ public class ItemTooltip : MonoBehaviour
         string key = "[" + KeyNames.Get(_input, "Gameplay/Interact") + "] ";
 
         if (prompt == Prompt.Search) return key + "Search";
-        if (prompt == Prompt.Stop) return key + "Stop";
         if (prompt == Prompt.Open) return key + "Open";
 
         return key + "Pick up";

@@ -587,32 +587,36 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 ### 4.12 Loot containers [Partial]
 Containers placed in a level hold random loot that players search for. Six types to begin with. Everything below works in the game; the boxes are still simple coloured placeholders. All numbers are starting points to tune in playtests.
 
-| Container | What is inside | Search time | Heard within |
-|---|---|---|---|
-| Small weapon case | 1 handgun or SMG, 1 stack of light ammo, 35% chance of an attachment | 3 s | 5 m |
-| Big weapon case | 1 rifle, sniper or shotgun, 1 stack of its ammo, 35% chance of an attachment | 4 s | 10 m |
-| Medical bag | 1 to 2 kinds of bandages and adrenaline | 1.5 s | Silent |
-| Medical cabinet | 2 to 3 kinds of medkits, bandages and adrenaline | 2.5 s | Silent |
-| Toolbox | 2 to 3 stacks of mechanical and electronic materials, sometimes gun parts | 2 s | Silent |
-| Supply box | 2 to 3 stacks of basic materials and ammo, sometimes a throwable | 1.5 s | Silent |
+| Container | What is inside | Heard within |
+|---|---|---|
+| Small weapon case | 1 handgun or SMG, 1 stack of light ammo, 35% chance of an attachment | 5 m |
+| Big weapon case | 1 rifle, sniper or shotgun, 1 stack of its ammo, 35% chance of an attachment | 10 m |
+| Medical bag | 1 to 2 kinds of bandages and adrenaline | Silent |
+| Medical cabinet | 2 to 3 kinds of medkits, bandages and adrenaline | Silent |
+| Toolbox | 2 to 3 stacks of mechanical and electronic materials, sometimes gun parts | Silent |
+| Supply box | 2 to 3 stacks of basic materials and ammo, sometimes a throwable | Silent |
 
 **Searching**
-- The closest container in interact range is highlighted like an item (see 4.6). If an item is closer, the item is highlighted instead. The tooltip (6.5) shows the container's name and what Interact does: `[E] Search`, `[E] Stop` or `[E] Open`.
-- **Press Interact** once to start searching (no holding). A progress circle fills, like the one for reloading. The player cannot shoot while searching.
-- Pressing Interact again, moving or taking damage (except poison, as in 4.5) stops the search. The progress is kept, so the next search continues from there. A player who presses Interact while walking has 0.3 s to stop. Opening the inventory also stops the search.
-- Throwing and using consumables do not work while searching either. Starting a search cancels aiming a throwable.
-- When a weapon case has been searched it makes **one noise** at the case (see 5.3): loudness 0.125 for the small case and 0.25 for the big case, which is 5 m and 10 m for enemies with a hearing range of 40 m. The other containers are silent.
+- The closest container in interact range is highlighted like an item (see 4.6). If an item is closer, the item is highlighted instead. The tooltip (6.5) shows the container's name and what Interact does: `[E] Search`, or `[E] Open` once everything in it has been found.
+- **Press Interact** and the loot window opens at once. Opening it cancels aiming a throwable.
+- The slots are then searched **one by one**, from left to right. Every slot takes **1.5 s**, the same in all containers. Only slots with an item in them take time.
+- The slot being searched shows a **loading circle** that fills up. Then the item takes its place. Slots that are still waiting show a dim `?`. A slot without an item looks empty.
+- A revealed item stays visible for both players, also after the container is closed and opened again.
+- Revealed items can be taken while the search goes on.
+- Closing the window stops the search. Next time it goes on with the slot that was not finished, from the start of that slot.
+- A weapon case makes **one noise** when it is opened for the first time (see 5.3): loudness 0.125 for the small case and 0.25 for the big case, which is 5 m and 10 m for enemies with a hearing range of 40 m. The other containers are silent.
 - The contents are rolled once per container and do not change when it is closed and opened again.
 
 **Loot window**
-- When the search finishes, the player's inventory screen opens (see 6.2) with an extra **container row** above the weapon lines: the container's name and **4 slots** with icon, amount and rarity corner.
+- The player's inventory screen opens (see 6.2) with an extra **container row** above the weapon lines: the container's name and **4 slots** with icon, amount and rarity corner.
 - **Take one:** click a slot, or press South (A / Cross) on a gamepad, and the item goes to the first free place. With a mouse it can also be dragged to a chosen slot.
-- **Take all:** R / West (X / Square). What does not fit stays in the container.
-- **Put back:** the player's own items can be moved into the container, also to make room in a full backpack. On an occupied slot the two items swap. An attachment fitted to a weapon has to go to the backpack first. A weapon keeps its rounds, durability and attachments.
+- **Take all:** R / West (X / Square). Only revealed items are taken, and what does not fit stays in the container.
+- **Put back:** the player's own items can be moved into the container, also to make room in a full backpack. On an occupied slot the two items swap. A slot that is not searched yet cannot be used. An attachment fitted to a weapon has to go to the backpack first. A weapon keeps its rounds, durability and attachments.
 - **Closing:** ToggleInventory (Tab / D-pad down) closes it. Taking damage (except poison) closes it too.
 - The player cannot move or shoot while the window is open, as in the normal inventory.
-- A searched container opens at once, without searching again, and shows what is left. It stays visibly open. An empty one can still be opened to put items in; its tooltip says `EMPTY`.
-- **Two players:** only one player can search or use a container at a time. The other player's tooltip says `In use`. The other player can keep playing.
+- Taking an item does not move the others to different slots.
+- An opened container stays visibly open. An empty one can still be opened to put items in; its tooltip says `EMPTY`.
+- **Two players:** only one player can have a container open at a time. The other player's tooltip says `In use`. The other player can keep playing.
 
 **Contents**
 - No item is rolled twice in one container.
@@ -666,8 +670,8 @@ Containers placed in a level hold random loot that players search for. Six types
 - Stylized low-poly, worn and industrial. Each type has its own shape and accent colour, so it can be recognised from above. Models are [Planned] and are chosen from concept images first.
 - **Placeholders:** one coloured box with a lid per type in `Assets/Prefabs/LootContainers/`: small weapon case dark green, big weapon case olive, medical bag red, medical cabinet white, toolbox orange, supply box brown. They block bullets, and enemies walk around them. One of each stands in `TestingArea`, left of the spawn.
 - Containers are solid objects placed by hand in a level. With the fog of war (see 7) they are hidden until a player sees them.
-- The contents, chances, amounts, search time and loudness are in one asset per container type in `Assets/ScriptableObjects/LootContainers/`.
-- Code: `LootContainerData.cs` (settings and rolling the loot), `LootContainer.cs` (on the container), `ContainerSearcher.cs` and `ContainerSearchIndicator.cs` (on the players), `InteractionManager.cs`, `ItemTooltip.cs`, `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `PlayerInput.cs`, `WeaponInput.cs`, `QuickUseInput.cs`.
+- The contents, chances, amounts and loudness are in one asset per container type in `Assets/ScriptableObjects/LootContainers/`. The time per slot is in `LootSearch.asset` in the same folder, shared by all containers.
+- Code: `LootContainerData.cs` (settings and rolling the loot), `LootSearchData.cs` (time per slot), `LootContainer.cs` (on the container), `ContainerSearcher.cs` (on the players), `InteractionManager.cs`, `ItemTooltip.cs`, `InventoryManager.cs`, `InventoryUI.cs`, `InventoryUISlot.cs`, `PlayerInput.cs`.
 
 ---
 
@@ -702,7 +706,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - Gunshots emit a noise at the shooter's position. A suppressor lowers its loudness by 20%, 35% or 50% (see 3.7). Each weapon has its own base loudness (`noiseLoudness` in `WeaponData`): 1 for all weapons except the AS Val, which has 0.5 because of its built-in suppressor (see 3.4).
 - Every enemy within its hearing range that is not already chasing goes to investigate.
 - **Explosions:** [Implemented]. Every noise has a loudness; an enemy hears it within `investigateRange x loudness`. Gunshots have loudness 1 without a suppressor (AS Val 0.5), the frag grenade 2, the molotov breaking 1 (see 4.7).
-- **Weapon cases:** [Implemented]. A weapon case makes a quiet noise when it has been searched (loudness 0.125 small, 0.25 big, see 4.12).
+- **Weapon cases:** [Implemented]. A weapon case makes a quiet noise when it is opened for the first time (loudness 0.125 small, 0.25 big, see 4.12).
 - Code: `NoiseSystem.cs`.
 
 ### 5.4 Runner, Spitter, Screamer, Brute and Bloater [Implemented]
@@ -995,3 +999,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Bandage and sterile bandage added (sections 4.2, 4.5, 4.9): items, models, pickups, icons and healing over time. Damage does not stop healing that has started, a second bandage replaces the running one. Test pickups in `TestingArea`. Not playtested yet. Code: `ConsumableData.cs`, `ConsumableUser.cs`.
 - **2026-12-24:** Loot containers added as [Planned] (new section 4.12, also 4.3, 5.3, 6.2): small and big weapon case, medical bag, medical cabinet, toolbox and supply box, with search times, noise, loot chances and a loot window in the inventory screen.
 - **2026-12-24:** Loot containers implemented (sections 4.12, 2.5, 4.3, 5.3, 6.2) with placeholder boxes: press to search, random loot, noise from weapon cases and the loot window with take, take all and put back. Six test containers in `TestingArea`. Not playtested yet.
+- **2026-12-24:** Loot containers (section 4.12): they open at once and their slots are searched one by one, 1.5 s each in every container, with a loading circle on the slot. Weapon cases make their noise when first opened. The circle above the player is gone.

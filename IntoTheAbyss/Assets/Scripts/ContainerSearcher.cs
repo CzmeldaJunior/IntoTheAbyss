@@ -1,39 +1,47 @@
 using System;
 using UnityEngine;
 
-// GDD 4.12: lets one player search loot containers and opens the loot window.
-// Pressing Interact again, moving or taking damage (except poison) stops the search.
+// GDD 4.12: opens loot containers for one player and reveals their slots one by one while the loot window is open.
+// Taking damage (except poison) closes the window.
 public class ContainerSearcher : MonoBehaviour
 {
     [SerializeField]
     private PlayerInput _player;
     [SerializeField]
-    private ConsumableUser _consumableUser;
-    [SerializeField]
     private ThrowController _throwController;
-
-    // A player who presses Interact while walking has this long to stop.
     [SerializeField]
-    private float _stopTime = 0.3f;
-    // Moving farther than this from the starting place stops the search.
-    [SerializeField]
-    private float _maxMove = 0.2f;
+    private LootSearchData _searchData;
 
-    // 0..1 while searching, 1 when finished or stopped (same idea as ConsumableUser.OnUseProgress).
-    public event Action<float> OnSearchProgress;
+    public event Action OnSlotRevealed;
 
-    // The container being searched or open in the loot window, or null.
+    // The container open in the loot window, or null.
     private LootContainer _container;
 
-    private bool _isSearching;
     private bool _isOpen;
 
-    private Vector3 _startPosition;
-    private float _startTime;
+    // Seconds spent on the slot that is being searched now.
+    private float _slotTime;
 
-    public bool IsSearching
+    // The slot that is being searched now, -1 for none.
+    public int SearchedSlot
     {
-        get { return _isSearching; }
+        get
+        {
+            if (!_isOpen) return -1;
+
+            return _container.GetNextHiddenSlot();
+        }
+    }
+
+    // 0..1 for the slot that is being searched now.
+    public float SearchProgress
+    {
+        get
+        {
+            if (_searchData.slotSearchTime <= 0f) return 1f;
+
+            return Mathf.Clamp01(_slotTime / _searchData.slotSearchTime);
+        }
     }
 
     private void OnEnable()
@@ -45,41 +53,26 @@ public class ContainerSearcher : MonoBehaviour
     {
         _player.OnDamaged -= HandleDamage;
 
-        StopSearch();
         Release();
     }
 
     public void Interact(LootContainer container)
     {
         if (_container != null) return;
-        if (_consumableUser.IsUsing) return;
         if (!container.TryStartUse(this)) return;
 
         _throwController.CancelAim();
 
-        // An already searched container opens in the next Update, not in the middle of the button press,
+        // The window opens in the next Update, not in the middle of the button press,
         // because the same button is also used in the inventory.
         _container = container;
-        _isSearching = !container.IsSearched;
-
-        _startPosition = transform.position;
-        _startTime = Time.time;
     }
 
-    public void StopSearch()
-    {
-        if (!_isSearching) return;
-
-        _isSearching = false;
-        Release();
-
-        OnSearchProgress?.Invoke(1f);
-    }
-
-    // Called when the loot window closes.
+    // Called when the loot window closes. A slot that was not finished starts over next time.
     public void Release()
     {
         _isOpen = false;
+        _slotTime = 0f;
 
         if (_container == null) return;
 
@@ -89,41 +82,33 @@ public class ContainerSearcher : MonoBehaviour
 
     private void Update()
     {
-        if (_container == null || _isOpen) return;
+        if (_container == null) return;
 
-        if (_isSearching)
+        if (!_isOpen)
         {
-            if (HasMoved())
-            {
-                StopSearch();
-                return;
-            }
-
-            float progress = _container.AddSearchTime(Time.deltaTime);
-
-            OnSearchProgress?.Invoke(progress);
-
-            if (progress < 1f) return;
-
-            _isSearching = false;
+            _isOpen = true;
+            _container.Open();
+            _player.OpenLootWindow(_container);
+            return;
         }
 
-        _isOpen = true;
-        _player.OpenLootWindow(_container);
+        SearchSlots();
     }
 
-    private bool HasMoved()
+    private void SearchSlots()
     {
-        if (Time.time - _startTime < _stopTime)
-        {
-            _startPosition = transform.position;
-            return false;
-        }
+        int slot = _container.GetNextHiddenSlot();
 
-        Vector3 move = transform.position - _startPosition;
-        move.y = 0f;
+        if (slot < 0) return;
 
-        return move.magnitude > _maxMove;
+        _slotTime += Time.deltaTime;
+
+        if (_slotTime < _searchData.slotSearchTime) return;
+
+        _slotTime = 0f;
+        _container.Reveal(slot);
+
+        OnSlotRevealed?.Invoke();
     }
 
     private void HandleDamage()
@@ -131,9 +116,6 @@ public class ContainerSearcher : MonoBehaviour
         if (_isOpen)
         {
             _player.CloseInventory();
-            return;
         }
-
-        StopSearch();
     }
 }

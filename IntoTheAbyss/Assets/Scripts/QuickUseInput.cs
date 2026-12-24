@@ -11,8 +11,6 @@ public class QuickUseInput : MonoBehaviour
     private ConsumableUser _consumableUser;
     [SerializeField]
     private ThrowController _throwController;
-    [SerializeField]
-    private ContainerSearcher _containerSearcher;
 
     public void OnSwapThrowable(InputAction.CallbackContext context)
     {
@@ -38,9 +36,6 @@ public class QuickUseInput : MonoBehaviour
             // GDD 4.5: no using while aiming a throwable.
             if (_throwController != null && _throwController.IsAiming) return;
 
-            // GDD 4.12: or while searching a container.
-            if (IsSearching()) return;
-
             _consumableUser.TryUse();
         }
     }
@@ -51,16 +46,7 @@ public class QuickUseInput : MonoBehaviour
         // Press to start aiming, press again to cancel. Fire throws (WeaponInput).
         if (context.performed)
         {
-            if (IsSearching()) return;
-
             _throwController.ToggleAim();
         }
-    }
-
-    private bool IsSearching()
-    {
-        if (_containerSearcher == null) return false;
-
-        return _containerSearcher.IsSearching;
     }
 }

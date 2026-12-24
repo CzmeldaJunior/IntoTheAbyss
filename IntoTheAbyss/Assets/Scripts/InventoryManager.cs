@@ -173,12 +173,6 @@ public class InventoryManager : MonoBehaviour
         {
             return weaponSlots;
         }
-        else if (type == InventorySlotType.Container)
-        {
-            if (OpenContainer == null) return null;
-
-            return OpenContainer.Items;
-        }
         else
         {
             return inventory;
@@ -197,40 +191,67 @@ public class InventoryManager : MonoBehaviour
 
     public void TryMoveItem(InventorySlotType fromType, int fromIndex, InventorySlotType toType, int toIndex)
     {
-        List<InventoryItem> fromList = GetList(fromType);
-        List<InventoryItem> toList = GetList(toType);
+        if (!IsSlotUsable(fromType, fromIndex) || !IsSlotUsable(toType, toIndex)) return;
 
-        if (fromList == null || toList == null) return;
-        if (fromIndex >= fromList.Count) return;
+        InventoryItem fromItem = GetSlotItem(fromType, fromIndex);
+        InventoryItem toItem = GetSlotItem(toType, toIndex);
 
-        InventoryItem fromItem = fromList[fromIndex];
-
-        InventoryItem toItem;
-
-        if (toIndex < toList.Count)
-        {
-            toItem = toList[toIndex];
-        }
-        else
-        {
-            toItem = null;
-        }
+        if (fromItem == null) return;
 
         if (!CanPlaceInSlot(fromItem, toType)) return;
         if (!CanPlaceInSlot(toItem, fromType)) return;
 
-        if (toItem == null)
+        SetSlotItem(fromType, fromIndex, toItem);
+        SetSlotItem(toType, toIndex, fromItem);
+
+        OnInventoryChange?.Invoke();
+    }
+
+    // GDD 4.12: a container slot cannot be used until it has been searched.
+    private bool IsSlotUsable(InventorySlotType type, int index)
+    {
+        if (type != InventorySlotType.Container) return true;
+
+        return OpenContainer != null && !OpenContainer.IsHidden(index);
+    }
+
+    // Null when the slot is empty or not searched yet.
+    private InventoryItem GetSlotItem(InventorySlotType type, int index)
+    {
+        if (!IsSlotUsable(type, index)) return null;
+
+        if (type == InventorySlotType.Container) return OpenContainer.GetItem(index);
+
+        List<InventoryItem> list = GetList(type);
+
+        if (index >= list.Count) return null;
+
+        return list[index];
+    }
+
+    // Null empties the slot. The backpack and the weapons have no gaps, so there the next items move up.
+    private void SetSlotItem(InventorySlotType type, int index, InventoryItem item)
+    {
+        if (type == InventorySlotType.Container)
         {
-           fromList.RemoveAt(fromIndex);
-            toList.Add(fromItem);
+            OpenContainer.SetItem(index, item);
+            return;
+        }
+
+        List<InventoryItem> list = GetList(type);
+
+        if (item == null)
+        {
+            list.RemoveAt(index);
+        }
+        else if (index < list.Count)
+        {
+            list[index] = item;
         }
         else
         {
-           fromList[fromIndex] = toItem;
-            toList[toIndex] = fromItem;
+            list.Add(item);
         }
-
-        OnInventoryChange?.Invoke();
     }
 
     // Moves between any two slots of the inventory screen.
@@ -449,9 +470,10 @@ public class InventoryManager : MonoBehaviour
     // Returns true if the whole item was taken.
     public bool TakeFromContainer(int index)
     {
-        if (OpenContainer == null || index >= OpenContainer.Items.Count) return false;
+        InventoryItem item = GetSlotItem(InventorySlotType.Container, index);
 
-        InventoryItem item = OpenContainer.Items[index];
+        if (item == null) return false;
+
         bool isTaken;
 
         if (item.itemData is WeaponData)
@@ -465,7 +487,7 @@ public class InventoryManager : MonoBehaviour
 
         if (isTaken)
         {
-            OpenContainer.Items.RemoveAt(index);
+            OpenContainer.SetItem(index, null);
         }
 
         OnInventoryChange?.Invoke();
@@ -473,21 +495,16 @@ public class InventoryManager : MonoBehaviour
         return isTaken;
     }
 
+    // Only what has already been revealed.
     public void TakeAllFromContainer()
     {
         if (OpenContainer == null) return;
 
         CancelPick();
 
-        int index = 0;
-
-        while (index < OpenContainer.Items.Count)
+        for (int i = 0; i < LootContainer.SlotCount; i++)
         {
-            // A taken item is removed, so the next one is at the same index.
-            if (!TakeFromContainer(index))
-            {
-                index++;
-            }
+            TakeFromContainer(i);
         }
     }
 

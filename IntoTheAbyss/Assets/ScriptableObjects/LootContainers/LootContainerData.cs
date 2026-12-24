@@ -24,10 +24,7 @@ public class LootContainerData : ScriptableObject
 {
     public string containerName;
 
-    [Min(0f)]
-    public float searchTime = 1.5f;
-
-    // GDD 5.3: loudness of the noise when the search finishes, 1 = gunshot. 0 = silent.
+    // GDD 5.3: loudness of the noise when it is opened for the first time, 1 = gunshot. 0 = silent.
     [Min(0f)]
     public float noiseLoudness;
 

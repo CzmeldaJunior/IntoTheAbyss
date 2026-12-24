@@ -17,6 +17,8 @@ public class InventoryUI : MonoBehaviour
     private WeaponController _weaponController;
     [SerializeField]
     private PlayerInput _player;
+    [SerializeField]
+    private ContainerSearcher _containerSearcher;
 
     // Only to read the player's own key bindings.
     [SerializeField]
@@ -130,6 +132,7 @@ public class InventoryUI : MonoBehaviour
     {
         _inventoryManager.OnInventoryChange += SetDirty;
         _player.OnHealthChanged += SetDirty;
+        _containerSearcher.OnSlotRevealed += SetDirty;
 
         ShowContainerRow();
         UpdateKeys();
@@ -141,6 +144,7 @@ public class InventoryUI : MonoBehaviour
     {
         _inventoryManager.OnInventoryChange -= SetDirty;
         _player.OnHealthChanged -= SetDirty;
+        _containerSearcher.OnSlotRevealed -= SetDirty;
 
         _inventoryManager.CancelPick();
     }
@@ -152,9 +156,12 @@ public class InventoryUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!_isDirty) return;
+        if (_isDirty)
+        {
+            UpdateUI();
+        }
 
-        UpdateUI();
+        UpdateHiddenSlots();
     }
 
     private void InitializateSlots()
@@ -218,13 +225,31 @@ public class InventoryUI : MonoBehaviour
 
         for (int i = 0; i < _containerUIslots.Count; i++)
         {
-            if (container != null && i < container.Items.Count)
+            if (container != null && !container.IsHidden(i))
             {
-                _containerUIslots[i].SetSlot(container.Items[i]);
+                _containerUIslots[i].SetSlot(container.GetItem(i));
             }
             else
             {
                 _containerUIslots[i].ClearSlot();
+            }
+        }
+
+        UpdateHiddenSlots();
+    }
+
+    // GDD 4.12: the circle fills on the slot that is being searched, the ones after it only have a mark.
+    private void UpdateHiddenSlots()
+    {
+        LootContainer container = _inventoryManager.OpenContainer;
+
+        if (container == null) return;
+
+        for (int i = 0; i < _containerUIslots.Count; i++)
+        {
+            if (container.IsHidden(i))
+            {
+                _containerUIslots[i].SetHidden(i == _containerSearcher.SearchedSlot, _containerSearcher.SearchProgress);
             }
         }
     }
