@@ -35,8 +35,12 @@ _Last updated: 2026-12-25. First version written from the code at commit `cc542a
 - When one player extracts, a countdown starts for the second player.
 
 ### 1.2 Loot and death [Planned]
-- After a successful extraction, players keep all loot from the run and can transfer it into their persistent stash.
-- On death, a player loses what they brought into the run.
+- After a successful extraction, a player returns to the stash still carrying everything from the run and can store it there with one button (see 6.7).
+- Jammed weapons are cleared on extraction (see 3.8).
+- On death, a player loses everything they carried: what they brought and what they found. A partner who extracts keeps their own things.
+- Quitting during a run counts as dying.
+- Everything left in the stash is always safe.
+- **Until extraction exists**, a run uses a copy of the loadout: dying costs nothing, and loot from the run is not kept.
 
 ---
 
@@ -48,7 +52,7 @@ _Last updated: 2026-12-25. First version written from the code at commit `cc542a
   - Press **Space** on the keyboard to join with keyboard + mouse (one keyboard player max).
   - Press the **South button** (A / Cross) on a gamepad to join with that gamepad.
 - One player can play alone. Nobody can join once the run has started.
-- In the level, everyone who joined spawns at the scene's spawn points with their character's look and their own device. Player 1 uses the `Player1` prefab, player 2 uses `Player2`.
+- In the level, everyone who joined spawns at the scene's spawn points with their character's look, their loadout (see 6.7) and their own device. Player 1 uses the `Player1` prefab, player 2 uses `Player2`.
 - **For testing:** when a level is opened directly in Unity, players join in it with Space / South button as above, with the default look.
 - Code: `CharacterMenu.cs` (joining), `GameSession.cs` and `SessionPlayer.cs` (who plays, carried between scenes), `InputManager.cs` (spawning).
 
@@ -361,7 +365,7 @@ Notes: the Laser numbers are a suggestion. Range, noise and move speed are the w
 **On the weapon:** each weapon prefab has a `WeaponAttachmentView` with mount points (children of `AttachmentMounts`: position, angle and size of the attachment) and the original parts each one hides. The models to show, their mount, the point that touches the weapon and their roll (180 for the Flashlights, whose clamp is on top) are in `fittedParts` of each `AttachmentData`; the laser length is `laserLength`, the flashlight's cone is `flashlightConeAngle`. The shotgun Hybrid is shown as two models (tube and shell holder, `Assets/Models/Attachments/Magazines/Fitted/`). The laser line is `LaserSight` on each player prefab. Code: `WeaponAttachmentView.cs`, `LaserSight.cs`, `Weapon.cs` (`TryGetLaserLine`, `FlashlightConeAngle`), `PlayerVision.cs` (cone of the player).
 
 ### 3.8 Weapon durability [Partial]
-- **Status:** everything except repairs is [Implemented]. Repairs are [Planned], they need the stash.
+- **Status:** everything except repairs is [Implemented]. Repairs are [Planned], as a later step of the stash (see 6.7).
 - Only **weapons** have durability. Attachments, backpacks and other items do not.
 - Durability goes from **100** (new) to **0**. It stays with the weapon when it is picked up, switched or moved to the backpack.
 - **Wear:** every shot has a **25% chance** to take 1 durability point (about 400 shots from 100 to 0). A shotgun shot counts as one shot, not one per pellet.
@@ -372,8 +376,9 @@ Notes: the Laser numbers are a suggestion. Range, noise and move speed are the w
   - The reload action then **only clears the jam**. It adds no ammo; to reload, the player presses Reload again.
   - Clearing takes as long as the weapon's reload (with attachment bonuses). It works with a full magazine and without spare ammo.
   - Switching to the other weapon stops the clearing. The weapon stays jammed.
+  - A weapon in the **stash** is never jammed. A jam is cleared when the weapon goes into the stash, and also on extraction.
 - **At 0:** the weapon **stops working** until it is repaired: it cannot fire or reload.
-- **Repairs** [Planned] only happen in the **stash** between runs, never during a run. The cost depends on the weapon's rarity (see 4.9) and how much durability is missing, paid in materials (see 4.4). Exact costs are decided later. Until the stash exists, a broken weapon stays broken.
+- **Repairs** [Planned] only happen in the **stash** between runs, never during a run. The cost depends on the weapon's rarity (see 4.9) and how much durability is missing, paid in materials (see 4.4). Exact costs are decided later. Until repairs exist, a broken weapon stays broken.
 - **Found weapons** spawn with a random durability from 30 to 100.
 - **On screen:**
   - **Around the character:** the reload circle arrow with a crossed-out round inside. Full and red while the weapon in hand is jammed, white and filling while the jam is being cleared. Hidden while a consumable is being used.
@@ -446,6 +451,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 - Each player has their own inventory. Each player's inventory screen is controlled only by that player's own devices (the prefab's PlayerInput is linked to its own UI input module).
 - Items can be moved/swapped between slots in the inventory screen (mouse drag or gamepad pick-and-place). An item moved to an empty slot goes to the first free slot of that list.
 - Attachments are fitted to weapons here too (see 3.7).
+- What a player carries at the start of a run is their **loadout**, prepared in the stash (see 6.7).
 - The HUD shows the selected quick-use items (see 4.8 and 6.1). How the inventory looks: see 6.2.
 - If the backpack is full, the leftover amount stays on the ground.
 - Using a consumable or throwable takes it from the **smallest stack first**.
@@ -911,7 +917,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - **Name:** 1 to 12 characters: letters including Czech ones, digits, spaces and hyphens. Two characters cannot have the same name (upper and lower case do not matter). A keyboard player types it, a gamepad player picks letters on the screen.
 - **Look:** hoodie and trousers have any colour from a **colour wheel** with a brightness bar under it. The darkest 20% of the brightness is not available, so the camo stays visible. Skin has 5 tones. The armbands stay amber and teal (see 2.8).
 - **Saving:** up to 8 characters on one computer. Each is one JSON file in `Characters` in the game's save folder (`Application.persistentDataPath`, on Windows `AppData/LocalLow/<company>/<game>`), with a version, a permanent ID, the name, the colours and the last use. A file that cannot be read is skipped, never deleted.
-- **Stash [Planned]:** each character will have its own stash, saved in the same file. It belongs to the ID, so renaming keeps it, and deleting the character deletes it too.
+- **Stash:** each character has its own stash and loadout, saved in the same file (see 6.7). Characters saved before the stash existed start with an empty one. It belongs to the ID, so renaming keeps it, and deleting the character deletes it too.
 
 | Action | Keyboard + mouse | Gamepad |
 |---|---|---|
@@ -927,17 +933,41 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - Data: `Assets/ScriptableObjects/Player/CharacterOptions.asset` (`CharacterOptionsData`): limits, skin tones, speeds and times.
 - Code: `CharacterMenu.cs` (joining, countdown), `CharacterMenuSlot.cs` (one player's half), `CharacterMenuInput.cs` (buttons), `CharacterMenuRow.cs`, `ColorWheel.cs`, `LetterGrid.cs`, `CharacterData.cs` and `CharacterStorage.cs` (saved characters), `GameSession.cs`, `PlayerAppearance.cs`.
 
-### 6.7 Stash screen [Partial] (roadmap: March)
-- Comes after the character creator (`Stash.unity`). The game starts from here.
-- **Now:** a placeholder with the players' names, **Start** (loads the test level `TestingArea`) and **Back** (to the character creator, where players join again). Either player can press them.
-- **Missing:** the stash itself (items, repairs, calibration, crafting; see 1.2, 3.8, 3.9, 4.4).
-- Code: `StashMenu.cs`.
+### 6.7 Stash [Partial] (roadmap: March)
+- Comes after the character creator (`Stash.unity`). Each player has their own half of the screen, player 1 left and player 2 right. Both halves work at the same time and each listens only to its own player's device. The run starts from here.
+- **Stash:** 60 slots for each character, with the normal stack sizes (see 4.2). Materials take slots too. Everything in it is safe.
+- **Loadout:** what the character takes into the run: 2 weapons and 12 backpack slots, the same as in the level (see 4.3).
+- **Moving items:** one press moves an item between the stash and the loadout. A weapon goes to a free weapon slot first. Items can also be put into a chosen slot, attachments are fitted to and removed from the weapons of the loadout (see 3.7), and equal items join into one stack. Store all puts the whole loadout into the stash. What does not fit stays where it was.
+- **Filters:** All, Weapons, Ammo, Medical, Gear (throwables and attachments), Materials.
+- **Giving:** moves the selected item, from the stash or the loadout, into the partner's **stash**. If it is full, the item stays with the giver. A fitted attachment goes only together with its weapon.
+- **Jams:** a weapon in the stash is never jammed (see 3.8).
+- **Starting:** when everyone who joined is ready, a 3 s countdown leads to the `Game` scene (see section 7). A ready player cannot move items; Back takes Ready away and stops the countdown. Each player spawns with their loadout. Until extraction exists, this is a copy (see 1.2).
+- **Saving:** every change is saved at once in the character's file, with the rounds, durability and attachments of weapons. Items are saved by their `itemId`. An `itemId` must never change, or saved items get lost. A saved item the game does not know is kept in the file but not shown.
+
+| Action | Keyboard + mouse | Gamepad |
+|---|---|---|
+| Select a slot | Mouse, WASD or arrows | Left stick or D-pad |
+| Move to the other side | Left mouse | South (A / Cross) |
+| Put into a chosen slot | Drag with the mouse | Right stick press picks up, again (or South) places |
+| Store all | R | West (X / Square) |
+| Give to the partner | G | North (Y / Triangle) |
+| Change the filter | Click it | LT / RT |
+| Scroll the stash | Mouse wheel | Follows the selected slot |
+| Ready | Hold Space | Hold Start |
+| Back (cancels Ready or a picked up item, else to the character creator) | Esc | East (B / Circle) |
+
+- **Missing [Planned]:** extraction back into the stash (1.1, 1.2), a **Workshop** tab with repairs (3.8), calibration (3.9) and crafting (4.4), and a **free loadout** for a player who has no weapons.
+- **After adding a new item:** run **Tools > Into the Abyss > Update Item Database** in Unity. It gives the item an `itemId` and adds it to the list of all items.
+- **For testing:** new stashes are empty. **Tools > Into the Abyss > Fill Empty Stashes (Test)** gives items to every saved character who has none.
+- Data: `Assets/ScriptableObjects/Items/ItemDatabase.asset`.
+- Code: `StashMenu.cs` (countdown, giving, saving), `StashUI.cs` (one player's half), `StashInput.cs` (buttons), `StashFilterTab.cs`, `SavedItem.cs`, `ItemDatabase.cs`, `IInventoryScreen.cs`, `InventoryManager.cs`, `InventoryUISlot.cs`, `CharacterData.cs`, `CharacterStorage.cs`, `InputManager.cs` (loadout in the level), `Editor/ItemDatabaseTools.cs` (Unity menu).
 
 ---
 
 ## 7. World and levels [Partial]
-- `TestingArea` scene is the current playground (NavMesh baked for enemies).
-- Build settings: `MainMenu` (opens first, see 6.4), `CharacterCreator` (6.6), `Stash` (6.7) and `TestingArea`. `SampleScene` is in the list but disabled.
+- `Game` scene is the future game level, where a run starts after the stash (see 6.7). For now it is an empty walled room of 40 x 40 m with the spawn points, camera, fog of war and a baked NavMesh, without loot or enemies.
+- `TestingArea` scene is the current playground (NavMesh baked for enemies). It is no longer reached from the menu; open it directly in Unity.
+- Build settings: `MainMenu` (opens first, see 6.4), `CharacterCreator` (6.6), `Stash` (6.7), `Game` and `TestingArea`. `SampleScene` is in the list but disabled.
 - `PhotoRoom` is a scene for rendering item icons and model previews; it is not part of the game.
 - No real levels, level progression or win condition yet.
 - **Setting:** underground structures, dark, with a fog-of-war shader using vision cones (see 7.1).
@@ -1116,3 +1146,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-25:** Muzzle flash (sections 3.1, 3.7): every shot shows a low-poly flash with a short light, a different one for each ammo type, and smaller with a suppressor. Code: `MuzzleFlash.cs`, `Weapon.cs`, `WeaponData.cs`. Not playtested yet.
 - **2026-12-25:** Character creator (new section 6.6; 2.1, 2.8, 6.4): after Start each player creates, names and saves characters, with a colour wheel for the hoodie and trousers and 5 skin tones. Players join there instead of in the level. Ready leads to the stash, for now a placeholder screen that starts the run (new section 6.7). Not playtested yet.
 - **2026-12-25:** Fix (section 4.6): the outline of items on the ground works again when the level is loaded through the menu, character creator and stash. All pickup models now have Read/Write on. Cloth uses its own copy of the model (`Assets/Models/Cloth/`), because the KayKit folder is not ours to change. Not playtested yet.
+- **2026-12-25:** Stash, first step (sections 6.7, 1.2, 2.1, 3.8, 4.3, 6.6, 7): each character has a saved stash of 60 slots and a loadout, with moving, filters, store all, giving items to the partner and Ready with a countdown. Weapons in the stash are never jammed. The run starts in the new `Game` scene with the loadout, for now a copy. Rules for extraction, death and quitting are written down as [Planned]. Every item has an `itemId`. Not playtested yet.
