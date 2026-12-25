@@ -942,7 +942,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - **Giving:** moves the selected item, from the stash or the loadout, into the partner's **stash**. If it is full, the item stays with the giver. A fitted attachment goes only together with its weapon.
 - **Jams:** a weapon in the stash is never jammed (see 3.8).
 - **Starting:** when everyone who joined is ready, a 3 s countdown leads to the `Game` scene (see section 7). A ready player cannot move items; Back takes Ready away and stops the countdown. Each player spawns with their loadout. Until extraction exists, this is a copy (see 1.2).
-- **Going back:** the first player who presses Back asks, and both see "(name) wants to go back". The character creator opens only when the other player presses Back too. Pressing it again or getting ready cancels it. A player who is alone goes back right away.
+- **Going back:** when a player presses Back, their whole half is replaced by a big back arrow in their colour. They cannot move items or get ready until they press Back again, which brings their half back. The other half keeps working. The character creator opens only when the other player presses Back too. A player who is alone goes back right away.
 - **Saving:** every change is saved at once in the character's file, with the rounds, durability and attachments of weapons. Items are saved by their `itemId`. An `itemId` must never change, or saved items get lost. A saved item the game does not know is kept in the file but not shown.
 
 | Action | Keyboard + mouse | Gamepad |
@@ -955,7 +955,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 | Change the filter | Click it | LB / RB |
 | Scroll the stash | Mouse wheel | Follows the selected slot |
 | Ready | Hold Space | Hold Start |
-| Back (cancels Ready or a grabbed item, else asks to go to the character creator) | Esc | East (B / Circle) |
+| Back (cancels Ready or a grabbed item, else shows the back arrow) | Esc | East (B / Circle) |
 
 - **Missing [Planned]:** extraction back into the stash (1.1, 1.2), a **Workshop** tab with repairs (3.8), calibration (3.9) and crafting (4.4), and a **free loadout** for a player who has no weapons.
 - **After adding a new item:** run **Tools > Into the Abyss > Update Item Database** in Unity. It gives the item an `itemId` and adds it to the list of all items.
@@ -1149,3 +1149,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-25:** Fix (section 4.6): the outline of items on the ground works again when the level is loaded through the menu, character creator and stash. All pickup models now have Read/Write on. Cloth uses its own copy of the model (`Assets/Models/Cloth/`), because the KayKit folder is not ours to change. Not playtested yet.
 - **2026-12-25:** Stash, first step (sections 6.7, 1.2, 2.1, 3.8, 4.3, 6.6, 7): each character has a saved stash of 60 slots and a loadout, with moving, filters, store all, giving items to the partner and Ready with a countdown. Weapons in the stash are never jammed. The run starts in the new `Game` scene with the loadout, for now a copy. Rules for extraction, death and quitting are written down as [Planned]. Every item has an `itemId`. Not playtested yet.
 - **2026-12-25:** Stash changes after the first test (section 6.7): both players have to agree to go back, A on a gamepad grabs and places items, the right stick press moves them to the other side, filters are on LB / RB. Long weapon names shrink so they do not cover the attachments, also in the inventory (6.2). Not playtested yet.
+- **2026-12-25:** Stash (section 6.7): a player who wants to go back sees a big back arrow instead of their half of the screen. Icon: `Assets/UI/Icons/BackArrow.png`. Not playtested yet.

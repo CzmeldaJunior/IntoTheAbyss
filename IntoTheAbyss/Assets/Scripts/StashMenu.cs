@@ -16,7 +16,6 @@ public class StashMenu : MonoBehaviour
     [SerializeField]
     private CharacterOptionsData _options;
 
-    // The countdown, or who wants to go back.
     [SerializeField]
     private TMP_Text _countdownText;
 
@@ -26,8 +25,6 @@ public class StashMenu : MonoBehaviour
     private string _characterScene = "CharacterCreator";
 
     private float _countdown;
-    // Empty when nobody wants to go back.
-    private string _backText = string.Empty;
     private bool _isLeaving;
 
     private void Start()
@@ -133,38 +130,16 @@ public class StashMenu : MonoBehaviour
     // Everyone has to agree to go back. Returns true when they did.
     private bool UpdateBack()
     {
-        string asking = string.Empty;
-        bool isEveryoneBack = true;
-
         foreach (StashUI half in _halves)
         {
             if (!half.IsUsed) continue;
 
-            if (half.WantsBack)
-            {
-                asking = half.CharacterName;
-            }
-            else
-            {
-                isEveryoneBack = false;
-            }
+            if (!half.WantsBack) return false;
         }
 
-        if (isEveryoneBack)
-        {
-            Leave(_characterScene);
+        Leave(_characterScene);
 
-            return true;
-        }
-
-        _backText = string.Empty;
-
-        if (asking != string.Empty)
-        {
-            _backText = asking + " wants to go back";
-        }
-
-        return false;
+        return true;
     }
 
     private void UpdateCountdown()
@@ -172,8 +147,7 @@ public class StashMenu : MonoBehaviour
         if (!IsEveryoneReady())
         {
             _countdown = _options.readyCountdown;
-            _countdownText.text = _backText;
-            _countdownText.gameObject.SetActive(_backText != string.Empty);
+            _countdownText.gameObject.SetActive(false);
 
             return;
         }

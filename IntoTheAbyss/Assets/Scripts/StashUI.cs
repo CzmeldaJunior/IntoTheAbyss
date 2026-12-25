@@ -79,7 +79,17 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     [SerializeField]
     private RectTransform _readyLine;
     [SerializeField]
+    private GameObject _readyTrack;
+    [SerializeField]
     private float _readyHoldTime = 0.5f;
+
+    [Header("--BACK--")]
+
+    // Takes the place of the whole half while the player waits for the other one to go back too.
+    [SerializeField]
+    private GameObject _backArrow;
+    [SerializeField]
+    private TMP_Text _backControlsText;
 
     [Header("--COLORS--")]
 
@@ -128,9 +138,10 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     // The player asked to go back to the character creator. StashMenu waits until everyone does.
     public bool WantsBack { get; private set; }
 
-    public string CharacterName
+    // Ready or going back: items cannot be moved.
+    private bool IsLocked
     {
-        get { return _player.character.name; }
+        get { return IsReady || WantsBack; }
     }
 
     public bool HasUnsavedChanges { get; private set; }
@@ -275,15 +286,13 @@ public class StashUI : MonoBehaviour, IInventoryScreen
             }
             else
             {
-                WantsBack = !WantsBack;
-
-                UpdateControls();
+                SetWantsBack(!WantsBack);
             }
 
             return;
         }
 
-        if (IsReady) return;
+        if (IsLocked) return;
 
         UpdateReadyHold();
 
@@ -340,28 +349,54 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     {
         IsReady = isReady;
 
-        if (isReady)
-        {
-            WantsBack = false;
-        }
+        ShowState();
+    }
 
+    private void SetWantsBack(bool wantsBack)
+    {
+        WantsBack = wantsBack;
+
+        ShowState();
+    }
+
+    // Normal, ready (dimmed) or going back (only the arrow is left).
+    private void ShowState()
+    {
         _isReadyBlocked = true;
         _readyHeldTime = 0f;
 
         _inventoryManager.CancelPick();
 
-        _content.interactable = !isReady;
-        _content.blocksRaycasts = !isReady;
-        _readyText.SetActive(isReady);
+        _content.interactable = !IsLocked;
+        _content.blocksRaycasts = !IsLocked;
+        _readyText.SetActive(IsReady);
 
-        if (isReady)
+        // A player who is alone leaves at once.
+        bool isArrowShown = WantsBack && _partnerName != string.Empty;
+
+        _backArrow.SetActive(isArrowShown);
+        _controlsText.gameObject.SetActive(!isArrowShown);
+        _readyTrack.SetActive(!isArrowShown);
+
+        if (isArrowShown)
+        {
+            _content.alpha = 0f;
+        }
+        else if (IsReady)
         {
             _content.alpha = _readyAlpha;
-            ShowReadyLine(1f);
         }
         else
         {
             _content.alpha = 1f;
+        }
+
+        if (IsReady)
+        {
+            ShowReadyLine(1f);
+        }
+        else
+        {
             ShowReadyLine(0f);
         }
 
@@ -382,7 +417,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
 
     public void MoveBetweenSlots(InventoryUISlot from, InventoryUISlot to)
     {
-        if (IsReady) return;
+        if (IsLocked) return;
 
         _inventoryManager.CancelPick();
         _inventoryManager.MoveBetweenSlots(from, to);
@@ -396,7 +431,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     // The first press grabs the item, the second one places it.
     public void SubmitSlot(InventoryUISlot slot)
     {
-        if (IsReady) return;
+        if (IsLocked) return;
 
         _inventoryManager.PickSlot(slot);
     }
@@ -404,7 +439,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     // Stash to loadout, or loadout to stash.
     private void MoveToOtherSide(InventoryUISlot slot)
     {
-        if (IsReady || slot.Item == null) return;
+        if (IsLocked || slot.Item == null) return;
 
         _inventoryManager.CancelPick();
 
@@ -543,7 +578,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
         // The new positions are needed to find the neighbours of the selected slot.
         LayoutRebuilder.ForceRebuildLayoutImmediate(_stashContainer);
 
-        if (_eventSystem.gameObject.activeSelf && !IsReady && _selectedSlot != null && !_selectedSlot.gameObject.activeSelf)
+        if (_eventSystem.gameObject.activeSelf && !IsLocked && _selectedSlot != null && !_selectedSlot.gameObject.activeSelf)
         {
             SelectAgain();
         }
@@ -625,7 +660,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
 
     private void SetFilter(StashFilter filter)
     {
-        if (IsReady) return;
+        if (IsLocked) return;
 
         _filter = filter;
 
@@ -669,7 +704,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
             }
         }
 
-        if (IsReady)
+        if (IsLocked)
         {
             _eventSystem.SetSelectedGameObject(null);
         }
@@ -856,6 +891,8 @@ public class StashUI : MonoBehaviour, IInventoryScreen
 
     private void UpdateControls()
     {
+        _backControlsText.text = GetControl("Esc", "B", "Stay").TrimEnd();
+
         if (IsReady)
         {
             _controlsText.text = GetControl("Esc", "B", "Not ready");
@@ -887,16 +924,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
             controls += GetControl("G", "Y", "Give to " + _partnerName);
         }
 
-        controls += GetControl("Hold Space", "Hold Start", "Ready");
-
-        if (WantsBack)
-        {
-            controls += GetControl("Esc", "B", "Stay");
-        }
-        else
-        {
-            controls += GetControl("Esc", "B", "Back");
-        }
+        controls += GetControl("Hold Space", "Hold Start", "Ready") + GetControl("Esc", "B", "Back");
 
         _controlsText.text = controls;
     }
