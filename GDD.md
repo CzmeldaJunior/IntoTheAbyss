@@ -940,7 +940,12 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - **Loadout:** what the character takes into the run: 2 weapons and 12 backpack slots, the same as in the level (see 4.3).
 - **Moving items:** an item can be moved to the other side (between the stash and the loadout) with one press, or grabbed and placed in a chosen slot. A weapon goes to a free weapon slot first. Attachments are fitted to and removed from the weapons of the loadout (see 3.7), and equal items join into one stack. Store all puts the whole loadout into the stash. What does not fit stays where it was.
 - **Filters:** All, Weapons, Ammo, Medical, Gear (throwables and attachments), Materials.
-- **Giving:** moves the selected item, from the stash or the loadout, into the partner's **stash**. If it is full, the item stays with the giver. A fitted attachment goes only together with its weapon.
+- **Item menu:** right click or Y on an item opens a small menu next to it. While it is open, the rest of that player's half does nothing. Options:
+  - **Equip** (items in the stash): a weapon goes to a free weapon slot, an attachment onto the first weapon that can take it (an attachment already there goes to the stash), anything else to the backpack. Gray if there is no room or no weapon can take it. Items in the loadout have **Unequip** instead, which moves them to the stash.
+  - **Repair** (weapons only): always gray for now, see 3.8.
+  - **Give to (partner's name):** see below. Hidden when the player is alone, gray for a fitted attachment.
+  - **Recycle:** always gray for now. What it gives is decided later.
+- **Giving:** done from the item menu. Moves the item, from the stash or the loadout, into the partner's **stash**. If it is full, the item stays with the giver. A fitted attachment goes only together with its weapon.
 - **Jams:** a weapon in the stash is never jammed (see 3.8).
 - **Starting:** when everyone who joined is ready, a 3 s countdown leads to the `Game` scene (see section 7). A ready player cannot move items; Back takes Ready away and stops the countdown. Each player spawns with their loadout. Until extraction exists, this is a copy (see 1.2).
 - **Going back:** when a player presses Back, their whole half is replaced by a big back arrow in their colour. They cannot move items or get ready until they press Back again, which brings their half back. The other half keeps working. The character creator opens only when the other player presses Back too. A player who is alone goes back right away.
@@ -952,17 +957,18 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 | Move to the other side | Left mouse | Right stick press |
 | Put into a chosen slot | Drag with the mouse | South (A / Cross) grabs, again places, East (B / Circle) puts it back |
 | Store all | R | West (X / Square) |
-| Give to the partner | G | North (Y / Triangle) |
+| Open the item menu | Right mouse | North (Y / Triangle) |
+| Choose in the item menu | Left mouse; click outside or Esc closes | Stick and South (A / Cross); East (B / Circle) or North closes |
 | Change the filter | Click it | LB / RB |
 | Scroll the stash | Mouse wheel | Follows the selected slot |
 | Ready | Hold Space | Hold Start |
 | Back (cancels Ready or a grabbed item, else shows the back arrow) | Esc | East (B / Circle) |
 
-- **Missing [Planned]:** extraction back into the stash (1.1, 1.2), a **Workshop** tab with repairs (3.8), calibration (3.9) and crafting (4.4), and a **free loadout** for a player who has no weapons.
+- **Missing [Planned]:** extraction back into the stash (1.1, 1.2), Repair and Recycle in the item menu, a **Workshop** tab with calibration (3.9) and crafting (4.4), and a **free loadout** for a player who has no weapons.
 - **After adding a new item:** run **Tools > Into the Abyss > Update Item Database** in Unity. It gives the item an `itemId` and adds it to the list of all items.
 - **For testing:** new stashes are empty. **Tools > Into the Abyss > Fill Empty Stashes (Test)** gives items to every saved character who has none.
 - Data: `Assets/ScriptableObjects/Items/ItemDatabase.asset`.
-- Code: `StashMenu.cs` (countdown, giving, saving), `StashUI.cs` (one player's half), `StashInput.cs` (buttons), `StashFilterTab.cs`, `SavedItem.cs`, `ItemDatabase.cs`, `IInventoryScreen.cs`, `InventoryManager.cs`, `InventoryUISlot.cs`, `CharacterData.cs`, `CharacterStorage.cs`, `InputManager.cs` (loadout in the level), `Editor/ItemDatabaseTools.cs` (Unity menu).
+- Code: `StashMenu.cs` (countdown, giving, saving), `StashUI.cs` (one player's half), `StashInput.cs` (buttons), `StashFilterTab.cs`, `StashItemMenu.cs` and `StashItemMenuOption.cs` (item menu), `SavedItem.cs`, `ItemDatabase.cs`, `IInventoryScreen.cs`, `InventoryManager.cs`, `InventoryUISlot.cs`, `CharacterData.cs`, `CharacterStorage.cs`, `InputManager.cs` (loadout in the level), `Editor/ItemDatabaseTools.cs` (Unity menu).
 
 ---
 
@@ -1152,3 +1158,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-25:** Stash changes after the first test (section 6.7): both players have to agree to go back, A on a gamepad grabs and places items, the right stick press moves them to the other side, filters are on LB / RB. Long weapon names shrink so they do not cover the attachments, also in the inventory (6.2). Not playtested yet.
 - **2026-12-25:** Stash (section 6.7): a player who wants to go back sees a big back arrow instead of their half of the screen. Icon: `Assets/UI/Icons/BackArrow.png`. Not playtested yet.
 - **2026-12-25:** While a player has an attachment grabbed, the attachment slots of a weapon that cannot take it turn red, in the inventory and the stash (sections 3.7, 6.2, 6.7). Code: `InventoryManager.cs`, `InventoryUISlot.cs`, `InventoryUI.cs`, `StashUI.cs`, `IInventoryScreen.cs`. Not playtested yet.
+- **2026-12-25:** Item menu in the stash (section 6.7): right click or Y opens Equip / Unequip, Repair, Give and Recycle. Repair and Recycle are gray for now. Giving moved from the G and Y buttons into the menu. Not playtested yet.
