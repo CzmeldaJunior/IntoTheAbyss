@@ -9,7 +9,7 @@
 > - **[Planned]**: agreed design, not in the code yet.
 > - **[Idea]**: under discussion, not agreed yet.
 
-_Last updated: 2026-12-24. First version written from the code at commit `cc542aa` on 2026-12-17._
+_Last updated: 2026-12-25. First version written from the code at commit `cc542aa` on 2026-12-17._
 
 ---
 
@@ -140,12 +140,25 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - **Blocked muzzle:** if something (a wall, an enemy) is between the player's body and the fire point, the shot hits that instead, so a long barrel cannot shoot through a wall the player stands against. For shotguns this applies to every pellet.
 - **Spread:** random horizontal offset up to the current spread; vertical offset is 10x smaller. The current spread starts at `spread` and grows while firing (see 3.6).
 - **Fire rate:** `fireRate` is the **delay in seconds between shots** (lower = faster).
-- Visuals: bullet trail (a shot that hits nothing ends its trail at the weapon's `range`), bullet hole decal, impact particles.
+- Visuals: muzzle flash, bullet trail (a shot that hits nothing ends its trail at the weapon's `range`), bullet hole decal, impact particles.
 - **Bullet holes:** every bullet or pellet that hits a surface leaves a flat, low-poly bullet hole decal for 10 s, turned randomly and about 25 cm wide (+-15%). Nothing that takes damage gets a bullet hole: players get only the impact particles, enemies bleed instead (see 5.5). The look depends on the weapon's ammo type:
   - **Light ammo and shotgun shells:** a clean hole without cracks (`BulletHoleLight`).
   - **Medium ammo:** a chipped hole with short cracks (`BulletHoleMedium`).
   - **Heavy ammo:** a big chipped hole with long cracks and debris (`BulletHoleHeavy`).
   - Assets: `Assets/VFX/BulletHole*.prefab` (with `.mat` and `.png`), set in the `bulletHole` field of each weapon prefab.
+- **Muzzle flash:** every shot shows a low-poly star of fire at the muzzle, yellow-white in the middle and orange at the tips, for 0.05 s. Each one is turned and sized (+-10%) a little differently. A shotgun shows one flash per shot, not per pellet. It is only a visual effect: enemies react to the noise, not to the flash. The look depends on the weapon's ammo type:
+
+  | Ammo | Prefab | Flash | Length |
+  |---|---|---|---|
+  | Light | `MuzzleFlashLight` | Small and round | 0.5 m |
+  | Medium | `MuzzleFlashMedium` | Star with side spikes | 0.9 m |
+  | Shotgun shells | `MuzzleFlashShells` | Wide cone | 1.1 m |
+  | Heavy | `MuzzleFlashHeavy` | Long, with a jet to each side | 1.4 m |
+
+  - **Light:** the flash lights the floor, walls, enemies and players within 5 m. The light has no shadows, so it can shine through a thin wall. It does not reveal anything in the fog of war (see 7.1).
+  - **Quieter shots** have a smaller flash and a weaker light (see 3.7).
+  - **Blocked muzzle:** the flash appears in front of the obstacle.
+  - Assets: `Assets/VFX/MuzzleFlash*.prefab` (size, time and light are set there), meshes and material in `Assets/Models/MuzzleFlash/`. Set in `muzzleFlash` of each `WeaponData` asset (empty = no flash). Code: `MuzzleFlash.cs`, `Weapon.cs`.
 - Every shot emits **noise** (see 5.3). A suppressor makes it quieter (see 3.7).
 - **Friendly fire:** shots hurt the other player too, not only enemies (anything with health that the ray hits takes damage). Explosions and molotov fire do as well (see 4.7).
 - Code: `Weapon.cs`, `WeaponController.cs`, `WeaponInput.cs`. Weapon types with special shooting inherit from `Weapon` (see 3.5).
@@ -244,7 +257,8 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 - It hides the original part it replaces: the magazine, the muzzle device, the iron sights, or the folding foregrip of the MP7. Parts that are one piece with the weapon stay.
 - Optics sit on the top rail, grips under the handguard, the Laser and the Flashlight on the right side of the handguard. On the Benelli M4 the shell tube sits at the front end of the original tube and the spare shells on the right side of the receiver.
 - Attachments can be a little bigger or smaller on each weapon, so they fit its size.
-- **Barrel attachments** move the muzzle to their tip: shots, bullet trails and noise start at the new tip. The blocked muzzle rule (3.1) uses the new tip too.
+- **Barrel attachments** move the muzzle to their tip: shots, bullet trails, the muzzle flash and noise start at the new tip. The blocked muzzle rule (3.1) uses the new tip too.
+- **Suppressors** shrink the muzzle flash and its light (3.1) to about 70%, 45% and 20% by level. It follows the loudness of the shot, so the AS Val always has the smallest one.
 - **Laser:** a thin red line from the muzzle straight ahead. It ends at the first thing it hits, or after 1/3, 2/3 or the full `range` of the weapon (with bonuses). It shows where the weapon points, not the spread. It is hidden while the muzzle is blocked.
 - **Flashlight:** makes the player's vision cone (see 7.1) wider: 60, 80 or 100 degrees by level, 45 without one. The length of the cone stays the same. It is always on while the weapon is in the player's hands and has no on/off key. Each player has their own cone. Enemies do not react to the light.
 - Weapons lying on the ground show no attachments, because weapons cannot be dropped yet (see 4.3).
@@ -1065,3 +1079,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Dynamic split screen (new section 2.7; 1, 2.2, 6.5, 7.1): the shared camera no longer zooms out when the players separate, the screen splits into two views with a turning line instead. Not playtested yet.
 - **2026-12-24:** Player model (new section 2.8): a hooded character with animations replaces the capsule, the hoodie colour can be changed, the armbands stay in the player's colour, both hands hold every weapon, and weapons in the hands are about half the size they have on the ground. Not playtested yet.
 - **2026-12-25:** Players scaled up (section 2.8): the model is scaled by 1.5, so the players are about 3 m tall instead of 2 m. The collider is as tall as the model and as wide as before, weapons in the hands are 0.78 times their size on the ground, and bullets of every weapon fly at 1.8 m instead of about 1.3 m. Not playtested yet.
+- **2026-12-25:** Muzzle flash (sections 3.1, 3.7): every shot shows a low-poly flash with a short light, a different one for each ammo type, and smaller with a suppressor. Code: `MuzzleFlash.cs`, `Weapon.cs`, `WeaponData.cs`. Not playtested yet.

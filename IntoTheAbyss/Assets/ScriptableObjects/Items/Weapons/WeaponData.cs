@@ -23,6 +23,9 @@ public class WeaponData : ItemData
     [Min(0f)]
     public float noiseLoudness = 1f;
 
+    // GDD 3.1: fire at the muzzle of every shot. Empty = no flash.
+    public MuzzleFlash muzzleFlash;
+
     [Header("--BLOOM (GDD 3.6)--")]
 
     // Spread added by every shot, on top of 'spread' (the spread of the first shot).

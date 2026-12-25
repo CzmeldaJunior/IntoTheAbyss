@@ -27,6 +27,9 @@ public class Weapon : MonoBehaviour
     private float bulletSpeed = 150f;
     private float _verticalSpreadCoeficent = 10f;
 
+    // GDD 3.1: metres between an obstacle and the flash of a blocked muzzle.
+    private const float BlockedFlashGap = 0.3f;
+
     private string _weaponName;
     protected float _damage;
     private float _reloadTime;
@@ -58,6 +61,9 @@ public class Weapon : MonoBehaviour
     public float FlashlightConeAngle { get; private set; }
 
     private WeaponAttachmentView _attachmentView;
+
+    // GDD 3.1: made at the first shot, then reused.
+    private MuzzleFlash _muzzleFlash;
 
     // GDD 2.6: spread grows faster while the player is Exhausted.
     private PlayerStamina _stamina;
@@ -296,6 +302,7 @@ public class Weapon : MonoBehaviour
 
         _fireTime = Time.time + _fireRate;
 
+        ShowMuzzleFlash();
         ShootingLogic();
         AddBloom();
 
@@ -463,6 +470,27 @@ public class Weapon : MonoBehaviour
         bodyPoint = firePoint.position - firePoint.forward * muzzleDistance;
 
         return Physics.Raycast(bodyPoint, firePoint.forward, out hit, muzzleDistance, ~0, QueryTriggerInteraction.Ignore);
+    }
+
+    // GDD 3.1: one flash per shot, also for shotguns.
+    private void ShowMuzzleFlash()
+    {
+        if (_weaponData.muzzleFlash == null) return;
+
+        if (_muzzleFlash == null)
+        {
+            _muzzleFlash = Instantiate(_weaponData.muzzleFlash, firePoint);
+        }
+
+        Vector3 position = firePoint.position;
+
+        if (IsMuzzleBlocked(out Vector3 bodyPoint, out RaycastHit hit))
+        {
+            // In front of the obstacle, but never behind the player.
+            position = bodyPoint + firePoint.forward * Mathf.Max(0f, hit.distance - BlockedFlashGap);
+        }
+
+        _muzzleFlash.Play(position, firePoint.rotation, _noiseLoudness);
     }
 
     // GDD 3.7: where the laser line goes. False when the weapon has no laser or its muzzle is blocked.
