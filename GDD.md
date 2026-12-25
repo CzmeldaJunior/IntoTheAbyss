@@ -44,10 +44,13 @@ _Last updated: 2026-12-25. First version written from the code at commit `cc542a
 
 ### 2.1 Joining [Implemented]
 - Up to **2 players**.
-- Press **Space** on the keyboard to join with keyboard + mouse (one keyboard player max).
-- Press the **South button** (A / Cross) on a gamepad to join with that gamepad.
-- Player 1 uses the `Player1` prefab, player 2 uses `Player2`. Players spawn at the scene's spawn points.
-- Code: `InputManager.cs`.
+- Players join in the character creator (see 6.6), before the run:
+  - Press **Space** on the keyboard to join with keyboard + mouse (one keyboard player max).
+  - Press the **South button** (A / Cross) on a gamepad to join with that gamepad.
+- One player can play alone. Nobody can join once the run has started.
+- In the level, everyone who joined spawns at the scene's spawn points with their character's look and their own device. Player 1 uses the `Player1` prefab, player 2 uses `Player2`.
+- **For testing:** when a level is opened directly in Unity, players join in it with Space / South button as above, with the default look.
+- Code: `CharacterMenu.cs` (joining), `GameSession.cs` and `SessionPlayer.cs` (who plays, carried between scenes), `InputManager.cs` (spawning).
 
 ### 2.2 Movement and aiming [Implemented]
 - Move on the ground plane with WASD / left stick at a fixed speed (set on the prefab). Walk speed is **7** (`_speed` on `Player1`/`Player2`), so Walkers (speed 5) are still slower than a walking player.
@@ -120,8 +123,9 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 
 ### 2.8 Player model [Partial]
 - Both players use the same low-poly model: a person in a hoodie with the hood up, dark trousers with grey camo below the knees, knee pads, gloves and boots. 2,830 triangles, 21 bones. The model is scaled by 1.5 in the player prefabs, so the players are about 3 m tall.
-- **Hoodie colour:** the whole hoodie (hood, body and sleeves) is one colour with a camo pattern, and the game can change it at any time. Player 1 starts with amber, player 2 with teal.
-- **Player creator menu [Planned]:** players will choose their hoodie colour there.
+- **Hoodie colour:** the whole hoodie (hood, body and sleeves) is one colour with a camo pattern, and the game can change it at any time. A new character of player 1 starts with amber, of player 2 with teal.
+- **Trousers and skin:** the camo part of the trousers and the skin can change colour too. The darker parts of the face follow the skin.
+- Players choose these colours in the character creator (see 6.6).
 - **Armbands** always stay in the player's colour (amber for player 1, teal for player 2), so the players can be told apart even with the same hoodie colour.
 - The model has no backpack. Backpacks are upgrades that come later (4.10).
 - The collider is a capsule as tall as the model (3 m) and 1 m wide. The width has not changed since the 2 m placeholder, so players fit through the same gaps and enemies reach them from the same distance.
@@ -882,7 +886,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 ### 6.4 Main menu [Partial] (roadmap: February)
 - The game opens in the main menu (`MainMenu.unity`): title, **Start**, **Settings** and **Quit**.
 - Works with mouse, keyboard and gamepad.
-- Start loads the test level (`TestingArea`), where players join as in 2.1.
+- Start opens the character creator (see 6.6).
 - Settings is greyed out until its contents exist (May).
 - Code: `MainMenu.cs`, `MenuButton.cs`.
 
@@ -899,11 +903,40 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - Files: `Assets/UI/ItemTooltip.prefab`, placed in the HUD of `Player1.prefab` and `Player2.prefab`.
 - Code: `ItemTooltip.cs` (keeps a list of all players' tooltips to find a shared item; the lower player number shows it); `InteractionManager.cs` tells it when the highlighted item changes (`OnTargetChanged`) and whether it can be picked up (`CanPickUpTarget`).
 
+### 6.6 Character creator [Partial]
+- Opens after Start in the main menu (`CharacterCreator.unity`). Each player has their own half of the screen, player 1 left and player 2 right, with their character standing next to the menu. Both halves work at the same time and each listens only to its own player's device.
+- **Steps of one player:** join (see 2.1), choose a saved character or create a new one, ready. When everyone who joined is ready, a 3 s countdown leads to the stash (see 6.7), not into the game. Going back cancels it.
+- **Choosing:** the last used character is first. The two players cannot use the same character at once. Edit changes the name and look. Holding Delete for 1.5 s deletes the character for good.
+- **Name:** 1 to 12 characters: letters including Czech ones, digits, spaces and hyphens. Two characters cannot have the same name (upper and lower case do not matter). A keyboard player types it, a gamepad player picks letters on the screen.
+- **Look:** hoodie and trousers have any colour from a **colour wheel** with a brightness bar under it. The darkest 20% of the brightness is not available, so the camo stays visible. Skin has 5 tones. The armbands stay amber and teal (see 2.8).
+- **Saving:** up to 8 characters on one computer. Each is one JSON file in `Characters` in the game's save folder (`Application.persistentDataPath`, on Windows `AppData/LocalLow/<company>/<game>`), with a version, a permanent ID, the name, the colours and the last use. A file that cannot be read is skipped, never deleted.
+- **Stash [Planned]:** each character will have its own stash, saved in the same file. It belongs to the ID, so renaming keeps it, and deleting the character deletes it too.
+
+| Action | Keyboard + mouse | Gamepad |
+|---|---|---|
+| Move in the menu | WASD, arrows or mouse | Left stick or D-pad |
+| Confirm, save | Space or Enter | South (A / Cross) |
+| Back | Esc | East (B / Circle) |
+| Edit a character | F | West (X / Square) |
+| Delete a character | Hold X | Hold North (Y / Triangle) |
+| Rename (while editing) | R | North (Y / Triangle) |
+| Colour wheel, brightness | Mouse | Left stick, LT / RT (D-pad changes the part) |
+| Writing a name | Keyboard, Backspace erases, Enter finishes | South types, West erases, North upper / lower case, LB Czech letters, RB space, Start finishes |
+
+- Data: `Assets/ScriptableObjects/Player/CharacterOptions.asset` (`CharacterOptionsData`): limits, skin tones, speeds and times.
+- Code: `CharacterMenu.cs` (joining, countdown), `CharacterMenuSlot.cs` (one player's half), `CharacterMenuInput.cs` (buttons), `CharacterMenuRow.cs`, `ColorWheel.cs`, `LetterGrid.cs`, `CharacterData.cs` and `CharacterStorage.cs` (saved characters), `GameSession.cs`, `PlayerAppearance.cs`.
+
+### 6.7 Stash screen [Partial] (roadmap: March)
+- Comes after the character creator (`Stash.unity`). The game starts from here.
+- **Now:** a placeholder with the players' names, **Start** (loads the test level `TestingArea`) and **Back** (to the character creator, where players join again). Either player can press them.
+- **Missing:** the stash itself (items, repairs, calibration, crafting; see 1.2, 3.8, 3.9, 4.4).
+- Code: `StashMenu.cs`.
+
 ---
 
 ## 7. World and levels [Partial]
 - `TestingArea` scene is the current playground (NavMesh baked for enemies).
-- Build settings: `MainMenu` (opens first, see 6.4) and `TestingArea`. `SampleScene` is in the list but disabled.
+- Build settings: `MainMenu` (opens first, see 6.4), `CharacterCreator` (6.6), `Stash` (6.7) and `TestingArea`. `SampleScene` is in the list but disabled.
 - `PhotoRoom` is a scene for rendering item icons and model previews; it is not part of the game.
 - No real levels, level progression or win condition yet.
 - **Setting:** underground structures, dark, with a fog-of-war shader using vision cones (see 7.1).
@@ -1080,3 +1113,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Player model (new section 2.8): a hooded character with animations replaces the capsule, the hoodie colour can be changed, the armbands stay in the player's colour, both hands hold every weapon, and weapons in the hands are about half the size they have on the ground. Not playtested yet.
 - **2026-12-25:** Players scaled up (section 2.8): the model is scaled by 1.5, so the players are about 3 m tall instead of 2 m. The collider is as tall as the model and as wide as before, weapons in the hands are 0.78 times their size on the ground, and bullets of every weapon fly at 1.8 m instead of about 1.3 m. Not playtested yet.
 - **2026-12-25:** Muzzle flash (sections 3.1, 3.7): every shot shows a low-poly flash with a short light, a different one for each ammo type, and smaller with a suppressor. Code: `MuzzleFlash.cs`, `Weapon.cs`, `WeaponData.cs`. Not playtested yet.
+- **2026-12-25:** Character creator (new section 6.6; 2.1, 2.8, 6.4): after Start each player creates, names and saves characters, with a colour wheel for the hoodie and trousers and 5 skin tones. Players join there instead of in the level. Ready leads to the stash, for now a placeholder screen that starts the run (new section 6.7). Not playtested yet.

@@ -22,6 +22,51 @@ public class InputManager : MonoBehaviour
     private int _maxPlayers = 2;
     private int _connectedPlayers = 0;
 
+    // GDD 6.6
+    [SerializeField]
+    private CharacterOptionsData _characterOptions;
+
+    // GDD 2.1: players who come from the character creator are already joined.
+    private void Start()
+    {
+        for (int i = 0; i < GameSession.MaxPlayers; i++)
+        {
+            SessionPlayer sessionPlayer = GameSession.GetPlayer(i);
+
+            if (sessionPlayer == null) continue;
+
+            // The gamepad was unplugged on the way here.
+            if (!sessionPlayer.device.added) continue;
+
+            SpawnSessionPlayer(i, sessionPlayer);
+
+            // Nobody else can join during the run.
+            _connectedPlayers = _maxPlayers;
+        }
+    }
+
+    private void SpawnSessionPlayer(int index, SessionPlayer sessionPlayer)
+    {
+        GameObject prefab = _playerPrefab1;
+
+        if (index == 1)
+        {
+            prefab = _playerPrefab2;
+        }
+
+        var player = UnityEngine.InputSystem.PlayerInput.Instantiate(prefab, playerIndex: index, controlScheme: sessionPlayer.ControlScheme, pairWithDevice: sessionPlayer.device);
+
+        if (_spawnPoints.Length > index)
+        {
+            player.transform.position = _spawnPoints[index].position;
+        }
+
+        PlayerAppearance appearance = player.GetComponentInChildren<PlayerAppearance>();
+        appearance.SetHoodieColor(sessionPlayer.character.HoodieColor);
+        appearance.SetTrousersColor(sessionPlayer.character.TrousersColor);
+        appearance.SetSkinColor(_characterOptions.GetSkinTone(sessionPlayer.character.skinTone));
+    }
+
     private void Update()
     {
         if (_connectedPlayers >= _maxPlayers) return;
