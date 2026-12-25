@@ -43,7 +43,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3095941144846666865}
-  m_Mesh: {fileID: -8147015148230436551, guid: 9f3c12886b0b28d4885c9508e185f16f, type: 3}
+  m_Mesh: {fileID: -8147015148230436551, guid: 930a684dc561b43429b38cfccdbdc07a, type: 3}
 --- !u!23 &7209227969773746238
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -107,6 +107,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   itemData: {fileID: 11400000, guid: f5a3d65caa836194bbce9b72d121e62e, type: 2}
   amount: 0
+  _fixedDurability: -1
 --- !u!65 &5939357434082982181
 BoxCollider:
   m_ObjectHideFlags: 0
