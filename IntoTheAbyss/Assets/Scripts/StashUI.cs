@@ -57,9 +57,6 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     private TMP_Text _stashCount;
     [SerializeField]
     private TMP_Text _detailName;
-    // For the rarity after the item name.
-    [SerializeField]
-    private RarityColors _rarityColors;
     [SerializeField]
     private TMP_Text _detailStack;
     [SerializeField]
@@ -967,7 +964,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
 
         InventoryItem item = _selectedSlot.Item;
 
-        _detailName.text = _rarityColors.GetNameWithDetails(item.itemData, _dimColor);
+        _detailName.text = item.itemData.itemName + "  <size=72%>" + Colored(item.itemData.itemType.ToString(), _dimColor) + "</size>";
         _detailDescription.text = item.itemData.description;
 
         if (item.itemData is WeaponData)

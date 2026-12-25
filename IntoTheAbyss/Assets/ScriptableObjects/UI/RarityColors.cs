@@ -35,20 +35,4 @@ public class RarityColors : ScriptableObject
                 return false;
         }
     }
-
-    // GDD 6.2, 6.7: "Bandage  Uncommon  Consumable", the rarity in its colour. No rarity shows only the type.
-    public string GetNameWithDetails(ItemData itemData, Color typeColor)
-    {
-        string details = string.Empty;
-        Color rarityColor;
-
-        if (TryGetColor(itemData.rarity, out rarityColor))
-        {
-            details = "<color=#" + ColorUtility.ToHtmlStringRGB(rarityColor) + ">" + itemData.rarity + "</color>  ";
-        }
-
-        details += "<color=#" + ColorUtility.ToHtmlStringRGB(typeColor) + ">" + itemData.itemType + "</color>";
-
-        return itemData.itemName + "  <size=72%>" + details + "</size>";
-    }
 }
