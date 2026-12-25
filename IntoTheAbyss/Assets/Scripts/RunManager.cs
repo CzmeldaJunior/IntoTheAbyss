@@ -173,7 +173,8 @@ public class RunManager : MonoBehaviour
 
         foreach (RunPlayer runPlayer in _players)
         {
-            if (runPlayer.state == RunState.Playing)
+            // Whoever is in the zone may finish their countdown. Leaving it sets the time in the zone to 0.
+            if (runPlayer.state == RunState.Playing && runPlayer.timeInZone <= 0f)
             {
                 LosePlayer(runPlayer);
                 Destroy(runPlayer.player.gameObject);

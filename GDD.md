@@ -33,7 +33,7 @@ _Last updated: 2026-12-25. First version written from the code at commit `cc542a
 ### 1.1 Extraction [Partial]
 - **The zone:** a glowing green circle on the floor, 2 m in radius. The `Game` scene has 4 possible spots, one near each corner. Each run opens one of them at random.
 - **Extracting:** a player who stands in the zone gets their own **10 s** countdown on their HUD (see 6.1). Leaving the zone starts it again from the beginning. At 0 the player is out of the run and the camera stays with the partner.
-- **The partner:** when the first player is out, the other one has **60 s** to extract. When the time runs out, it counts as dying (see 1.2), even if they are standing in the zone.
+- **The partner:** when the first player is out, the other one has **60 s** to extract. When the time runs out, it counts as dying (see 1.2). A partner who is standing in the zone at that moment can still finish their 10 s countdown and extract, but is lost if they leave the zone.
 - If a player dies, the other one can keep playing without a time limit.
 - **End of the run:** when everyone is out or dead, the screen shows "Extracted" or "Lost" for each player for 3 s and then the stash opens.
 - A level with a zone that is opened directly in Unity saves nothing and starts again at the end.
@@ -1180,3 +1180,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-25:** Main menu background (section 6.4): dark grey metal wall with a few slow white sparks rising from the bottom. Code: `MenuSparks.cs`. Not playtested yet.
 - **2026-12-25:** Character creator background (section 6.6): the metal wall from the main menu, without sparks. Not playtested yet.
 - **2026-12-26:** Extraction (sections 1.1, 1.2, 2.3, 3.8, 6.1, 6.7, 7): a zone at one of 4 random spots in the `Game` scene, a 10 s countdown in it, 60 s for the partner, a result screen and the way back to the stash. What a player carries is now kept on extraction and lost on death or quitting. New code: `RunManager.cs`, `ExtractionZone.cs`, `RunPlayer.cs`, `RunState.cs`, `RunUI.cs`, `ExtractionData.cs`. Not playtested yet.
+- **2026-12-26:** A partner who is in the extraction zone when the 60 s run out can still finish extracting (section 1.1). Code: `RunManager.cs`. Not playtested yet.
