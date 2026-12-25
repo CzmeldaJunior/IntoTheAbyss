@@ -1552,6 +1552,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunManager
   _data: {fileID: 11400000, guid: 228d18c36bb25fb4e87705d590520b13, type: 2}
+  _characterOptions: {fileID: 11400000, guid: 96564cd871bea2b47873d75f1b8ee48d, type: 2}
   _inputManager: {fileID: 448470968}
   _ui: {fileID: 150599714}
   _spots:
