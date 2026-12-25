@@ -46,6 +46,7 @@ Rules for Claude (and any AI assistant) working on **Into the Abyss**.
   - `WorldItem` with `Item Data` set to the item's ScriptableObject and `Amount` 0.
   - `BoxCollider` with `Is Trigger` on, fitted to the mesh.
   - `Outline`, component **disabled** (Outline All, white, width 5, Precompute Outline off).
+  - The model file has **Read/Write on** in its import settings (`ModelImporter.isReadable`), or the outline breaks when the level is loaded from the menu. This also goes for every other model on an object with `Outline`, such as loot containers.
 - If the Editor is not running, start it yourself with the Unity CLI (`unity open <path to the IntoTheAbyss/ folder>`) and wait until `unity status` says ready. Only if a change still cannot be done through the Editor API, describe the exact Inspector steps for the designer.
 - Claude may open Unity and Blender on its own (GUI, headless/CLI, or through their MCP servers) whenever the work needs them, without asking the designer for permission. This does not cover playtests (next rule).
 - Ask the designer before conducting a playtest (entering Play Mode or driving the game in the Editor). Compiling to check for errors does not need asking.

@@ -527,6 +527,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 - An item hidden by the fog of war (for example behind a wall) cannot be highlighted or picked up (see 7.1).
 - **Can't pick up:** [Implemented]. If the highlighted item cannot be picked up, its outline turns red. For now "cannot be picked up" means the inventory has no room for any of the item (for a weapon: weapon slots and inventory both full; for anything else: inventory full and no unfilled stack of the same item).
 - **Item tooltip:** [Implemented]. The highlighted item also shows a tooltip next to it on screen, see 6.5.
+- **Models:** every model used by a pickup has Read/Write on in its import settings, because the outline reads the mesh when the item appears. Without it the outline is missing or broken when the level is loaded from the menu, and in a built game.
 - Code: `InteractionManager.cs`, `WorldItem.cs`.
 
 ### 4.7 Throwables [Implemented] (roadmap: January)
@@ -1114,3 +1115,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-25:** Players scaled up (section 2.8): the model is scaled by 1.5, so the players are about 3 m tall instead of 2 m. The collider is as tall as the model and as wide as before, weapons in the hands are 0.78 times their size on the ground, and bullets of every weapon fly at 1.8 m instead of about 1.3 m. Not playtested yet.
 - **2026-12-25:** Muzzle flash (sections 3.1, 3.7): every shot shows a low-poly flash with a short light, a different one for each ammo type, and smaller with a suppressor. Code: `MuzzleFlash.cs`, `Weapon.cs`, `WeaponData.cs`. Not playtested yet.
 - **2026-12-25:** Character creator (new section 6.6; 2.1, 2.8, 6.4): after Start each player creates, names and saves characters, with a colour wheel for the hoodie and trousers and 5 skin tones. Players join there instead of in the level. Ready leads to the stash, for now a placeholder screen that starts the run (new section 6.7). Not playtested yet.
+- **2026-12-25:** Fix (section 4.6): the outline of items on the ground works again when the level is loaded through the menu, character creator and stash. All pickup models now have Read/Write on. Cloth uses its own copy of the model (`Assets/Models/Cloth/`), because the KayKit folder is not ours to change. Not playtested yet.
