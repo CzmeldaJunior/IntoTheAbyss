@@ -896,7 +896,10 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - Works with mouse, keyboard and gamepad.
 - Start opens the character creator (see 6.6).
 - Settings is greyed out until its contents exist (May).
-- Code: `MainMenu.cs`, `MenuButton.cs`.
+- **Background:** [Implemented]. A very dark grey metal wall in an industrial, dystopian style: large plates with screws and vents, and pipes and cables in the gaps between them. The plates behind the title and the buttons are plain, so the text stays readable. It is a still picture (`Assets/UI/Menu/MenuMetalWall.png`, 2560x1440). On screens that are not 16:9 it fills the screen and is cropped, never stretched. Only the main menu uses it: the character creator and the stash keep the plain dark gradient.
+- **Sparks:** [Implemented]. A few small white sparks rise slowly from the bottom edge of the screen, sway a little, flicker and fade out. They are drawn in front of the wall and behind the text, and they are random, so there is no visible loop. About 40 at a time, each lives 6.5 to 9.5 seconds and rises 20 to 90% of the screen height (most stay low). Number, lifetime, height, size, sway and brightness are set on the `Sparks` object in `MainMenu.unity`.
+- **Title:** THE and ABYSS are the same light colour as INTO but see-through (42% and 20%), so the wall shows through them.
+- Code: `MainMenu.cs`, `MenuButton.cs`, `MenuSparks.cs`.
 
 ### 6.5 Item tooltip [Implemented]
 - When a player is in interact range of an item on the ground, the item they would pick up (the one with the outline, see 4.6) gets a small tooltip that floats next to it on screen. Each player has their own.
@@ -1161,3 +1164,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-25:** While a player has an attachment grabbed, the attachment slots of a weapon that cannot take it turn red, in the inventory and the stash (sections 3.7, 6.2, 6.7). Code: `InventoryManager.cs`, `InventoryUISlot.cs`, `InventoryUI.cs`, `StashUI.cs`, `IInventoryScreen.cs`. Not playtested yet.
 - **2026-12-25:** Item menu in the stash (section 6.7): right click or Y opens Equip / Unequip, Repair, Give and Recycle. Repair and Recycle are gray for now. Giving moved from the G and Y buttons into the menu. Not playtested yet.
 - **2026-12-25:** Item type after the item name in the inventory and the stash, and bigger rarity triangles on their slots (sections 6.2, 6.7). Code: `InventoryUI.cs`, `StashUI.cs`. Not playtested yet.
+- **2026-12-25:** Main menu background (section 6.4): dark grey metal wall with a few slow white sparks rising from the bottom. Code: `MenuSparks.cs`. Not playtested yet.
