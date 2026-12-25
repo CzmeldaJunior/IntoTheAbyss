@@ -16,6 +16,7 @@ public class StashMenu : MonoBehaviour
     [SerializeField]
     private CharacterOptionsData _options;
 
+    // The countdown, or who wants to go back.
     [SerializeField]
     private TMP_Text _countdownText;
 
@@ -25,6 +26,8 @@ public class StashMenu : MonoBehaviour
     private string _characterScene = "CharacterCreator";
 
     private float _countdown;
+    // Empty when nobody wants to go back.
+    private string _backText = string.Empty;
     private bool _isLeaving;
 
     private void Start()
@@ -56,12 +59,7 @@ public class StashMenu : MonoBehaviour
 
             isAnyonePlaying = true;
 
-            if (half.Tick())
-            {
-                Leave(_characterScene);
-
-                return;
-            }
+            half.Tick();
         }
 
         // The scene was opened directly in Unity.
@@ -74,6 +72,8 @@ public class StashMenu : MonoBehaviour
 
             return;
         }
+
+        if (UpdateBack()) return;
 
         UpdateCountdown();
     }
@@ -130,12 +130,50 @@ public class StashMenu : MonoBehaviour
         }
     }
 
+    // Everyone has to agree to go back. Returns true when they did.
+    private bool UpdateBack()
+    {
+        string asking = string.Empty;
+        bool isEveryoneBack = true;
+
+        foreach (StashUI half in _halves)
+        {
+            if (!half.IsUsed) continue;
+
+            if (half.WantsBack)
+            {
+                asking = half.CharacterName;
+            }
+            else
+            {
+                isEveryoneBack = false;
+            }
+        }
+
+        if (isEveryoneBack)
+        {
+            Leave(_characterScene);
+
+            return true;
+        }
+
+        _backText = string.Empty;
+
+        if (asking != string.Empty)
+        {
+            _backText = asking + " wants to go back";
+        }
+
+        return false;
+    }
+
     private void UpdateCountdown()
     {
         if (!IsEveryoneReady())
         {
             _countdown = _options.readyCountdown;
-            _countdownText.gameObject.SetActive(false);
+            _countdownText.text = _backText;
+            _countdownText.gameObject.SetActive(_backText != string.Empty);
 
             return;
         }

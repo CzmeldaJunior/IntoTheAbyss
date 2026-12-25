@@ -937,24 +937,25 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - Comes after the character creator (`Stash.unity`). Each player has their own half of the screen, player 1 left and player 2 right. Both halves work at the same time and each listens only to its own player's device. The run starts from here.
 - **Stash:** 60 slots for each character, with the normal stack sizes (see 4.2). Materials take slots too. Everything in it is safe.
 - **Loadout:** what the character takes into the run: 2 weapons and 12 backpack slots, the same as in the level (see 4.3).
-- **Moving items:** one press moves an item between the stash and the loadout. A weapon goes to a free weapon slot first. Items can also be put into a chosen slot, attachments are fitted to and removed from the weapons of the loadout (see 3.7), and equal items join into one stack. Store all puts the whole loadout into the stash. What does not fit stays where it was.
+- **Moving items:** an item can be moved to the other side (between the stash and the loadout) with one press, or grabbed and placed in a chosen slot. A weapon goes to a free weapon slot first. Attachments are fitted to and removed from the weapons of the loadout (see 3.7), and equal items join into one stack. Store all puts the whole loadout into the stash. What does not fit stays where it was.
 - **Filters:** All, Weapons, Ammo, Medical, Gear (throwables and attachments), Materials.
 - **Giving:** moves the selected item, from the stash or the loadout, into the partner's **stash**. If it is full, the item stays with the giver. A fitted attachment goes only together with its weapon.
 - **Jams:** a weapon in the stash is never jammed (see 3.8).
 - **Starting:** when everyone who joined is ready, a 3 s countdown leads to the `Game` scene (see section 7). A ready player cannot move items; Back takes Ready away and stops the countdown. Each player spawns with their loadout. Until extraction exists, this is a copy (see 1.2).
+- **Going back:** the first player who presses Back asks, and both see "(name) wants to go back". The character creator opens only when the other player presses Back too. Pressing it again or getting ready cancels it. A player who is alone goes back right away.
 - **Saving:** every change is saved at once in the character's file, with the rounds, durability and attachments of weapons. Items are saved by their `itemId`. An `itemId` must never change, or saved items get lost. A saved item the game does not know is kept in the file but not shown.
 
 | Action | Keyboard + mouse | Gamepad |
 |---|---|---|
 | Select a slot | Mouse, WASD or arrows | Left stick or D-pad |
-| Move to the other side | Left mouse | South (A / Cross) |
-| Put into a chosen slot | Drag with the mouse | Right stick press picks up, again (or South) places |
+| Move to the other side | Left mouse | Right stick press |
+| Put into a chosen slot | Drag with the mouse | South (A / Cross) grabs, again places, East (B / Circle) puts it back |
 | Store all | R | West (X / Square) |
 | Give to the partner | G | North (Y / Triangle) |
-| Change the filter | Click it | LT / RT |
+| Change the filter | Click it | LB / RB |
 | Scroll the stash | Mouse wheel | Follows the selected slot |
 | Ready | Hold Space | Hold Start |
-| Back (cancels Ready or a picked up item, else to the character creator) | Esc | East (B / Circle) |
+| Back (cancels Ready or a grabbed item, else asks to go to the character creator) | Esc | East (B / Circle) |
 
 - **Missing [Planned]:** extraction back into the stash (1.1, 1.2), a **Workshop** tab with repairs (3.8), calibration (3.9) and crafting (4.4), and a **free loadout** for a player who has no weapons.
 - **After adding a new item:** run **Tools > Into the Abyss > Update Item Database** in Unity. It gives the item an `itemId` and adds it to the list of all items.
@@ -1147,3 +1148,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-25:** Character creator (new section 6.6; 2.1, 2.8, 6.4): after Start each player creates, names and saves characters, with a colour wheel for the hoodie and trousers and 5 skin tones. Players join there instead of in the level. Ready leads to the stash, for now a placeholder screen that starts the run (new section 6.7). Not playtested yet.
 - **2026-12-25:** Fix (section 4.6): the outline of items on the ground works again when the level is loaded through the menu, character creator and stash. All pickup models now have Read/Write on. Cloth uses its own copy of the model (`Assets/Models/Cloth/`), because the KayKit folder is not ours to change. Not playtested yet.
 - **2026-12-25:** Stash, first step (sections 6.7, 1.2, 2.1, 3.8, 4.3, 6.6, 7): each character has a saved stash of 60 slots and a loadout, with moving, filters, store all, giving items to the partner and Ready with a countdown. Weapons in the stash are never jammed. The run starts in the new `Game` scene with the loadout, for now a copy. Rules for extraction, death and quitting are written down as [Planned]. Every item has an `itemId`. Not playtested yet.
+- **2026-12-25:** Stash changes after the first test (section 6.7): both players have to agree to go back, A on a gamepad grabs and places items, the right stick press moves them to the other side, filters are on LB / RB. Long weapon names shrink so they do not cover the attachments, also in the inventory (6.2). Not playtested yet.

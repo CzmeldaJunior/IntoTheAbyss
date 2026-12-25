@@ -62,13 +62,13 @@ public class StashInput
         }
     }
 
-    // Right stick pressed. The keyboard player drags with the mouse instead.
-    public bool PickOrPlace
+    // Right stick pressed. The keyboard player clicks with the mouse instead.
+    public bool MoveToOtherSide
     {
         get { return !IsKeyboard && _gamepad.rightStickButton.wasPressedThisFrame; }
     }
 
-    // LT / RT: -1 or 1. The keyboard player clicks the filters.
+    // LB / RB: -1 or 1. The keyboard player clicks the filters.
     public int FilterStep
     {
         get
@@ -77,8 +77,8 @@ public class StashInput
 
             int step = 0;
 
-            if (_gamepad.leftTrigger.wasPressedThisFrame) step--;
-            if (_gamepad.rightTrigger.wasPressedThisFrame) step++;
+            if (_gamepad.leftShoulder.wasPressedThisFrame) step--;
+            if (_gamepad.rightShoulder.wasPressedThisFrame) step++;
 
             return step;
         }

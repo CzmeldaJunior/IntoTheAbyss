@@ -125,6 +125,14 @@ public class StashUI : MonoBehaviour, IInventoryScreen
 
     public bool IsReady { get; private set; }
 
+    // The player asked to go back to the character creator. StashMenu waits until everyone does.
+    public bool WantsBack { get; private set; }
+
+    public string CharacterName
+    {
+        get { return _player.character.name; }
+    }
+
     public bool HasUnsavedChanges { get; private set; }
 
     public Transform DragLayer
@@ -251,8 +259,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
 
     /*---Input---*/
 
-    // Returns true when the player goes back to the character creator.
-    public bool Tick()
+    public void Tick()
     {
         UpdateMessage();
 
@@ -261,25 +268,26 @@ public class StashUI : MonoBehaviour, IInventoryScreen
             if (IsReady)
             {
                 SetReady(false);
-
-                return false;
             }
-
-            if (_inventoryManager.IsPicking)
+            else if (_inventoryManager.IsPicking)
             {
                 _inventoryManager.CancelPick();
+            }
+            else
+            {
+                WantsBack = !WantsBack;
 
-                return false;
+                UpdateControls();
             }
 
-            return true;
+            return;
         }
 
-        if (IsReady) return false;
+        if (IsReady) return;
 
         UpdateReadyHold();
 
-        if (IsReady) return false;
+        if (IsReady) return;
 
         if (_input.StoreAll)
         {
@@ -292,9 +300,10 @@ public class StashUI : MonoBehaviour, IInventoryScreen
             _menu.Give(this, _selectedSlot);
         }
 
-        if (_input.PickOrPlace && HasSelectedSlot())
+        // An item in hand is placed or put back first.
+        if (_input.MoveToOtherSide && HasSelectedSlot() && !_inventoryManager.IsPicking)
         {
-            _inventoryManager.PickSlot(_selectedSlot);
+            MoveToOtherSide(_selectedSlot);
         }
 
         int filterStep = _input.FilterStep;
@@ -305,8 +314,6 @@ public class StashUI : MonoBehaviour, IInventoryScreen
 
             SetFilter((StashFilter)(((int)_filter + filterStep + filterCount) % filterCount));
         }
-
-        return false;
     }
 
     private void UpdateReadyHold()
@@ -332,6 +339,11 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     private void SetReady(bool isReady)
     {
         IsReady = isReady;
+
+        if (isReady)
+        {
+            WantsBack = false;
+        }
 
         _isReadyBlocked = true;
         _readyHeldTime = 0f;
@@ -381,19 +393,12 @@ public class StashUI : MonoBehaviour, IInventoryScreen
         MoveToOtherSide(slot);
     }
 
+    // The first press grabs the item, the second one places it.
     public void SubmitSlot(InventoryUISlot slot)
     {
         if (IsReady) return;
 
-        // The item in hand is placed first.
-        if (_inventoryManager.IsPicking)
-        {
-            _inventoryManager.PickSlot(slot);
-
-            return;
-        }
-
-        MoveToOtherSide(slot);
+        _inventoryManager.PickSlot(slot);
     }
 
     // Stash to loadout, or loadout to stash.
@@ -858,12 +863,23 @@ public class StashUI : MonoBehaviour, IInventoryScreen
             return;
         }
 
-        string controls = GetControl("Click", "A", "Move") + GetControl("Drag", "RS", "Place") + GetControl("R", "X", "Store all");
+        string controls = GetControl("Click", "RS", "Move");
+
+        if (_input.IsKeyboard)
+        {
+            controls += GetControl("Drag", string.Empty, "Place");
+        }
+        else
+        {
+            controls = GetControl(string.Empty, "A", "Grab") + controls;
+        }
+
+        controls += GetControl("R", "X", "Store all");
 
         // The keyboard player clicks the filters.
         if (!_input.IsKeyboard)
         {
-            controls += GetControl(string.Empty, "LT/RT", "Filter");
+            controls += GetControl(string.Empty, "LB/RB", "Filter");
         }
 
         if (_partnerName != string.Empty)
@@ -871,7 +887,16 @@ public class StashUI : MonoBehaviour, IInventoryScreen
             controls += GetControl("G", "Y", "Give to " + _partnerName);
         }
 
-        controls += GetControl("Hold Space", "Hold Start", "Ready") + GetControl("Esc", "B", "Back");
+        controls += GetControl("Hold Space", "Hold Start", "Ready");
+
+        if (WantsBack)
+        {
+            controls += GetControl("Esc", "B", "Stay");
+        }
+        else
+        {
+            controls += GetControl("Esc", "B", "Back");
+        }
 
         _controlsText.text = controls;
     }
