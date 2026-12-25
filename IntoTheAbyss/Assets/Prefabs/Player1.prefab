@@ -3176,8 +3176,14 @@ MonoBehaviour:
   _renderer: {fileID: 7494401981779411755}
   _hoodieMaterial: {fileID: 2100000, guid: 76f51f7eee1d72b47980f43c4705b0aa, type: 2}
   _armbandMaterial: {fileID: 2100000, guid: 049ba3280d58c8847a8f8a9a6526b8fe, type: 2}
+  _trousersMaterial: {fileID: 2100000, guid: ab6dac769a7d3104a989555994aa9d9b, type: 2}
+  _skinMaterial: {fileID: 2100000, guid: a71b23b23aa89c24f817f912fe2a3cc0, type: 2}
+  _skinDarkMaterial: {fileID: 2100000, guid: 52eb955062aaa4c4cbc36fea4099d438, type: 2}
   _hoodieColor: {r: 0.906, g: 0.61, b: 0.19, a: 1}
   _armbandColor: {r: 0.91, g: 0.639, b: 0.227, a: 1}
+  _trousersColor: {r: 1, g: 1, b: 1, a: 1}
+  _skinColor: {r: 0.708, g: 0.537, b: 0.449, a: 1}
+  _skinDarkness: 0.42
 --- !u!1 &2995607180450054818
 GameObject:
   m_ObjectHideFlags: 0

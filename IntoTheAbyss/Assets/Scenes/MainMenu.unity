@@ -2342,7 +2342,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d98a4972e1a5db4bba6d6569204d3d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  _gameScene: TestingArea
+  _gameScene: CharacterCreator
 --- !u!224 &1785879768
 RectTransform:
   m_ObjectHideFlags: 0
