@@ -34,8 +34,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 338, y: -12}
-  m_SizeDelta: {x: 130, y: 38}
+  m_AnchoredPosition: {x: 352, y: -12}
+  m_SizeDelta: {x: 116, y: 38}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3998188252682849033
 CanvasRenderer:
@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: AK-12
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d29f8668dc958dc47afc0e88e577b1a9, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 93a0aca3a91d82046a7e3408e77fc589, type: 2}
@@ -87,7 +87,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -95,9 +95,9 @@ MonoBehaviour:
   m_fontSize: 32
   m_fontSizeBase: 32
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 32
   m_fontStyle: 0
   m_HorizontalAlignment: 4
   m_VerticalAlignment: 512
@@ -244,6 +244,8 @@ MonoBehaviour:
   selectedPanel: {fileID: 4247313084230498723}
   _rarityCorner: {fileID: 1945543832319447789}
   _rarityColors: {fileID: 11400000, guid: 9108706dbf6b8e1418a99ac3625dc870, type: 2}
+  _hiddenMark: {fileID: 0}
+  _searchCircle: {fileID: 0}
   _dropTargetLine: {fileID: 4400099978530550234}
   _nameText: {fileID: 413011845849157804}
   _ammoText: {fileID: 8886858742024750108}
