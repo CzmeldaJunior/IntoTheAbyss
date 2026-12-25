@@ -607,6 +607,74 @@ public class InventoryManager : MonoBehaviour
         OnInventoryChange?.Invoke();
     }
 
+    // GDD 3.2: fills the weapons in the weapon slots at the start of a run, from the backpack first and then from the saved stash.
+    public void FillMagazines(List<SavedItem> savedStash)
+    {
+        foreach (InventoryItem weapon in weaponSlots)
+        {
+            AmmoData ammoItem = GetAmmoItem(weapon);
+            int missing = weapon.GetMagazineSize() - weapon.currentAmmo;
+
+            if (ammoItem == null || missing <= 0) continue;
+
+            int taken = RemoveFromInventory(ammoItem, missing);
+
+            taken += SavedItem.Take(savedStash, ammoItem, missing - taken);
+
+            weapon.currentAmmo += taken;
+        }
+
+        OnInventoryChange?.Invoke();
+    }
+
+    // GDD 3.2: on extraction the rounds of every carried weapon become ammo in the backpack. What does not fit
+    // goes to the saved stash, and if that is full too, it stays in the weapon.
+    public void UnloadWeapons(List<SavedItem> savedStash, int savedStashSize)
+    {
+        // A copy, because the ammo is added to the backpack on the way.
+        List<InventoryItem> carried = new List<InventoryItem>(weaponSlots);
+        carried.AddRange(inventory);
+
+        foreach (InventoryItem weapon in carried)
+        {
+            if (!(weapon.itemData is WeaponData)) continue;
+
+            AmmoData ammoItem = GetAmmoItem(weapon);
+
+            if (ammoItem == null) continue;
+
+            int left = PutInBackpack(ammoItem, weapon.currentAmmo);
+
+            weapon.currentAmmo = SavedItem.Add(savedStash, savedStashSize, ammoItem, left);
+        }
+
+        OnInventoryChange?.Invoke();
+    }
+
+    // Started stacks first, then free slots. Returns what did not fit.
+    private int PutInBackpack(ItemData itemData, int amount)
+    {
+        foreach (InventoryItem item in inventory)
+        {
+            if (item.itemData != itemData) continue;
+
+            int added = Mathf.Min(amount, itemData.stackSize - item.amount);
+
+            item.amount += added;
+            amount -= added;
+        }
+
+        while (amount > 0 && inventory.Count < inventorySize)
+        {
+            int added = Mathf.Min(amount, itemData.stackSize);
+
+            inventory.Add(new InventoryItem(itemData, added));
+            amount -= added;
+        }
+
+        return amount;
+    }
+
     // Fills started stacks first, then a free slot. Returns true if the whole item fitted.
     private bool AddToStash(InventoryItem item)
     {

@@ -42,7 +42,7 @@ _Last updated: 2026-12-25. First version written from the code at commit `cc542a
 - Code: `RunManager.cs` (picks the zone, timers, end of the run, saving), `ExtractionZone.cs`, `RunPlayer.cs`, `RunState.cs`, `RunUI.cs` (partner's time, result), `PlayerHUD.cs` (countdown), `PlayerInput.cs` (death), `InputManager.cs` (spawning). Prefab: `Assets/Prefabs/ExtractionZone.prefab`.
 
 ### 1.2 Loot and death [Implemented]
-- After a successful extraction, a player returns to the stash with everything they carried in their loadout and can store it there with one button (see 6.7).
+- After a successful extraction, a player returns to the stash with everything they carried in their loadout and can store it there with one button (see 6.7). Their weapons are unloaded, the rounds are kept as ammo (see 3.2).
 - Jammed weapons are cleared on extraction (see 3.8).
 - On death, a player loses everything they carried: what they brought and what they found. A partner who extracts keeps their own things.
 - Quitting during a run counts as dying.
@@ -185,6 +185,9 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - Reload takes `reloadTime` seconds and pulls ammo of the weapon's ammo type from the inventory.
 - With no matching ammo in the inventory, reloading shows the "out of ammo" indicator instead.
 - Ammo left in a magazine is remembered when the weapon is unequipped, stored or picked up again.
+- **Start of a run:** the weapons in the two weapon slots are filled to their full magazine (with magazine attachments, see 3.7). The rounds are the player's own: from the backpack first, then from their stash, smallest stacks first. Without enough ammo a weapon is only partly filled. Weapons in the backpack are not filled.
+- **Extraction:** every weapon the player carries, also in the backpack, is unloaded. The rounds become ammo in the backpack. What does not fit goes to the stash, and if that is full too, it stays in the weapon.
+- Code for both: `RunManager.cs`, `InventoryManager.cs`, `SavedItem.cs`.
 - **Weapons found in the world** have a random number of rounds in the magazine, from empty to full (set when the pickup appears). Code: `WorldItem.cs`.
 - Reloading takes ammo from the **smallest stacks first**.
 
@@ -281,7 +284,7 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 - **Laser:** a thin red line from the muzzle straight ahead. It ends at the first thing it hits, or after 1/3, 2/3 or the full `range` of the weapon (with bonuses). It shows where the weapon points, not the spread. It is hidden while the muzzle is blocked.
 - **Flashlight:** makes the player's vision cone (see 7.1) wider: 60, 80 or 100 degrees by level, 45 without one. The length of the cone stays the same. It is always on while the weapon is in the player's hands and has no on/off key. Each player has their own cone. Enemies do not react to the light.
 - Weapons lying on the ground show no attachments, because weapons cannot be dropped yet (see 4.3).
-- Bonuses to the same stat add up. Ammo capacity rounds up. A bigger magazine is not filled by itself, the player has to reload.
+- Bonuses to the same stat add up. Ammo capacity rounds up. A bigger magazine is not filled by itself, the player has to reload (except at the start of a run, see 3.2).
 - Maximum spread bonuses only reduce the growth above the starting spread, so the Benelli M4's first shot stays as wide as today.
 - Move speed only counts while the weapon is in the player's hands, and multiplies with sprint (2.6).
 - Found in the world at any level, level 3 being the rarest. Upgrading with materials comes with crafting (March, see 4.4).
@@ -951,7 +954,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 
 ### 6.7 Stash [Partial] (roadmap: March)
 - Comes after the character creator (`Stash.unity`). Each player has their own half of the screen, player 1 left and player 2 right. Both halves work at the same time and each listens only to its own player's device. The run starts from here.
-- **Stash:** 60 slots for each character, with the normal stack sizes (see 4.2). Materials take slots too. Everything in it is safe.
+- **Stash:** 60 slots for each character (`stashSize` in `CharacterOptions.asset`), with the normal stack sizes (see 4.2). Materials take slots too. Everything in it is safe.
 - **Loadout:** what the character takes into the run: 2 weapons and 12 backpack slots, the same as in the level (see 4.3).
 - **Moving items:** an item can be moved to the other side (between the stash and the loadout) with one press, or grabbed and placed in a chosen slot. A weapon goes to a free weapon slot first. Attachments are fitted to and removed from the weapons of the loadout (see 3.7), and equal items join into one stack. Store all puts the whole loadout into the stash. What does not fit stays where it was.
 - **Item details:** the selected item's name, type, stack and description are under the loadout, as in the inventory (6.2).
@@ -963,7 +966,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
   - **Recycle:** always gray for now. What it gives is decided later.
 - **Giving:** done from the item menu. Moves the item, from the stash or the loadout, into the partner's **stash**. If it is full, the item stays with the giver. A fitted attachment goes only together with its weapon.
 - **Jams:** a weapon in the stash is never jammed (see 3.8).
-- **Starting:** when everyone who joined is ready, a 3 s countdown leads to the `Game` scene (see section 7). A ready player cannot move items; Back takes Ready away and stops the countdown. Each player spawns with their loadout, which is at risk from then on (see 1.2).
+- **Starting:** when everyone who joined is ready, a 3 s countdown leads to the `Game` scene (see section 7). A ready player cannot move items; Back takes Ready away and stops the countdown. Each player spawns with their loadout, which is at risk from then on (see 1.2). The two equipped weapons are filled with the player's own ammo, also from the stash (see 3.2).
 - **Going back:** when a player presses Back, their whole half is replaced by a big back arrow in their colour. They cannot move items or get ready until they press Back again, which brings their half back. The other half keeps working. The character creator opens only when the other player presses Back too. A player who is alone goes back right away.
 - **Saving:** every change is saved at once in the character's file, with the rounds, durability and attachments of weapons. Items are saved by their `itemId`. An `itemId` must never change, or saved items get lost. A saved item the game does not know is kept in the file but not shown.
 
@@ -1181,3 +1184,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-25:** Character creator background (section 6.6): the metal wall from the main menu, without sparks. Not playtested yet.
 - **2026-12-26:** Extraction (sections 1.1, 1.2, 2.3, 3.8, 6.1, 6.7, 7): a zone at one of 4 random spots in the `Game` scene, a 10 s countdown in it, 60 s for the partner, a result screen and the way back to the stash. What a player carries is now kept on extraction and lost on death or quitting. New code: `RunManager.cs`, `ExtractionZone.cs`, `RunPlayer.cs`, `RunState.cs`, `RunUI.cs`, `ExtractionData.cs`. Not playtested yet.
 - **2026-12-26:** A partner who is in the extraction zone when the 60 s run out can still finish extracting (section 1.1). Code: `RunManager.cs`. Not playtested yet.
+- **2026-12-26:** Extracting unloads all carried weapons into ammo, and a run starts with the two equipped weapons filled from the player's own ammo (sections 1.2, 3.2, 3.7, 6.7). Code: `RunManager.cs`, `InventoryManager.cs`, `SavedItem.cs`. Not playtested yet.

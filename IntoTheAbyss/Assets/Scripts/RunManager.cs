@@ -8,6 +8,9 @@ public class RunManager : MonoBehaviour
 {
     [SerializeField]
     private ExtractionData _data;
+    // Only for the size of the stash.
+    [SerializeField]
+    private CharacterOptionsData _characterOptions;
     [SerializeField]
     private InputManager _inputManager;
     [SerializeField]
@@ -74,6 +77,9 @@ public class RunManager : MonoBehaviour
         // GDD 1.2: what the player brought is at risk from now on, so quitting is the same as dying.
         if (session != null)
         {
+            // GDD 3.2: the ammo taken from the stash is saved together with the empty loadout.
+            player.GetComponent<InventoryManager>().FillMagazines(session.character.stash);
+
             SaveLoadout(session.character, new List<SavedItem>(), new List<SavedItem>());
         }
     }
@@ -133,6 +139,9 @@ public class RunManager : MonoBehaviour
         if (runPlayer.session != null)
         {
             InventoryManager inventory = runPlayer.player.GetComponent<InventoryManager>();
+
+            // GDD 3.2
+            inventory.UnloadWeapons(runPlayer.session.character.stash, _characterOptions.stashSize);
 
             SaveLoadout(
                 runPlayer.session.character,

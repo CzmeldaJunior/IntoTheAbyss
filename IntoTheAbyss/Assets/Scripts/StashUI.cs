@@ -155,7 +155,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
         get { return transform; }
     }
 
-    public void Setup(StashMenu menu, SessionPlayer player, string partnerName, ItemDatabase database)
+    public void Setup(StashMenu menu, SessionPlayer player, string partnerName, ItemDatabase database, int stashSize)
     {
         _menu = menu;
         _player = player;
@@ -164,6 +164,8 @@ public class StashUI : MonoBehaviour, IInventoryScreen
 
         _nameText.text = player.character.name;
         _messageText.text = string.Empty;
+
+        _inventoryManager.stashSize = stashSize;
 
         LoadItems(database);
         CreateSlots();

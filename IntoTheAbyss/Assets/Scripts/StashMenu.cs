@@ -12,7 +12,7 @@ public class StashMenu : MonoBehaviour
 
     [SerializeField]
     private ItemDatabase _itemDatabase;
-    // Only for the length of the countdown, the same as in the character creator.
+    // Only for the size of the stash and the length of the countdown, the same as in the character creator.
     [SerializeField]
     private CharacterOptionsData _options;
 
@@ -37,7 +37,7 @@ public class StashMenu : MonoBehaviour
 
             if (player != null)
             {
-                _halves[i].Setup(this, player, GetPartnerName(i), _itemDatabase);
+                _halves[i].Setup(this, player, GetPartnerName(i), _itemDatabase, _options.stashSize);
             }
         }
 

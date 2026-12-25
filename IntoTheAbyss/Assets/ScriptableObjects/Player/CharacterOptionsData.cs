@@ -9,6 +9,9 @@ public class CharacterOptionsData : ScriptableObject
 
     public int maxNameLength = 12;
 
+    // GDD 6.7: slots in the stash of each character.
+    public int stashSize = 60;
+
     // Saved characters keep the position of their tone in this list, so only add new ones at the end.
     public Color[] skinTones;
 

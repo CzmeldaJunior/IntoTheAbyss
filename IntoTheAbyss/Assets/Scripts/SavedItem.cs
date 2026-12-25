@@ -43,6 +43,54 @@ public class SavedItem
         return savedItems;
     }
 
+    // Takes items out of a saved list, smallest stacks first. Returns how much was taken.
+    public static int Take(List<SavedItem> savedItems, ItemData itemData, int amount)
+    {
+        List<SavedItem> stacks = savedItems.FindAll(saved => saved.itemId == itemData.itemId);
+        stacks.Sort((a, b) => a.amount.CompareTo(b.amount));
+
+        int left = amount;
+
+        foreach (SavedItem stack in stacks)
+        {
+            int taken = Mathf.Min(stack.amount, left);
+
+            stack.amount -= taken;
+            left -= taken;
+
+            if (stack.amount <= 0)
+            {
+                savedItems.Remove(stack);
+            }
+        }
+
+        return amount - left;
+    }
+
+    // Puts items into a saved list, started stacks first, then free slots. Returns what did not fit.
+    public static int Add(List<SavedItem> savedItems, int slots, ItemData itemData, int amount)
+    {
+        foreach (SavedItem saved in savedItems)
+        {
+            if (saved.itemId != itemData.itemId) continue;
+
+            int added = Mathf.Clamp(itemData.stackSize - saved.amount, 0, amount);
+
+            saved.amount += added;
+            amount -= added;
+        }
+
+        while (amount > 0 && savedItems.Count < slots)
+        {
+            int added = Mathf.Min(amount, itemData.stackSize);
+
+            savedItems.Add(FromItem(new InventoryItem(itemData, added)));
+            amount -= added;
+        }
+
+        return amount;
+    }
+
     // Null when the game does not know the item.
     public InventoryItem ToItem(ItemDatabase database)
     {
