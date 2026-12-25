@@ -1835,7 +1835,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: -620}
-  m_SizeDelta: {x: 360, y: 38}
+  m_SizeDelta: {x: 390, y: 38}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &5073693729159260274
 CanvasRenderer:
@@ -1895,9 +1895,9 @@ MonoBehaviour:
   m_fontSize: 32
   m_fontSizeBase: 32
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 32
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
@@ -2538,8 +2538,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 368, y: -620}
-  m_SizeDelta: {x: 100, y: 38}
+  m_AnchoredPosition: {x: 396, y: -620}
+  m_SizeDelta: {x: 72, y: 38}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &31944893086511615
 CanvasRenderer:
@@ -3162,6 +3162,8 @@ MonoBehaviour:
   weaponSlots: []
   inventorySize: 12
   weaponSlotsSize: 2
+  stash: []
+  stashSize: 0
   _ammoItems:
   - {fileID: 11400000, guid: c8fb8ccf809bf52439b45aa028d146a8, type: 2}
   - {fileID: 11400000, guid: 5cf492809606f054ea05e0e935832f06, type: 2}
@@ -5772,6 +5774,7 @@ MonoBehaviour:
   - {fileID: 8039221336091776285}
   _containerRowHeight: 148
   _detailName: {fileID: 4763264520341862967}
+  _rarityColors: {fileID: 11400000, guid: 9108706dbf6b8e1418a99ac3625dc870, type: 2}
   _detailStack: {fileID: 289444921432843760}
   _detailDescription: {fileID: 3038917659658700455}
   _controlsText: {fileID: 7483063089505159904}

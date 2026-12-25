@@ -1812,6 +1812,7 @@ MonoBehaviour:
   _loadoutCount: {fileID: 336532555}
   _stashCount: {fileID: 1448798431}
   _detailName: {fileID: 1609692714}
+  _rarityColors: {fileID: 11400000, guid: 9108706dbf6b8e1418a99ac3625dc870, type: 2}
   _detailStack: {fileID: 220523090}
   _detailDescription: {fileID: 40384488}
   _controlsText: {fileID: 720676599}
@@ -2157,8 +2158,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 800, y: -852}
-  m_SizeDelta: {x: 100, y: 38}
+  m_AnchoredPosition: {x: 832, y: -852}
+  m_SizeDelta: {x: 68, y: 38}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &200065410
 MonoBehaviour:
@@ -2369,6 +2370,7 @@ MonoBehaviour:
   _loadoutCount: {fileID: 146413558}
   _stashCount: {fileID: 1774983357}
   _detailName: {fileID: 355161628}
+  _rarityColors: {fileID: 11400000, guid: 9108706dbf6b8e1418a99ac3625dc870, type: 2}
   _detailStack: {fileID: 200065410}
   _detailDescription: {fileID: 1218983105}
   _controlsText: {fileID: 144274387}
@@ -2542,8 +2544,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 360, y: -852}
-  m_SizeDelta: {x: 100, y: 38}
+  m_AnchoredPosition: {x: 392, y: -852}
+  m_SizeDelta: {x: 68, y: 38}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &220523090
 MonoBehaviour:
@@ -3218,7 +3220,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 500, y: -852}
-  m_SizeDelta: {x: 300, y: 38}
+  m_SizeDelta: {x: 325, y: 38}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &355161628
 MonoBehaviour:
@@ -3270,9 +3272,9 @@ MonoBehaviour:
   m_fontSize: 32
   m_fontSizeBase: 32
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 32
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
@@ -10353,7 +10355,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 60, y: -852}
-  m_SizeDelta: {x: 300, y: 38}
+  m_SizeDelta: {x: 325, y: 38}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1609692714
 MonoBehaviour:
@@ -10405,9 +10407,9 @@ MonoBehaviour:
   m_fontSize: 32
   m_fontSizeBase: 32
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 32
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
