@@ -112,8 +112,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c38666af7e77113428ef193fd714330d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
-  itemData: {fileID: 0}
+  itemData: {fileID: 11400000, guid: f751b77751da9a64b85e4adc012dccbe, type: 2}
   amount: 0
+  _fixedDurability: -1
 --- !u!65 &6280775522396625969
 BoxCollider:
   m_ObjectHideFlags: 0

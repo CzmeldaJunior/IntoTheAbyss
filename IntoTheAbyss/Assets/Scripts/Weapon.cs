@@ -54,6 +54,9 @@ public class Weapon : MonoBehaviour
     // GDD 3.7: length of the laser line in metres, 0 without a laser.
     private float _laserRange;
 
+    // GDD 3.7: angle of the vision cone with the fitted flashlight in degrees, 0 without one.
+    public float FlashlightConeAngle { get; private set; }
+
     private WeaponAttachmentView _attachmentView;
 
     // GDD 2.6: spread grows faster while the player is Exhausted.
@@ -161,6 +164,7 @@ public class Weapon : MonoBehaviour
         _noiseLoudness = _weaponData.noiseLoudness * (1f + _item.SumBonus(attachment => attachment.noiseBonus));
         MoveSpeedMultiplier = 1f + _item.SumBonus(attachment => attachment.moveSpeedBonus);
         _laserRange = _range * _item.SumBonus(attachment => attachment.laserLength);
+        FlashlightConeAngle = _item.SumBonus(attachment => attachment.flashlightConeAngle);
 
         if (_attachmentView != null)
         {

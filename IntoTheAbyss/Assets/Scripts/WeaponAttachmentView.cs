@@ -93,10 +93,12 @@ public class WeaponAttachmentView : MonoBehaviour
             return;
         }
 
+        Quaternion rotation = _modelRotation * Quaternion.AngleAxis(part.roll, Vector3.right);
+
         GameObject model = Instantiate(part.model, mountPoint.point);
-        model.transform.localRotation = _modelRotation;
+        model.transform.localRotation = rotation;
         model.transform.localScale = Vector3.one;
-        model.transform.localPosition = -(_modelRotation * part.fitPoint);
+        model.transform.localPosition = -(rotation * part.fitPoint);
 
         _spawnedModels.Add(model);
 
