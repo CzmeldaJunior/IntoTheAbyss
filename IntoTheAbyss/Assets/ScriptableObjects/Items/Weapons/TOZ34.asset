@@ -30,6 +30,7 @@ MonoBehaviour:
   range: 8
   spread: 0.3
   noiseLoudness: 1
+  muzzleFlash: {fileID: 5928015319120704658, guid: 7c878467b9e499b44bf87daa8fe26235, type: 3}
   bloomPerShot: 0.04
   maxSpread: 0.4
   bloomRecoveryDelay: 0.1

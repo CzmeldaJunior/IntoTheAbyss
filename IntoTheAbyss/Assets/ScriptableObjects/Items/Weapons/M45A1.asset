@@ -29,6 +29,8 @@ MonoBehaviour:
   magazineSize: 7
   range: 30
   spread: 0.005
+  noiseLoudness: 1
+  muzzleFlash: {fileID: 7379987798931648725, guid: d9789c57ef6a6c94c9571e81054e42b0, type: 3}
   bloomPerShot: 0.02
   maxSpread: 0.09
   bloomRecoveryDelay: 0.1
