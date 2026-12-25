@@ -131,7 +131,7 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
     private void OnEnable()
     {
         _inventoryManager.OnInventoryChange += SetDirty;
-        _inventoryManager.OnHeldItemChange += UpdateBlockedWeapons;
+        _inventoryManager.OnHeldItemChange += UpdateBlockedSlots;
         _player.OnHealthChanged += SetDirty;
         _containerSearcher.OnSlotRevealed += SetDirty;
 
@@ -144,7 +144,7 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
     private void OnDisable()
     {
         _inventoryManager.OnInventoryChange -= SetDirty;
-        _inventoryManager.OnHeldItemChange -= UpdateBlockedWeapons;
+        _inventoryManager.OnHeldItemChange -= UpdateBlockedSlots;
         _player.OnHealthChanged -= SetDirty;
         _containerSearcher.OnSlotRevealed -= SetDirty;
 
@@ -371,7 +371,7 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
 
         }
 
-        UpdateBlockedWeapons();
+        UpdateBlockedSlots();
         UpdateContainerSlots();
         UpdateAttachmentSlots();
         UpdateNavigation();
@@ -379,12 +379,12 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
         ShowDetails(_selectedSlot);
     }
 
-    // GDD 3.7: weapons that cannot take the grabbed attachment are red.
-    private void UpdateBlockedWeapons()
+    // GDD 3.7: the attachment slots of a weapon that cannot take the grabbed attachment are red.
+    private void UpdateBlockedSlots()
     {
-        for (int i = 0; i < _weaponUIslots.Count; i++)
+        foreach (InventoryUISlot slot in _attachmentUIslots)
         {
-            _weaponUIslots[i].SetBlocked(_inventoryManager.IsBlockedForHeldItem(i));
+            slot.SetBlocked(_inventoryManager.IsBlockedForHeldItem(slot.slotIndex));
         }
     }
 

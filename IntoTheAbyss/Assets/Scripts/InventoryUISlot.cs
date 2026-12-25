@@ -65,7 +65,10 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     private TMP_Text _nameText;
     [SerializeField]
     private TMP_Text _ammoText;
-    // GDD 3.7: red, over a weapon that cannot take the grabbed attachment.
+
+    [Header("--ONLY IN ATTACHMENT SLOTS--")]
+
+    // GDD 3.7: red, when the weapon cannot take the grabbed attachment.
     [SerializeField]
     private GameObject _blockedLayer;
 
