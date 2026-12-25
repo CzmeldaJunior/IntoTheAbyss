@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: HeavyMagFastLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: HeavyMagFastLvl1
   itemName: Heavy fast mag 1
   description: -15% reload time.
   icon: {fileID: 21300000, guid: 1d12899dab496d944a56515c0f2eecba, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: c74ac898035769b4f8104f7d9f8f7f22, type: 3}
     mount: 0
     fitPoint: {x: 0, y: 0.0275, z: 0.0819}
+    roll: 0

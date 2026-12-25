@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 921b01c8346a2bd4ab375292cbca1713, type: 3}
   m_Name: Mp7
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  itemId: 
+  itemId: Mp7
   itemName: MP7
   description: Uses light ammo.
   icon: {fileID: 21300000, guid: 695547bbe6cd8734d914a9853012a5b6, type: 3}

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 921b01c8346a2bd4ab375292cbca1713, type: 3}
   m_Name: M5SCW
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  itemId: 
+  itemId: M5SCW
   itemName: M5 SCW
   description: Uses medium ammo.
   icon: {fileID: 21300000, guid: abf115a1e7088c24c90de9ecace23a5f, type: 3}

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 921b01c8346a2bd4ab375292cbca1713, type: 3}
   m_Name: C14
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  itemId: 
+  itemId: C14
   itemName: C14 Timberwolf
   description: Bolt-action sniper rifle. Uses heavy ammo.
   icon: {fileID: 21300000, guid: 029a553c9fe5f6544b130c4246566c57, type: 3}

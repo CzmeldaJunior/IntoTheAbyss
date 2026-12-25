@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: MediumMagHybridLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: MediumMagHybridLvl3
   itemName: Medium hybrid mag 3
   description: +30% ammo capacity, -20% reload time.
   icon: {fileID: 21300000, guid: 062528457641ea94d8a567c8a81faa12, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: 0551d4ec46f4c9e4a818d34d36d625a6, type: 3}
     mount: 0
     fitPoint: {x: -0.02852, y: 0.07975, z: 0.12143}
+    roll: 0

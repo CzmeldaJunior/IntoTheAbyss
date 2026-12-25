@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: ScopeLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: ScopeLvl3
   itemName: Scope 3
   description: -20% maximum spread.
   icon: {fileID: 21300000, guid: c54509a0db38f58469a43b9bd4920287, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: c173104edb5a95848a4e5bf187943aa1, type: 3}
     mount: 2
     fitPoint: {x: 0, y: 0.0473, z: -0.09673}
+    roll: 0

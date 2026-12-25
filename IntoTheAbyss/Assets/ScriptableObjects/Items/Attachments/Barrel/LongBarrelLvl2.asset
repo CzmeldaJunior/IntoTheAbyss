@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: LongBarrelLvl2
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: LongBarrelLvl2
   itemName: Long barrel 2
   description: -12% spread added per shot, +20% range.
   icon: {fileID: 21300000, guid: 67a2f6f8cc2a6ee49802a5ac2b7f8ab2, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: 5c142091600992f429c20d67e1c5200a, type: 3}
     mount: 1
     fitPoint: {x: -0.1529, y: 0.02938, z: 0}
+    roll: 0

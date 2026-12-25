@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
   m_Name: DuctTape
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemId: 
+  itemId: DuctTape
   itemName: Duct tape
   description: Crafting material.
   icon: {fileID: 21300000, guid: 79caf75e8b39b4d4e9ac8aabeeacbd26, type: 3}

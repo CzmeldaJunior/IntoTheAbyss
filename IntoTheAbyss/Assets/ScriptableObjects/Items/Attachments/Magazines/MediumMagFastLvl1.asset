@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: MediumMagFastLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: MediumMagFastLvl1
   itemName: Medium fast mag 1
   description: -15% reload time.
   icon: {fileID: 21300000, guid: 3aa1b5f6162ed5b42b2255302d5b5715, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: e8725dfe827d9864889827cd67e7ce90, type: 3}
     mount: 0
     fitPoint: {x: -0.02285, y: 0.0231, z: 0.10638}
+    roll: 0

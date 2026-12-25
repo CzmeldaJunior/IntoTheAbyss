@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: FlashlightLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: FlashlightLvl3
   itemName: Flashlight 3
   description: -12% maximum spread. Vision cone 100 degrees.
   icon: {fileID: 21300000, guid: 3d197acabefd7fe4494a8daaf5195ea5, type: 3}

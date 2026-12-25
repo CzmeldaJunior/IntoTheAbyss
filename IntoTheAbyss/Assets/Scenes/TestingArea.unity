@@ -4027,6 +4027,7 @@ MonoBehaviour:
   - {fileID: 1286125593}
   - {fileID: 659779265}
   _characterOptions: {fileID: 11400000, guid: 96564cd871bea2b47873d75f1b8ee48d, type: 2}
+  _itemDatabase: {fileID: 11400000, guid: 82545bcccc4405346882e10ffb6835d7, type: 2}
 --- !u!4 &448470969
 Transform:
   m_ObjectHideFlags: 0

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: LightMagFastLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: LightMagFastLvl1
   itemName: Light fast mag 1
   description: -15% reload time.
   icon: {fileID: 21300000, guid: cb3d4a5fffa54df4b98561191447d305, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: d167aec1336f1ff418ed4d5f7d46c951, type: 3}
     mount: 0
     fitPoint: {x: -0.00039, y: 0.0187, z: -0.05307}
+    roll: 0

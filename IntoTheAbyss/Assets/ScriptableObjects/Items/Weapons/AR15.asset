@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 921b01c8346a2bd4ab375292cbca1713, type: 3}
   m_Name: AR15
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  itemId: 
+  itemId: AR15
   itemName: AR-15
   description: Assault rifle. Uses medium ammo.
   icon: {fileID: 21300000, guid: 72a98faeede717244bd9d39c74602e7d, type: 3}

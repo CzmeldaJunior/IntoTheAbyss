@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd1a999c11e7b8845a6991b02e232996, type: 3}
   m_Name: Bandage
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
-  itemId: 
+  itemId: Bandage
   itemName: Bandage
   description: Heals 2 HP per second for 10 seconds. Takes 2 seconds to use.
   icon: {fileID: 21300000, guid: 18d022044367ad042a7450a0f038d6d6, type: 3}

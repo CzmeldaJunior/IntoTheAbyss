@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
   m_Name: ElectronicComponents
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemId: 
+  itemId: ElectronicComponents
   itemName: Electronic components
   description: Crafting material.
   icon: {fileID: 21300000, guid: 5e7d0a15e858cc444a72612896e86640, type: 3}

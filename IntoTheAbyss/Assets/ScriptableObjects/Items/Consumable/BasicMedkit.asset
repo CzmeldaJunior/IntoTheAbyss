@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd1a999c11e7b8845a6991b02e232996, type: 3}
   m_Name: BasicMedkit
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
-  itemId: 
+  itemId: BasicMedkit
   itemName: Basic medkit
   description: Heals 25 HP. Takes 2 seconds to use.
   icon: {fileID: 21300000, guid: 3bff2d313abb58e46bc3019b52e2a56e, type: 3}
@@ -25,6 +25,6 @@ MonoBehaviour:
   staminaAdd: 0
   effect: 0
   useTime: 2
-  speedMultiplier: 1.5
+  healPerSecond: 0
   effectDuration: 8
   statusEffect: {fileID: 0}

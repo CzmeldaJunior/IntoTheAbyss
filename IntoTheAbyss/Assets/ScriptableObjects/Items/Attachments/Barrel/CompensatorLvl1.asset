@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: CompensatorLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: CompensatorLvl1
   itemName: Compensator 1
   description: -15% spread added per shot.
   icon: {fileID: 21300000, guid: 8accc63969cbfe64e92178a2a09bc131, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: eff3822cb8bc82749b98f3e55424f41b, type: 3}
     mount: 1
     fitPoint: {x: -0.08965, y: 0.03567, z: -0.00198}
+    roll: 0

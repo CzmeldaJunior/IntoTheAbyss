@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: ShellTubeExtendedLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: ShellTubeExtendedLvl3
   itemName: Extended shell tube 3
   description: +75% ammo capacity.
   icon: {fileID: 21300000, guid: 6c3c6bfc26f65bf479a027a329849075, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: c62442a74c8562e4a8097e51d8cde8f7, type: 3}
     mount: 5
     fitPoint: {x: 0.1617, y: 0.02577, z: -0.0198}
+    roll: 0

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: RedDotLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: RedDotLvl3
   itemName: Red dot 3
   description: +100% spread recovery.
   icon: {fileID: 21300000, guid: 0ee321d00619d7d409ca5c5ca34e1db7, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: 5eb6c12d5ce0ff648881c4b63c2c0ff7, type: 3}
     mount: 2
     fitPoint: {x: 0, y: 0.055, z: -0.09487}
+    roll: 0

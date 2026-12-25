@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: HolographicLvl2
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: HolographicLvl2
   itemName: Holographic 2
   description: -8% maximum spread, +30% spread recovery.
   icon: {fileID: 21300000, guid: 6269461382e9d8f43bccd78c703babd2, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: 00cfb9f54573a6544a4aa558db6f12d7, type: 3}
     mount: 2
     fitPoint: {x: 0, y: 0.0528, z: -0.06875}
+    roll: 0

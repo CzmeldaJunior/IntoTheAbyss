@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ea3284f12f6611448e2785714e1fee8, type: 3}
   m_Name: NoiseMaker
   m_EditorClassIdentifier: Assembly-CSharp::ThrowableData
-  itemId: 
+  itemId: NoiseMaker
   itemName: Noise-maker
   description: Makes noise for a few seconds where it lands to lure enemies away.
   icon: {fileID: -8933305410254569968, guid: 0007ab04d06eef046acfae7b6ea62250, type: 3}

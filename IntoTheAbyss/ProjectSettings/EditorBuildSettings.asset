@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Stash.unity
     guid: 986095b27fe330d48bd6de006d8f302e
   - enabled: 1
+    path: Assets/Scenes/Game.unity
+    guid: 96a9f16b90cc93147b19d9d65c0efc6c
+  - enabled: 1
     path: Assets/Scenes/TestingArea.unity
     guid: 97d6876506db14340968897d7ff4c2e7
   - enabled: 0

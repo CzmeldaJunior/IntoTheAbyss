@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
   m_Name: Cloth
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemId: 
+  itemId: Cloth
   itemName: Cloth
   description: Crafting material.
   icon: {fileID: 5038190661312554970, guid: 9239cc1e4ed41b441be010963ecc0482, type: 3}

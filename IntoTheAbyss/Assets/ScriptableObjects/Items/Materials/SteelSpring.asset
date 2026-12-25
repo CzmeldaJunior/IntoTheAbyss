@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
   m_Name: SteelSpring
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemId: 
+  itemId: SteelSpring
   itemName: Steel spring
   description: Crafting material.
   icon: {fileID: 21300000, guid: 5014e3d4e85424744a066f27b620bfff, type: 3}

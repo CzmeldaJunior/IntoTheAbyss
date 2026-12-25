@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
   m_Name: PlasticParts
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemId: 
+  itemId: PlasticParts
   itemName: Plastic parts
   description: Crafting material.
   icon: {fileID: 21300000, guid: 2af5f23a44e04284d8c0487886bdd5e8, type: 3}

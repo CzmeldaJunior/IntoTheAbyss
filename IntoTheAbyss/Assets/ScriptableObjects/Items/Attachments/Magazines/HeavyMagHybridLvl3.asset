@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: HeavyMagHybridLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: HeavyMagHybridLvl3
   itemName: Heavy hybrid mag 3
   description: +30% ammo capacity, -20% reload time.
   icon: {fileID: 21300000, guid: e18be9895c46b7e4897e677303a63e21, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: 9d230585a0c258f4287bff520a4dc5e5, type: 3}
     mount: 0
     fitPoint: {x: 0.00471, y: 0.0968, z: 0.09414}
+    roll: 0

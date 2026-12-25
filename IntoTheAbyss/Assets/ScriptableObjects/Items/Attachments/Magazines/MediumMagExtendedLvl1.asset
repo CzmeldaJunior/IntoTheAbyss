@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: MediumMagExtendedLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: MediumMagExtendedLvl1
   itemName: Medium extended mag 1
   description: +25% ammo capacity.
   icon: {fileID: 21300000, guid: 2f7880baaa1a0f342b325aeb53e00a46, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: 6f423b7caf433e44cb7b48ed6f5f1a5d, type: 3}
     mount: 0
     fitPoint: {x: -0.04214, y: 0.0231, z: 0.13584}
+    roll: 0

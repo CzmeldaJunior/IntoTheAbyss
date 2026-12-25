@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: HorizontalGripLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: HorizontalGripLvl1
   itemName: Horizontal grip 1
   description: -5% maximum spread, +5% move speed.
   icon: {fileID: 21300000, guid: 93f1d7c362fa8914c9c648306b01a661, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0.05
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: 11766c5a3ae05a04d9d1ee56d80ca65b, type: 3}
     mount: 3
     fitPoint: {x: 0, y: 0.0275, z: 0.06469}
+    roll: 0

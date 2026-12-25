@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: HeavyMagExtendedLvl1
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: HeavyMagExtendedLvl1
   itemName: Heavy extended mag 1
   description: +25% ammo capacity.
   icon: {fileID: 21300000, guid: 67763821e8a8ab34db37bba7b60829e0, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: 76b04551002c513428be413a18d10deb, type: 3}
     mount: 0
     fitPoint: {x: 0, y: 0.0297, z: 0.10885}
+    roll: 0

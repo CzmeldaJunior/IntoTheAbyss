@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 921b01c8346a2bd4ab375292cbca1713, type: 3}
   m_Name: ASVal
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  itemId: 
+  itemId: ASVal
   itemName: AS Val
   description: Suppressed assault rifle. Uses medium ammo.
   icon: {fileID: 21300000, guid: ad3a65a0739dd5044b68ab19adfde247, type: 3}

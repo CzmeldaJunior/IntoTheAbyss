@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
   m_Name: MediumGunParts
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemId: 
+  itemId: MediumGunParts
   itemName: Medium gun parts
   description: Crafting material.
   icon: {fileID: 21300000, guid: 7381e92f199cfa149be34f6a100af677, type: 3}

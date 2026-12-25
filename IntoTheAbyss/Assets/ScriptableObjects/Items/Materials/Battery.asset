@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
   m_Name: Battery
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemId: 
+  itemId: Battery
   itemName: Battery
   description: Crafting material.
   icon: {fileID: 21300000, guid: ab210c7c9a98d934b90563e94c5f17ae, type: 3}

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: LaserLvl2
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: LaserLvl2
   itemName: Laser 2
   description: -8% maximum spread.
   icon: {fileID: 21300000, guid: 88aa84589d0d1b444a72df071e19b66a, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0.6666667
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: 27da3157125e35c40ba493d598f6cea7, type: 3}
     mount: 4
     fitPoint: {x: 0, y: 0.0704, z: -0.05115}
+    roll: 0

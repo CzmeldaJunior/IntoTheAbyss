@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: SuppressorLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: SuppressorLvl3
   itemName: Suppressor 3
   description: -10% spread added per shot, -50% noise.
   icon: {fileID: 21300000, guid: af334b20983ada640bbc0646b41d71c6, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: -0.5
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: ef72c321c6a338644a3fa95b28ef4884, type: 3}
     mount: 1
     fitPoint: {x: -0.1452, y: 0.04923, z: 0}
+    roll: 0

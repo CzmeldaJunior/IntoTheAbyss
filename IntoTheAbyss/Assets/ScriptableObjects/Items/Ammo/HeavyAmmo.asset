@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33f4e05b217bb5d4c8d3038ff6d75aae, type: 3}
   m_Name: HeavyAmmo
   m_EditorClassIdentifier: Assembly-CSharp::AmmoData
-  itemId: 
+  itemId: HeavyAmmo
   itemName: Heavy ammo
   description: No weapon uses it yet.
   icon: {fileID: 4889034223520158334, guid: 25e48db2e23a96942b868dfc97d0ec46, type: 3}

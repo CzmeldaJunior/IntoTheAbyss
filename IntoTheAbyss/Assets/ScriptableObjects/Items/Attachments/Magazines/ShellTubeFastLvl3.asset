@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bccbf23cb11058a449b53a7a5ef637e8, type: 3}
   m_Name: ShellTubeFastLvl3
   m_EditorClassIdentifier: Assembly-CSharp::AttachmentData
-  itemId: 
+  itemId: ShellTubeFastLvl3
   itemName: Fast shell tube 3
   description: -35% reload time.
   icon: {fileID: 21300000, guid: 7e25aebdc5b2c174cb1d7b0a00bfaecc, type: 3}
@@ -33,7 +33,9 @@ MonoBehaviour:
   noiseBonus: 0
   moveSpeedBonus: 0
   laserLength: 0
+  flashlightConeAngle: 0
   fittedParts:
   - model: {fileID: 919132149155446097, guid: d8baa36abd17ef84f9647a65d4f2dee8, type: 3}
     mount: 6
     fitPoint: {x: 0, y: 0, z: 0}
+    roll: 0

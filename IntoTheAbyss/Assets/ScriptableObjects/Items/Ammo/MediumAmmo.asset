@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33f4e05b217bb5d4c8d3038ff6d75aae, type: 3}
   m_Name: MediumAmmo
   m_EditorClassIdentifier: Assembly-CSharp::AmmoData
-  itemId: 
+  itemId: MediumAmmo
   itemName: Medium ammo
   description: For rifles.
   icon: {fileID: -8051459782958451447, guid: b8a32117026e47544b377cadc02e377e, type: 3}

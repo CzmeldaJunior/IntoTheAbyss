@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd1a999c11e7b8845a6991b02e232996, type: 3}
   m_Name: CprMachine
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
-  itemId: 
+  itemId: CprMachine
   itemName: CPR machine
   description: Chest-compression machine. Revives a downed partner. Not usable yet.
   icon: {fileID: 21300000, guid: cda52a4f2459a134fad0bdfe046b9964, type: 3}
@@ -25,6 +25,6 @@ MonoBehaviour:
   staminaAdd: 0
   effect: 2
   useTime: 3
-  speedMultiplier: 1.5
+  healPerSecond: 0
   effectDuration: 8
   statusEffect: {fileID: 0}

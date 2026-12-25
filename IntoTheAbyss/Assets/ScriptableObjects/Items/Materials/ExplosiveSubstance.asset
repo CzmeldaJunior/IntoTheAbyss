@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda83998fb1f2024aa26ad51f444a049, type: 3}
   m_Name: ExplosiveSubstance
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemId: 
+  itemId: ExplosiveSubstance
   itemName: Explosive substance
   description: Crafting material.
   icon: {fileID: 21300000, guid: caf854f8408453e4d958d68595814b44, type: 3}
