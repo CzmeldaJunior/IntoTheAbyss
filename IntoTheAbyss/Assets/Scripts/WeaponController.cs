@@ -104,11 +104,10 @@ public class WeaponController : MonoBehaviour
     }
 
     // GDD 2.8: shrinks the weapon and moves its grip to the right hand.
-    // The muzzle stays as high as with the full size, so bullets fly at the same height.
+    // The muzzle goes to the height of this object, so bullets of every weapon fly at the same height.
     private void PlaceInHands(Weapon weapon)
     {
         Transform weaponTransform = weapon.transform;
-        float muzzleHeight = transform.InverseTransformPoint(weapon.firePoint.position).y;
 
         weaponTransform.localScale *= _handScale;
 
@@ -122,7 +121,7 @@ public class WeaponController : MonoBehaviour
             position.z += _gripForward + grip.extraForward - gripForward;
         }
 
-        position.y += muzzleHeight - transform.InverseTransformPoint(weapon.firePoint.position).y;
+        position.y -= transform.InverseTransformPoint(weapon.firePoint.position).y;
 
         weaponTransform.localPosition = position;
     }
