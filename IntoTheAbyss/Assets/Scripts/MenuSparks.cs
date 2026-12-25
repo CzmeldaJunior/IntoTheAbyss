@@ -42,7 +42,7 @@ public class MenuSparks : MaskableGraphic
     [SerializeField, Range(0f, 1f)]
     private float _brightness = 1f;
     [SerializeField, Range(0f, 1f)]
-    private float _glowStrength = 0.4f;
+    private float _glowStrength = 0.09f;
     [SerializeField, Tooltip("Length of the trail, part of the spark's life")]
     private float _trailLength = 0.016f;
 
@@ -150,8 +150,8 @@ public class MenuSparks : MaskableGraphic
         Vector2 tail = GetPosition(spark, Mathf.Max(0f, progress - _trailLength), rect);
 
         AddTrail(vh, tail, head, spark.size, alpha);
-        AddDot(vh, head, 14f + 7f * spark.size, alpha * _glowStrength);
-        AddDot(vh, head, spark.size * 1.6f, alpha);
+        AddDot(vh, head, 12f + 6f * spark.size, alpha * _glowStrength);
+        AddDot(vh, head, spark.size * 2.2f, alpha);
     }
 
     private Vector2 GetPosition(Spark spark, float progress, Rect rect)

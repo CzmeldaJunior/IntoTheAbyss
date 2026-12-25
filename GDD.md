@@ -898,7 +898,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - Settings is greyed out until its contents exist (May).
 - **Background:** [Implemented]. A very dark grey metal wall in an industrial, dystopian style: large plates with screws and vents, and pipes and cables in the gaps between them. The plates behind the title and the buttons are plain, so the text stays readable. It is a still picture (`Assets/UI/Menu/MenuMetalWall.png`, 2560x1440). On screens that are not 16:9 it fills the screen and is cropped, never stretched. Only the main menu uses it: the character creator and the stash keep the plain dark gradient.
 - **Sparks:** [Implemented]. A few small white sparks rise slowly from the bottom edge of the screen, sway a little, flicker and fade out. They are drawn in front of the wall and behind the text, and they are random, so there is no visible loop. About 40 at a time, each lives 6.5 to 9.5 seconds and rises 20 to 90% of the screen height (most stay low). Number, lifetime, height, size, sway and brightness are set on the `Sparks` object in `MainMenu.unity`.
-- **Title:** THE and ABYSS are the same light colour as INTO but see-through (42% and 20%), so the wall shows through them.
+- **Title:** THE and ABYSS are the same light colour as INTO but mostly see-through (opacity 21% and 6%), so the wall shows through them.
 - Code: `MainMenu.cs`, `MenuButton.cs`, `MenuSparks.cs`.
 
 ### 6.5 Item tooltip [Implemented]
