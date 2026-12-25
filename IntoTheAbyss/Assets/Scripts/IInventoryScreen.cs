@@ -10,6 +10,9 @@ public interface IInventoryScreen
     // An item was dragged from one slot to another.
     void MoveBetweenSlots(InventoryUISlot from, InventoryUISlot to);
 
+    // The dragged item, null when the drag ends.
+    void HoldItem(InventoryItem item);
+
     // Left mouse button.
     void ClickSlot(InventoryUISlot slot);
 

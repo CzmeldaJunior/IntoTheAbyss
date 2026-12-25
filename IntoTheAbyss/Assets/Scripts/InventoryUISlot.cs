@@ -65,6 +65,9 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     private TMP_Text _nameText;
     [SerializeField]
     private TMP_Text _ammoText;
+    // GDD 3.7: red, over a weapon that cannot take the grabbed attachment.
+    [SerializeField]
+    private GameObject _blockedLayer;
 
     [Header("--DIMMING--")]
 
@@ -77,6 +80,7 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     // The screen this slot belongs to.
     private IInventoryScreen _screen;
+    private bool _isDragged;
 
     public CanvasGroup canvasGroup;
     public RectTransform visualRoot;
@@ -113,6 +117,7 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     {
         SetSelected(false);
         _dropTargetLine.SetActive(false);
+        EndDrag();
     }
 
     public void SetAccentColor(Color color)
@@ -299,6 +304,11 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         UpdateDimming();
     }
 
+    public void SetBlocked(bool isBlocked)
+    {
+        _blockedLayer.SetActive(isBlocked);
+    }
+
     public void SetSelected(bool selected)
     {
         selectedPanel.SetActive(selected);
@@ -315,6 +325,9 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         visualRoot.SetParent(_screen.DragLayer);
         canvasGroup.blocksRaycasts = false;
+
+        _isDragged = true;
+        _screen.HoldItem(Item);
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -325,6 +338,15 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     public void OnEndDrag(PointerEventData eventData)
     {
         ReturnVisual();
+        EndDrag();
+    }
+
+    private void EndDrag()
+    {
+        if (!_isDragged) return;
+
+        _isDragged = false;
+        _screen.HoldItem(null);
     }
 
     private void ReturnVisual()

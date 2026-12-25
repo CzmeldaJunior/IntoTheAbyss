@@ -35,6 +35,11 @@ public class InventoryManager : MonoBehaviour
 
     public event Action OnInventoryChange;
 
+    // The grabbed item: dragged with the mouse or picked with a gamepad. Null when nothing is grabbed.
+    public InventoryItem HeldItem { get; private set; }
+
+    public event Action OnHeldItemChange;
+
     public void NotifyInventoryChanged()
     {
         OnInventoryChange?.Invoke();
@@ -747,6 +752,7 @@ public class InventoryManager : MonoBehaviour
             {
                 _fromSlot = slot;
                 _fromSlot.SetPicked(true);
+                HoldItem(slot.Item);
             }
 
             return;
@@ -766,5 +772,21 @@ public class InventoryManager : MonoBehaviour
 
         _fromSlot.SetPicked(false);
         _fromSlot = null;
+        HoldItem(null);
+    }
+
+    public void HoldItem(InventoryItem item)
+    {
+        HeldItem = item;
+
+        OnHeldItemChange?.Invoke();
+    }
+
+    // GDD 3.7: an attachment is grabbed that the weapon in this weapon slot cannot take.
+    public bool IsBlockedForHeldItem(int weaponIndex)
+    {
+        if (HeldItem == null || weaponIndex >= weaponSlots.Count) return false;
+
+        return HeldItem.itemData is AttachmentData attachment && !CanFit(weaponSlots[weaponIndex], attachment);
     }
 }

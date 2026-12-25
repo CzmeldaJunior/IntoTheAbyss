@@ -131,6 +131,7 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
     private void OnEnable()
     {
         _inventoryManager.OnInventoryChange += SetDirty;
+        _inventoryManager.OnHeldItemChange += UpdateBlockedWeapons;
         _player.OnHealthChanged += SetDirty;
         _containerSearcher.OnSlotRevealed += SetDirty;
 
@@ -143,6 +144,7 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
     private void OnDisable()
     {
         _inventoryManager.OnInventoryChange -= SetDirty;
+        _inventoryManager.OnHeldItemChange -= UpdateBlockedWeapons;
         _player.OnHealthChanged -= SetDirty;
         _containerSearcher.OnSlotRevealed -= SetDirty;
 
@@ -157,6 +159,11 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
     public void MoveBetweenSlots(InventoryUISlot from, InventoryUISlot to)
     {
         _inventoryManager.MoveBetweenSlots(from, to);
+    }
+
+    public void HoldItem(InventoryItem item)
+    {
+        _inventoryManager.HoldItem(item);
     }
 
     // GDD 4.12: a click takes the item out of a loot container.
@@ -364,11 +371,21 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
 
         }
 
+        UpdateBlockedWeapons();
         UpdateContainerSlots();
         UpdateAttachmentSlots();
         UpdateNavigation();
         UpdateHealth();
         ShowDetails(_selectedSlot);
+    }
+
+    // GDD 3.7: weapons that cannot take the grabbed attachment are red.
+    private void UpdateBlockedWeapons()
+    {
+        for (int i = 0; i < _weaponUIslots.Count; i++)
+        {
+            _weaponUIslots[i].SetBlocked(_inventoryManager.IsBlockedForHeldItem(i));
+        }
     }
 
     // Moving with the stick or the keys: a weapon is left of its attachment slots, the backpack is below.

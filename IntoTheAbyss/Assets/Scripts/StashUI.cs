@@ -170,6 +170,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
         }
 
         _inventoryManager.OnInventoryChange += OnItemsChanged;
+        _inventoryManager.OnHeldItemChange += UpdateBlockedWeapons;
 
         SetFilter(StashFilter.All);
         SetReady(false);
@@ -181,6 +182,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     private void OnDestroy()
     {
         _inventoryManager.OnInventoryChange -= OnItemsChanged;
+        _inventoryManager.OnHeldItemChange -= UpdateBlockedWeapons;
 
         if (_ownActions != null)
         {
@@ -423,6 +425,11 @@ public class StashUI : MonoBehaviour, IInventoryScreen
         _inventoryManager.MoveBetweenSlots(from, to);
     }
 
+    public void HoldItem(InventoryItem item)
+    {
+        _inventoryManager.HoldItem(item);
+    }
+
     public void ClickSlot(InventoryUISlot slot)
     {
         MoveToOtherSide(slot);
@@ -569,6 +576,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
             }
         }
 
+        UpdateBlockedWeapons();
         UpdateAttachmentSlots();
         UpdateStashSlots();
 
@@ -601,6 +609,15 @@ public class StashUI : MonoBehaviour, IInventoryScreen
         if (item != null && item.itemData is WeaponData)
         {
             slot.SetQuantityText(GetDurabilityText(item));
+        }
+    }
+
+    // GDD 3.7: weapons that cannot take the grabbed attachment are red.
+    private void UpdateBlockedWeapons()
+    {
+        for (int i = 0; i < _weaponSlots.Count; i++)
+        {
+            _weaponSlots[i].SetBlocked(_inventoryManager.IsBlockedForHeldItem(i));
         }
     }
 
