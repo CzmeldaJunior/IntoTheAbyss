@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // GDD 6.6: one line of the character creator: a character, a part of the look or a skin tone.
-public class CharacterMenuRow : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
+public class CharacterMenuRow : MonoBehaviour, IPointerMoveHandler, IPointerClickHandler
 {
     // Skin tones have no label, characters have no colour.
     [SerializeField]
@@ -55,7 +55,8 @@ public class CharacterMenuRow : MonoBehaviour, IPointerEnterHandler, IPointerCli
         }
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
+    // Only a moving mouse points at a row, not a row that appears under a still one.
+    public void OnPointerMove(PointerEventData eventData)
     {
         OnPointed?.Invoke(this);
     }

@@ -9,6 +9,9 @@ using UnityEngine.UI;
 // set its look, ready.
 public class CharacterMenuSlot : MonoBehaviour
 {
+    // Part of the screen height the mouse has to move before it selects in a list that just opened.
+    private const float MouseWakeDistance = 0.03f;
+
     private enum State
     {
         Empty,
@@ -92,6 +95,10 @@ public class CharacterMenuSlot : MonoBehaviour
     private State _state = State.Empty;
 
     private int _selectedRow;
+    // Null on "New character". Keeps the selection on the same character when the list changes.
+    private string _selectedId;
+    private Vector2 _mouseStart;
+    private bool _isMouseAwake;
     private int _selectedPart;
     private float _deleteTime;
     private bool _isDeleteBlocked;
@@ -194,6 +201,13 @@ public class CharacterMenuSlot : MonoBehaviour
         _input = new CharacterMenuInput(device);
         _wheel.AcceptsMouse = _input.IsKeyboard;
         _selectedRow = 0;
+        _selectedId = null;
+
+        // The last used character is first.
+        if (Characters.Count > 0)
+        {
+            _selectedId = Characters[0].id;
+        }
 
         SetState(State.Choosing);
     }
@@ -265,6 +279,7 @@ public class CharacterMenuSlot : MonoBehaviour
 
         if (state == State.Choosing)
         {
+            LetMouseSleep();
             RefreshCharacters();
         }
         else if (state == State.Naming)
@@ -328,9 +343,19 @@ public class CharacterMenuSlot : MonoBehaviour
     {
         if (_state != State.Choosing) return;
 
-        _selectedRow = Mathf.Clamp(_selectedRow, 0, GetRowCount() - 1);
+        int row = Characters.FindIndex(character => character.id == _selectedId);
 
-        SelectCharacter(_selectedRow);
+        if (_selectedId == null)
+        {
+            row = Characters.Count;
+        }
+        else if (row < 0)
+        {
+            // The character was deleted, so the next one takes its place.
+            row = _selectedRow;
+        }
+
+        SelectCharacter(Mathf.Clamp(row, 0, GetRowCount() - 1));
     }
 
     private void SelectCharacter(int selected)
@@ -343,6 +368,12 @@ public class CharacterMenuSlot : MonoBehaviour
         }
 
         _selectedRow = selected;
+        _selectedId = null;
+
+        if (!IsNewRow(selected))
+        {
+            _selectedId = Characters[selected].id;
+        }
 
         for (int i = 0; i < _characterRows.Length; i++)
         {
@@ -465,9 +496,37 @@ public class CharacterMenuSlot : MonoBehaviour
 
     private void OnCharacterPointed(CharacterMenuRow row)
     {
-        if (!IsMouseUsable(State.Choosing)) return;
+        if (!IsMouseUsable(State.Choosing) || !IsMouseAwake()) return;
 
-        SelectCharacter(System.Array.IndexOf(_characterRows, row));
+        int pointed = System.Array.IndexOf(_characterRows, row);
+
+        if (pointed != _selectedRow)
+        {
+            SelectCharacter(pointed);
+        }
+    }
+
+    // When the list opens, the mouse is still where the colour wheel was. It must not take the
+    // selection away from the character that was just saved.
+    private void LetMouseSleep()
+    {
+        _isMouseAwake = false;
+
+        if (Mouse.current != null)
+        {
+            _mouseStart = Mouse.current.position.ReadValue();
+        }
+    }
+
+    private bool IsMouseAwake()
+    {
+        if (!_isMouseAwake && Mouse.current != null)
+        {
+            float distance = (Mouse.current.position.ReadValue() - _mouseStart).magnitude;
+            _isMouseAwake = distance > Screen.height * MouseWakeDistance;
+        }
+
+        return _isMouseAwake;
     }
 
     private void OnCharacterClicked(CharacterMenuRow row)
@@ -741,8 +800,6 @@ public class CharacterMenuSlot : MonoBehaviour
             return;
         }
 
-        string id = _character.id;
-
         if (!_menu.SaveCharacter(_character))
         {
             ShowMessage("The character could not be saved", true);
@@ -750,7 +807,7 @@ public class CharacterMenuSlot : MonoBehaviour
             return;
         }
 
-        _selectedRow = Mathf.Max(0, Characters.FindIndex(character => character.id == id));
+        _selectedId = _character.id;
 
         SetState(State.Choosing);
     }
