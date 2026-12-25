@@ -7,7 +7,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 // GDD 6.2: the inventory screen of one player, with the Backpack and Status tabs.
-public class InventoryUI : MonoBehaviour
+public class InventoryUI : MonoBehaviour, IInventoryScreen
 {
     [SerializeField]
     private MultiplayerEventSystem _eventSystem;
@@ -147,6 +147,29 @@ public class InventoryUI : MonoBehaviour
         _containerSearcher.OnSlotRevealed -= SetDirty;
 
         _inventoryManager.CancelPick();
+    }
+
+    public Transform DragLayer
+    {
+        get { return transform; }
+    }
+
+    public void MoveBetweenSlots(InventoryUISlot from, InventoryUISlot to)
+    {
+        _inventoryManager.MoveBetweenSlots(from, to);
+    }
+
+    // GDD 4.12: a click takes the item out of a loot container.
+    public void ClickSlot(InventoryUISlot slot)
+    {
+        if (slot.slotType != InventorySlotType.Container) return;
+
+        _inventoryManager.TakeFromContainer(slot.slotIndex);
+    }
+
+    public void SubmitSlot(InventoryUISlot slot)
+    {
+        _inventoryManager.PickSlot(slot);
     }
 
     private void SetDirty()

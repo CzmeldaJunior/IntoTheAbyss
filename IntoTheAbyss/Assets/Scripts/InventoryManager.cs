@@ -13,6 +13,11 @@ public class InventoryManager : MonoBehaviour
 
     public int weaponSlotsSize = 2;
 
+    // GDD 6.7: only used on the stash screen. In a level the size is 0.
+    public List<InventoryItem> stash = new List<InventoryItem>();
+
+    public int stashSize = 0;
+
     // GDD 3.7: ammo items, to give back the rounds that do not fit a smaller magazine.
     [SerializeField]
     private List<AmmoData> _ammoItems = new List<AmmoData>();
@@ -21,6 +26,12 @@ public class InventoryManager : MonoBehaviour
 
     // GDD 4.12: the loot container open in the inventory screen, or null.
     public LootContainer OpenContainer { get; private set; }
+
+    // An item is picked up and waits for the slot it goes to.
+    public bool IsPicking
+    {
+        get { return _fromSlot != null; }
+    }
 
     public event Action OnInventoryChange;
 
@@ -173,6 +184,10 @@ public class InventoryManager : MonoBehaviour
         {
             return weaponSlots;
         }
+        else if (type == InventorySlotType.Stash)
+        {
+            return stash;
+        }
         else
         {
             return inventory;
@@ -200,6 +215,20 @@ public class InventoryManager : MonoBehaviour
 
         if (!CanPlaceInSlot(fromItem, toType)) return;
         if (!CanPlaceInSlot(toItem, fromType)) return;
+
+        bool isStashUsed = fromType == InventorySlotType.Stash || toType == InventorySlotType.Stash;
+
+        // GDD 6.7: in the stash the same items join into one stack.
+        if (isStashUsed && toItem != null && TryJoinStacks(fromItem, toItem))
+        {
+            if (fromItem.amount <= 0)
+            {
+                SetSlotItem(fromType, fromIndex, null);
+            }
+
+            OnInventoryChange?.Invoke();
+            return;
+        }
 
         SetSlotItem(fromType, fromIndex, toItem);
         SetSlotItem(toType, toIndex, fromItem);
@@ -240,6 +269,12 @@ public class InventoryManager : MonoBehaviour
 
         List<InventoryItem> list = GetList(type);
 
+        // GDD 3.8: a weapon in the stash is never jammed.
+        if (type == InventorySlotType.Stash && item != null)
+        {
+            item.isJammed = false;
+        }
+
         if (item == null)
         {
             list.RemoveAt(index);
@@ -262,9 +297,9 @@ public class InventoryManager : MonoBehaviour
             // GDD 4.12: a fitted attachment goes to the backpack first.
             if (to.slotType == InventorySlotType.Container) return;
 
-            if (to.slotType == InventorySlotType.Normal)
+            if (to.slotType == InventorySlotType.Normal || to.slotType == InventorySlotType.Stash)
             {
-                RemoveAttachment(from.slotIndex, from.attachmentSlot, to.slotIndex);
+                RemoveAttachment(from.slotIndex, from.attachmentSlot, to.slotType, to.slotIndex);
             }
             else
             {
@@ -274,13 +309,13 @@ public class InventoryManager : MonoBehaviour
             return;
         }
 
-        bool isAttachment = from.slotType == InventorySlotType.Normal
-            && from.slotIndex < inventory.Count
-            && inventory[from.slotIndex].itemData is AttachmentData;
+        bool isLoose = from.slotType == InventorySlotType.Normal || from.slotType == InventorySlotType.Stash;
+        InventoryItem fromItem = GetSlotItem(from.slotType, from.slotIndex);
+        bool isAttachment = isLoose && fromItem != null && fromItem.itemData is AttachmentData;
 
         if (isAttachment && (to.slotType == InventorySlotType.Weapon || to.slotType == InventorySlotType.Attachment))
         {
-            FitAttachment(from.slotIndex, to.slotIndex);
+            FitAttachment(from.slotType, from.slotIndex, to.slotIndex);
             return;
         }
 
@@ -289,20 +324,21 @@ public class InventoryManager : MonoBehaviour
         TryMoveItem(from.slotType, from.slotIndex, to.slotType, to.slotIndex);
     }
 
-    // GDD 3.7: backpack -> weapon. An attachment that is already there takes its place in the backpack.
-    private void FitAttachment(int backpackIndex, int weaponIndex)
+    // GDD 3.7: backpack or stash -> weapon. An attachment that is already there takes its place.
+    private void FitAttachment(InventorySlotType fromType, int fromIndex, int weaponIndex)
     {
         if (weaponIndex >= weaponSlots.Count) return;
 
         InventoryItem weapon = weaponSlots[weaponIndex];
-        AttachmentData attachment = (AttachmentData)inventory[backpackIndex].itemData;
+        List<InventoryItem> fromList = GetList(fromType);
+        AttachmentData attachment = (AttachmentData)fromList[fromIndex].itemData;
 
         if (!CanFit(weapon, attachment)) return;
 
         AttachmentData oldAttachment = weapon.GetAttachment(attachment.slot);
         int freeSlots = inventorySize - inventory.Count;
 
-        if (oldAttachment == null)
+        if (oldAttachment == null && fromType == InventorySlotType.Normal)
         {
             freeSlots++;
         }
@@ -317,19 +353,19 @@ public class InventoryManager : MonoBehaviour
 
         if (oldAttachment == null)
         {
-            inventory.RemoveAt(backpackIndex);
+            fromList.RemoveAt(fromIndex);
         }
         else
         {
-            inventory[backpackIndex] = new InventoryItem(oldAttachment, 1);
+            fromList[fromIndex] = new InventoryItem(oldAttachment, 1);
         }
 
         ReturnExtraRounds(weapon);
         OnInventoryChange?.Invoke();
     }
 
-    // GDD 3.7: weapon -> backpack. Placed on an attachment that fits the same slot, the two swap.
-    private void RemoveAttachment(int weaponIndex, AttachmentSlot slot, int backpackIndex)
+    // GDD 3.7: weapon -> backpack or stash. Placed on an attachment that fits the same slot, the two swap.
+    private void RemoveAttachment(int weaponIndex, AttachmentSlot slot, InventorySlotType toType, int toIndex)
     {
         if (weaponIndex >= weaponSlots.Count) return;
 
@@ -338,18 +374,30 @@ public class InventoryManager : MonoBehaviour
 
         if (attachment == null) return;
 
-        if (backpackIndex < inventory.Count && inventory[backpackIndex].itemData is AttachmentData other)
+        List<InventoryItem> toList = GetList(toType);
+
+        if (toIndex < toList.Count && toList[toIndex].itemData is AttachmentData other)
         {
             if (other.slot == slot && CanFit(weapon, other))
             {
-                FitAttachment(backpackIndex, weaponIndex);
+                FitAttachment(toType, toIndex, weaponIndex);
                 return;
             }
         }
 
-        int freeSlots = inventorySize - inventory.Count - 1;
+        // Rounds that do not fit the magazine any more always go to the backpack.
+        int freeSlots = inventorySize - inventory.Count;
 
-        if (freeSlots < 0) return;
+        if (toType == InventorySlotType.Stash)
+        {
+            if (stash.Count >= stashSize) return;
+        }
+        else
+        {
+            freeSlots--;
+
+            if (freeSlots < 0) return;
+        }
 
         weapon.SetAttachment(slot, null);
 
@@ -359,7 +407,7 @@ public class InventoryManager : MonoBehaviour
             return;
         }
 
-        inventory.Add(new InventoryItem(attachment, 1));
+        toList.Add(new InventoryItem(attachment, 1));
 
         ReturnExtraRounds(weapon);
         OnInventoryChange?.Invoke();
@@ -538,6 +586,150 @@ public class InventoryManager : MonoBehaviour
         }
 
         return item.amount <= 0;
+    }
+
+    /*---Stash (GDD 6.7)---*/
+
+    // The items a player brings into the level.
+    public void SetLoadout(List<InventoryItem> weapons, List<InventoryItem> backpack)
+    {
+        weaponSlots.Clear();
+        weaponSlots.AddRange(weapons);
+
+        inventory.Clear();
+        inventory.AddRange(backpack);
+
+        OnInventoryChange?.Invoke();
+    }
+
+    // Fills started stacks first, then a free slot. Returns true if the whole item fitted.
+    private bool AddToStash(InventoryItem item)
+    {
+        foreach (InventoryItem stashItem in stash)
+        {
+            if (TryJoinStacks(item, stashItem) && item.amount <= 0) return true;
+        }
+
+        if (stash.Count >= stashSize) return false;
+
+        item.isJammed = false;
+        stash.Add(item);
+
+        return true;
+    }
+
+    // Moves as much as fits. False when the two cannot be joined.
+    private static bool TryJoinStacks(InventoryItem from, InventoryItem to)
+    {
+        if (from == to || from.itemData != to.itemData) return false;
+
+        int moved = Mathf.Min(from.amount, to.itemData.stackSize - to.amount);
+
+        if (moved <= 0) return false;
+
+        to.amount += moved;
+        from.amount -= moved;
+
+        return true;
+    }
+
+    // From the backpack, a weapon slot or an attachment slot. What does not fit stays. True if all of it was stored.
+    public bool StoreInStash(InventoryUISlot slot)
+    {
+        if (slot.slotType == InventorySlotType.Attachment)
+        {
+            RemoveAttachment(slot.slotIndex, slot.attachmentSlot, InventorySlotType.Stash, stash.Count);
+
+            return weaponSlots[slot.slotIndex].GetAttachment(slot.attachmentSlot) == null;
+        }
+
+        return StoreInStash(slot.slotType, slot.slotIndex);
+    }
+
+    private bool StoreInStash(InventorySlotType type, int index)
+    {
+        InventoryItem item = GetSlotItem(type, index);
+
+        if (item == null) return false;
+
+        bool isStored = AddToStash(item);
+
+        if (isStored)
+        {
+            SetSlotItem(type, index, null);
+        }
+
+        OnInventoryChange?.Invoke();
+
+        return isStored;
+    }
+
+    // The whole loadout. False if something did not fit.
+    public bool StoreAllInStash()
+    {
+        bool isAllStored = true;
+
+        foreach (InventorySlotType type in new[] { InventorySlotType.Weapon, InventorySlotType.Normal })
+        {
+            // From the end, because the next items move up.
+            for (int i = GetList(type).Count - 1; i >= 0; i--)
+            {
+                if (!StoreInStash(type, i))
+                {
+                    isAllStored = false;
+                }
+            }
+        }
+
+        return isAllStored;
+    }
+
+    // To the first free place of the loadout. What does not fit stays. True if all of it was taken.
+    public bool TakeFromStash(int index)
+    {
+        InventoryItem item = GetSlotItem(InventorySlotType.Stash, index);
+
+        if (item == null) return false;
+
+        bool isTaken;
+
+        if (item.itemData is WeaponData)
+        {
+            isTaken = TakeWeapon(item);
+        }
+        else
+        {
+            isTaken = TakeStack(item);
+        }
+
+        if (isTaken)
+        {
+            stash.RemoveAt(index);
+        }
+
+        OnInventoryChange?.Invoke();
+
+        return isTaken;
+    }
+
+    // Into the other player's stash. What does not fit stays. True if all of it was given.
+    public bool GiveTo(InventoryUISlot slot, InventoryManager receiver)
+    {
+        InventoryItem item = GetSlotItem(slot.slotType, slot.slotIndex);
+
+        if (item == null) return false;
+
+        bool isGiven = receiver.AddToStash(item);
+
+        if (isGiven)
+        {
+            SetSlotItem(slot.slotType, slot.slotIndex, null);
+        }
+
+        OnInventoryChange?.Invoke();
+        receiver.OnInventoryChange?.Invoke();
+
+        return isGiven;
     }
 
     public void PickSlot(InventoryUISlot slot)

@@ -9,10 +9,11 @@ public enum InventorySlotType
     Normal,
     Weapon,
     Attachment,
-    Container
+    Container,
+    Stash
 }
 
-// GDD 6.2: one slot of the inventory screen (backpack, weapon, attachment or loot container).
+// GDD 6.2: one slot of the inventory screen (backpack, weapon, attachment or loot container) or of the stash (GDD 6.7).
 public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler, ISubmitHandler
 {
 
@@ -74,10 +75,8 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     [SerializeField]
     private float _notInHandAlpha = 0.5f;
 
-    private InventoryManager _inventoryManager;
-
-    // A dragged icon moves here, so it closes together with the inventory.
-    private Transform _dragLayer;
+    // The screen this slot belongs to.
+    private IInventoryScreen _screen;
 
     public CanvasGroup canvasGroup;
     public RectTransform visualRoot;
@@ -100,8 +99,7 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     private void Awake()
     {
-        _dragLayer = GetComponentInParent<InventoryUI>().transform;
-        _inventoryManager = GetComponentInParent<InventoryManager>();
+        _screen = GetComponentInParent<IInventoryScreen>();
         _visualPosition = visualRoot.anchoredPosition;
     }
 
@@ -252,6 +250,12 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         _emptySymbol.sprite = symbol;
     }
 
+    // GDD 6.7: shown instead of the amount.
+    public void SetQuantityText(string text)
+    {
+        quantityText.text = text;
+    }
+
     // GDD 6.2: rounds as "28/35", the weapon that is not in hand is dimmed.
     public void SetWeaponState(string ammo, bool isInHand)
     {
@@ -309,7 +313,7 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
             return;
         }
 
-        visualRoot.SetParent(_dragLayer);
+        visualRoot.SetParent(_screen.DragLayer);
         canvasGroup.blocksRaycasts = false;
     }
 
@@ -344,7 +348,10 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         InventoryUISlot otherSlot = eventData.pointerDrag.GetComponent<InventoryUISlot>();
         if (otherSlot == null || otherSlot == this || this == null) return;
 
-        _inventoryManager.MoveBetweenSlots(otherSlot, this);
+        // A slot of the other player.
+        if (otherSlot._screen != _screen) return;
+
+        _screen.MoveBetweenSlots(otherSlot, this);
     }
 
     // GDD 6.2: pointing at a slot selects it; while dragging it only marks where the item would go.
@@ -380,17 +387,16 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         SetSelected(false);
     }
 
-    // GDD 4.12: a click takes the item out of a loot container.
+    // GDD 4.12, 6.7: a click takes the item out of a loot container or moves it in the stash.
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (slotType != InventorySlotType.Container) return;
         if (eventData.dragging || eventData.button != PointerEventData.InputButton.Left) return;
 
-        _inventoryManager.TakeFromContainer(slotIndex);
+        _screen.ClickSlot(this);
     }
 
     public void OnSubmit(BaseEventData eventData)
     {
-        _inventoryManager.PickSlot(this);
+        _screen.SubmitSlot(this);
     }
 }

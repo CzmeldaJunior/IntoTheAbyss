@@ -39,6 +39,8 @@ public static class CharacterStorage
         string path = GetPath(character.id);
         string newPath = path + ".new";
 
+        character.version = CharacterData.CurrentVersion;
+
         try
         {
             Directory.CreateDirectory(Folder);

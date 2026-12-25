@@ -26,6 +26,10 @@ public class InputManager : MonoBehaviour
     [SerializeField]
     private CharacterOptionsData _characterOptions;
 
+    // GDD 6.7: to read the saved loadout.
+    [SerializeField]
+    private ItemDatabase _itemDatabase;
+
     // GDD 2.1: players who come from the character creator are already joined.
     private void Start()
     {
@@ -65,6 +69,28 @@ public class InputManager : MonoBehaviour
         appearance.SetHoodieColor(sessionPlayer.character.HoodieColor);
         appearance.SetTrousersColor(sessionPlayer.character.TrousersColor);
         appearance.SetSkinColor(_characterOptions.GetSkinTone(sessionPlayer.character.skinTone));
+
+        // GDD 6.7: copies of the saved items, so the run does not change the save.
+        player.GetComponent<InventoryManager>().SetLoadout(
+            CreateItems(sessionPlayer.character.loadoutWeapons),
+            CreateItems(sessionPlayer.character.loadoutBackpack));
+    }
+
+    private List<InventoryItem> CreateItems(List<SavedItem> savedItems)
+    {
+        List<InventoryItem> items = new List<InventoryItem>();
+
+        foreach (SavedItem savedItem in savedItems)
+        {
+            InventoryItem item = savedItem.ToItem(_itemDatabase);
+
+            if (item != null)
+            {
+                items.Add(item);
+            }
+        }
+
+        return items;
     }
 
     private void Update()

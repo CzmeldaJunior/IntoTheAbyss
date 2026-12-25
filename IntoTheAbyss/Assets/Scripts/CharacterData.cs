@@ -1,12 +1,13 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-// GDD 6.6: one saved character, written as one JSON file. The id never changes, so the stash can be
-// tied to it later and the character can still be renamed.
+// GDD 6.6: one saved character, written as one JSON file. The id never changes, so the character
+// can be renamed and keeps its stash.
 [Serializable]
 public class CharacterData
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public int version = CurrentVersion;
     public string id;
@@ -21,6 +22,11 @@ public class CharacterData
 
     // UTC time of the last time the character was taken to the stash, or of its creation.
     public string lastUsed;
+
+    // GDD 6.7: what the character takes into a run, and what stays at home. Empty in files of version 1.
+    public List<SavedItem> loadoutWeapons = new List<SavedItem>();
+    public List<SavedItem> loadoutBackpack = new List<SavedItem>();
+    public List<SavedItem> stash = new List<SavedItem>();
 
     public Color HoodieColor
     {
