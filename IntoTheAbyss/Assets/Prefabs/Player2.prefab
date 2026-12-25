@@ -1610,7 +1610,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 1.6}
+  m_AnchoredPosition: {x: 0, y: 2.6}
   m_SizeDelta: {x: 2.5, y: 2.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &970338023866238338
@@ -2718,9 +2718,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.5
-  m_Height: 2
+  m_Height: 3
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0.5, z: 0}
 --- !u!114 &6389098944757371918
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3069,13 +3069,13 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 2
+  m_Height: 3
   m_Radius: 0.5
   m_SlopeLimit: 45
   m_StepOffset: 0.3
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0.5, z: 0}
 --- !u!114 &8008962755863139007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3383,7 +3383,7 @@ MonoBehaviour:
   _head: {fileID: 4792837941800566559}
   _pouch: {fileID: 5900068293959767350}
   _rightElbowDirection: {x: 0.9, y: -0.5, z: -0.6}
-  _sprintForward: 0.1
+  _sprintForward: 0.15
   _blendTime: 0.12
 --- !u!114 &5361862789351615474
 MonoBehaviour:
@@ -6972,7 +6972,7 @@ Transform:
   m_GameObject: {fileID: 6957154322823394985}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.164, y: 0.16, z: 0.514}
+  m_LocalPosition: {x: 0.246, y: 0.72, z: 0.514}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6991,8 +6991,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponController
   _inventoryManager: {fileID: 2192700865772896083}
-  _handScale: 0.52
-  _gripForward: -0.244
+  _handScale: 0.78
+  _gripForward: -0.109
   currentWeapon: {fileID: 0}
 --- !u!1 &7038213974076252989
 GameObject:
@@ -9089,7 +9089,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
   m_LocalPosition: {x: 0, y: -1.08, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4879886098653466761}

@@ -619,7 +619,7 @@ MonoBehaviour:
   rightHand: {fileID: 2477165246762874112}
   leftHand: {fileID: 4795008510817055217}
   magazine: {fileID: 9034710690689727973}
-  extraForward: 0.13
+  extraForward: 0.195
   chestTurn: 14
   leftElbowDirection: {x: -0.8, y: -0.6, z: -0.2}
 --- !u!1 &3851694430428437286
