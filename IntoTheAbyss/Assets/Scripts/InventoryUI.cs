@@ -83,6 +83,9 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
 
     [SerializeField]
     private TMP_Text _detailName;
+    // For the rarity after the item name.
+    [SerializeField]
+    private RarityColors _rarityColors;
     [SerializeField]
     private TMP_Text _detailStack;
     [SerializeField]
@@ -576,7 +579,7 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
 
         ItemData itemData = slot.Item.itemData;
 
-        _detailName.text = itemData.itemName;
+        _detailName.text = _rarityColors.GetNameWithDetails(itemData, _dimColor);
         _detailDescription.text = itemData.description;
 
         if (itemData is WeaponData)
