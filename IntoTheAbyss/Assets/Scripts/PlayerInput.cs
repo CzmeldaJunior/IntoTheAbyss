@@ -33,6 +33,15 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
     public event Action OnHealthChanged;
 
+    // GDD 1.2: health reached 0. The object is destroyed right after.
+    public event Action OnDied;
+
+    // GDD 1.1: shows the extraction countdown.
+    public PlayerHUD Hud
+    {
+        get { return _hud; }
+    }
+
     private bool _isGamepad = false;
 
     [SerializeField]
@@ -276,6 +285,8 @@ public class PlayerInput : MonoBehaviour, IDamageable
 
         if (_currentHp <= 0)
         {
+            OnDied?.Invoke();
+
             Destroy(this.gameObject);
         }
     }

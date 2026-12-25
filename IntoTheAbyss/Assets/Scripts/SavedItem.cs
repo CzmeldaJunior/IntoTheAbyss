@@ -31,6 +31,18 @@ public class SavedItem
         return saved;
     }
 
+    public static List<SavedItem> FromItems(List<InventoryItem> items)
+    {
+        List<SavedItem> savedItems = new List<SavedItem>();
+
+        foreach (InventoryItem item in items)
+        {
+            savedItems.Add(FromItem(item));
+        }
+
+        return savedItems;
+    }
+
     // Null when the game does not know the item.
     public InventoryItem ToItem(ItemDatabase database)
     {

@@ -252,9 +252,9 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     {
         CharacterData character = _player.character;
 
-        character.loadoutWeapons = ToSaved(_inventoryManager.weaponSlots);
-        character.loadoutBackpack = ToSaved(_inventoryManager.inventory);
-        character.stash = ToSaved(_inventoryManager.stash);
+        character.loadoutWeapons = SavedItem.FromItems(_inventoryManager.weaponSlots);
+        character.loadoutBackpack = SavedItem.FromItems(_inventoryManager.inventory);
+        character.stash = SavedItem.FromItems(_inventoryManager.stash);
         character.stash.AddRange(_unknownItems);
 
         HasUnsavedChanges = false;
@@ -263,18 +263,6 @@ public class StashUI : MonoBehaviour, IInventoryScreen
         {
             ShowMessage("Could not be saved");
         }
-    }
-
-    private static List<SavedItem> ToSaved(List<InventoryItem> items)
-    {
-        List<SavedItem> savedItems = new List<SavedItem>();
-
-        foreach (InventoryItem item in items)
-        {
-            savedItems.Add(SavedItem.FromItem(item));
-        }
-
-        return savedItems;
     }
 
     /*---Input---*/

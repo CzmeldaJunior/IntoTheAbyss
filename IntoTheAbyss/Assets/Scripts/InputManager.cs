@@ -30,6 +30,9 @@ public class InputManager : MonoBehaviour
     [SerializeField]
     private ItemDatabase _itemDatabase;
 
+    // GDD 1.1: player number, the player, and who it is (null when the level was opened directly in Unity).
+    public event Action<int, PlayerInput, SessionPlayer> OnPlayerSpawned;
+
     // GDD 2.1: players who come from the character creator are already joined.
     private void Start()
     {
@@ -70,10 +73,12 @@ public class InputManager : MonoBehaviour
         appearance.SetTrousersColor(sessionPlayer.character.TrousersColor);
         appearance.SetSkinColor(_characterOptions.GetSkinTone(sessionPlayer.character.skinTone));
 
-        // GDD 6.7: copies of the saved items, so the run does not change the save.
+        // GDD 6.7, 1.2: from here on the items exist only in the run. RunManager saves them again on extraction.
         player.GetComponent<InventoryManager>().SetLoadout(
             CreateItems(sessionPlayer.character.loadoutWeapons),
             CreateItems(sessionPlayer.character.loadoutBackpack));
+
+        OnPlayerSpawned?.Invoke(index, player.GetComponent<PlayerInput>(), sessionPlayer);
     }
 
     private List<InventoryItem> CreateItems(List<SavedItem> savedItems)
@@ -116,6 +121,8 @@ public class InputManager : MonoBehaviour
                 player.transform.position = _spawnPoints[_connectedPlayers].position;
             }
 
+            OnPlayerSpawned?.Invoke(player.playerIndex, player.GetComponent<PlayerInput>(), null);
+
             _wasdConn = true;
             _connectedPlayers++;
 
@@ -142,6 +149,8 @@ public class InputManager : MonoBehaviour
                 {
                     player.transform.position = _spawnPoints[_connectedPlayers].position;
                 }
+
+                OnPlayerSpawned?.Invoke(player.playerIndex, player.GetComponent<PlayerInput>(), null);
 
                 _joinedGamepads.Add(gamepad);
                 _connectedPlayers++;

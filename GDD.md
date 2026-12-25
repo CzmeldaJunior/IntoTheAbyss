@@ -28,19 +28,28 @@ _Last updated: 2026-12-25. First version written from the code at commit `cc542a
 **Core loop:** extraction shooter. Enter a level, explore and loot weapons, ammo and materials, fight enemies that hear your gunshots and hunt you down, then **extract** to keep what you found.
 
 - Exploring, looting and fighting: [Implemented] (see sections 3 to 5).
-- Extraction: [Planned]. See 1.1.
+- Extraction: [Partial]. See 1.1.
 
-### 1.1 Extraction [Planned]
-- Extraction spots are generated across the map.
-- When one player extracts, a countdown starts for the second player.
+### 1.1 Extraction [Partial]
+- **The zone:** a glowing green circle on the floor, 2 m in radius. The `Game` scene has 4 possible spots, one near each corner. Each run opens one of them at random.
+- **Extracting:** a player who stands in the zone gets their own **10 s** countdown on their HUD (see 6.1). Leaving the zone starts it again from the beginning. At 0 the player is out of the run and the camera stays with the partner.
+- **The partner:** when the first player is out, the other one has **60 s** to extract. When the time runs out, it counts as dying (see 1.2), even if they are standing in the zone.
+- If a player dies, the other one can keep playing without a time limit.
+- **End of the run:** when everyone is out or dead, the screen shows "Extracted" or "Lost" for each player for 3 s and then the stash opens.
+- A level with a zone that is opened directly in Unity saves nothing and starts again at the end.
+- **Missing [Planned]:** spots generated across the map, together with the procedural levels (see 9). Dragging a downed partner to the zone (see 2.4).
+- Data: times and size are in `Assets/ScriptableObjects/Extraction/Extraction.asset` (`ExtractionData`).
+- Code: `RunManager.cs` (picks the zone, timers, end of the run, saving), `ExtractionZone.cs`, `RunPlayer.cs`, `RunState.cs`, `RunUI.cs` (partner's time, result), `PlayerHUD.cs` (countdown), `PlayerInput.cs` (death), `InputManager.cs` (spawning). Prefab: `Assets/Prefabs/ExtractionZone.prefab`.
 
-### 1.2 Loot and death [Planned]
-- After a successful extraction, a player returns to the stash still carrying everything from the run and can store it there with one button (see 6.7).
+### 1.2 Loot and death [Implemented]
+- After a successful extraction, a player returns to the stash with everything they carried in their loadout and can store it there with one button (see 6.7).
 - Jammed weapons are cleared on extraction (see 3.8).
 - On death, a player loses everything they carried: what they brought and what they found. A partner who extracts keeps their own things.
 - Quitting during a run counts as dying.
 - Everything left in the stash is always safe.
-- **Until extraction exists**, a run uses a copy of the loadout: dying costs nothing, and loot from the run is not kept.
+- **How it is saved:** the saved loadout is emptied when the player spawns in the level and written again when they extract. A crash, or stopping Play Mode in Unity during a run, therefore also loses the loadout.
+- A player whose gamepad is unplugged before the level starts does not spawn and keeps their loadout.
+- Code: `RunManager.cs`, `SavedItem.cs`.
 
 ---
 
@@ -67,7 +76,8 @@ _Last updated: 2026-12-25. First version written from the code at commit `cc542a
 ### 2.3 Health [Partial]
 - Players have **100 HP**. Health is shown on the player's HUD (see 6.1), not above the character. At 0 HP the player object is destroyed.
 - Medkits heal up to max HP (see 4.5).
-- Missing: death screen, game over.
+- At 0 HP the player is lost for the run (see 1.2). When nobody is left, the result is shown and the stash opens (see 1.1).
+- Missing: going down instead of dying (see 2.4).
 
 ### 2.4 Co-op death [Planned]
 - A player who reaches 0 HP goes down instead of dying straight away.
@@ -853,7 +863,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - **Player colours:** player 1 is amber and sits on the left, player 2 is teal and sits on the right. Red means danger.
 - **Scaling:** [Implemented]. The player UI is designed for 1920x1080 and scales by whichever screen side is tighter, so it always fits at any aspect ratio from 5:4 to 21:9. Set on the `PlayerCanvas` Canvas Scaler (Screen Match Mode: Expand) in `Player1.prefab` and `Player2.prefab`.
 - **Around the character:** the reload circle, the consumable use circle (same circle arrow with a medical cross inside), the jam circle (with a crossed-out round inside, see 3.8) and the out-of-ammo icon. There is no health bar above players. Enemies keep theirs.
-- Missing: pause menu (April), settings (May), death/game over screen.
+- Missing: pause menu (April), settings (May).
 
 ### 6.1 HUD [Implemented] (roadmap: February)
 - One block per player in the bottom corner: player 1 left, player 2 right (mirrored).
@@ -862,6 +872,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - **Weapon in hand:** a white silhouette, the rounds in the magazine and, smaller, the matching ammo in the backpack. The rounds turn red at 25% of the magazine or less. While reloading, "Reloading" with a progress line replaces the numbers. A thin line under the weapon shows its durability, red below 50; "Jammed" or "Broken" in red replaces the numbers when the weapon cannot fire (see 3.8). Hidden without a weapon.
 - **Quick-use slots:** throwable and consumable (see 4.8) with the item's icon and a small triangle in its rarity colour in the icon's bottom right corner (see 4.9), total amount and the key that uses it. A line fills under the consumable while it is being used. An empty slot shows a dash and 0.
 - **Status effects:** one ring per active effect next to the weapon. The ring empties as the effect runs out (see 6.3).
+- **Extraction:** while the player stands in the extraction zone, "Extracting", the seconds left and a line that fills up are in the top corner on their side (see 1.1). The time left for the second player is at the top in the middle, red in the last 10 s.
 - A player's whole HUD is hidden while their own inventory is open. The other player's HUD stays.
 - Files: font in `Assets/UI/Fonts/` (Barlow Condensed, Open Font License), symbols in `Assets/UI/Icons/`, weapon silhouettes (`hudIcon`) and brighter weapon icons (`icon`) in `Assets/UI/InventorySprites/Hud/`. Both weapon pictures are made from the old weapon icons, which are kept.
 - Code: `PlayerHUD.cs`, `HotbarUI.cs`, `HotbarUISlot.cs`, `KeyNames.cs` (key names of the player's device), `IconFitter.cs` (same visible size for all icons), `WeaponData.hudIcon`.
@@ -952,7 +963,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
   - **Recycle:** always gray for now. What it gives is decided later.
 - **Giving:** done from the item menu. Moves the item, from the stash or the loadout, into the partner's **stash**. If it is full, the item stays with the giver. A fitted attachment goes only together with its weapon.
 - **Jams:** a weapon in the stash is never jammed (see 3.8).
-- **Starting:** when everyone who joined is ready, a 3 s countdown leads to the `Game` scene (see section 7). A ready player cannot move items; Back takes Ready away and stops the countdown. Each player spawns with their loadout. Until extraction exists, this is a copy (see 1.2).
+- **Starting:** when everyone who joined is ready, a 3 s countdown leads to the `Game` scene (see section 7). A ready player cannot move items; Back takes Ready away and stops the countdown. Each player spawns with their loadout, which is at risk from then on (see 1.2).
 - **Going back:** when a player presses Back, their whole half is replaced by a big back arrow in their colour. They cannot move items or get ready until they press Back again, which brings their half back. The other half keeps working. The character creator opens only when the other player presses Back too. A player who is alone goes back right away.
 - **Saving:** every change is saved at once in the character's file, with the rounds, durability and attachments of weapons. Items are saved by their `itemId`. An `itemId` must never change, or saved items get lost. A saved item the game does not know is kept in the file but not shown.
 
@@ -969,7 +980,8 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 | Ready | Hold Space | Hold Start |
 | Back (cancels Ready or a grabbed item, else shows the back arrow) | Esc | East (B / Circle) |
 
-- **Missing [Planned]:** extraction back into the stash (1.1, 1.2), Repair and Recycle in the item menu, a **Workshop** tab with calibration (3.9) and crafting (4.4), and a **free loadout** for a player who has no weapons.
+- **After a run** the stash opens again. The loadout holds what the player extracted with, or nothing if they were lost (see 1.2).
+- **Missing [Planned]:** Repair and Recycle in the item menu, a **Workshop** tab with calibration (3.9) and crafting (4.4), and a **free loadout** for a player who has no weapons.
 - **After adding a new item:** run **Tools > Into the Abyss > Update Item Database** in Unity. It gives the item an `itemId` and adds it to the list of all items.
 - **For testing:** new stashes are empty. **Tools > Into the Abyss > Fill Empty Stashes (Test)** gives items to every saved character who has none.
 - Data: `Assets/ScriptableObjects/Items/ItemDatabase.asset`.
@@ -978,11 +990,11 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 ---
 
 ## 7. World and levels [Partial]
-- `Game` scene is the future game level, where a run starts after the stash (see 6.7). For now it is an empty walled room of 40 x 40 m with the spawn points, camera, fog of war and a baked NavMesh, without loot or enemies.
+- `Game` scene is the future game level, where a run starts after the stash (see 6.7). For now it is an empty walled room of 40 x 40 m with the spawn points, camera, fog of war and a baked NavMesh, 4 extraction spots (see 1.1), and 8 pickups and 3 Walkers for testing.
 - `TestingArea` scene is the current playground (NavMesh baked for enemies). It is no longer reached from the menu; open it directly in Unity.
 - Build settings: `MainMenu` (opens first, see 6.4), `CharacterCreator` (6.6), `Stash` (6.7), `Game` and `TestingArea`. `SampleScene` is in the list but disabled.
 - `PhotoRoom` is a scene for rendering item icons and model previews; it is not part of the game.
-- No real levels, level progression or win condition yet.
+- No real levels or level progression yet. A run is won by extracting (see 1.1).
 - **Setting:** underground structures, dark, with a fog-of-war shader using vision cones (see 7.1).
 
 ### 7.1 Fog of war [Implemented] (roadmap: February)
@@ -1167,3 +1179,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-25:** Item type after the item name in the inventory and the stash, and bigger rarity triangles on their slots (sections 6.2, 6.7). Code: `InventoryUI.cs`, `StashUI.cs`. Not playtested yet.
 - **2026-12-25:** Main menu background (section 6.4): dark grey metal wall with a few slow white sparks rising from the bottom. Code: `MenuSparks.cs`. Not playtested yet.
 - **2026-12-25:** Character creator background (section 6.6): the metal wall from the main menu, without sparks. Not playtested yet.
+- **2026-12-26:** Extraction (sections 1.1, 1.2, 2.3, 3.8, 6.1, 6.7, 7): a zone at one of 4 random spots in the `Game` scene, a 10 s countdown in it, 60 s for the partner, a result screen and the way back to the stash. What a player carries is now kept on extraction and lost on death or quitting. New code: `RunManager.cs`, `ExtractionZone.cs`, `RunPlayer.cs`, `RunState.cs`, `RunUI.cs`, `ExtractionData.cs`. Not playtested yet.

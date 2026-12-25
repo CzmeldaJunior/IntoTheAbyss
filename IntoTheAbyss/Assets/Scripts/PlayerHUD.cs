@@ -68,6 +68,15 @@ public class PlayerHUD : MonoBehaviour
     [SerializeField]
     private Image _durabilityLine;
 
+    [Header("--EXTRACTION (GDD 1.1)--")]
+
+    [SerializeField]
+    private GameObject _extractionRoot;
+    [SerializeField]
+    private TMP_Text _extractionText;
+    [SerializeField]
+    private RectTransform _extractionLine;
+
     [Header("--STATUS--")]
 
     [SerializeField]
@@ -96,6 +105,7 @@ public class PlayerHUD : MonoBehaviour
 
         _statusDetails.SetActive(false);
         _weaponRoot.SetActive(false);
+        _extractionRoot.SetActive(false);
 
         SetDirty();
     }
@@ -118,6 +128,20 @@ public class PlayerHUD : MonoBehaviour
     {
         _content.SetActive(isVisible);
         _statusDetails.SetActive(false);
+    }
+
+    // GDD 1.1: seconds left in the extraction zone, with a line that fills up.
+    public void ShowExtraction(float timeInZone, float extractTime)
+    {
+        _extractionRoot.SetActive(true);
+        _extractionText.text = Mathf.Max(1, Mathf.CeilToInt(extractTime - timeInZone)).ToString();
+
+        SetLine(_extractionLine, Mathf.Clamp01(timeInZone / extractTime));
+    }
+
+    public void HideExtraction()
+    {
+        _extractionRoot.SetActive(false);
     }
 
     // GDD 6.3: the rows are shown only while the button is held.
