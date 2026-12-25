@@ -16,6 +16,9 @@ public interface IInventoryScreen
     // Left mouse button.
     void ClickSlot(InventoryUISlot slot);
 
+    // Right mouse button.
+    void OpenItemMenu(InventoryUISlot slot);
+
     // South button on a gamepad.
     void SubmitSlot(InventoryUISlot slot);
 }

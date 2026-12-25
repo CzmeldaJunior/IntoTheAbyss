@@ -717,6 +717,56 @@ public class InventoryManager : MonoBehaviour
         return isTaken;
     }
 
+    // GDD 6.7, item menu: a weapon needs a free weapon slot, an attachment a weapon that can take it,
+    // anything else some room in the backpack.
+    public bool CanEquip(int stashIndex)
+    {
+        InventoryItem item = GetSlotItem(InventorySlotType.Stash, stashIndex);
+
+        if (item == null) return false;
+
+        if (item.itemData is WeaponData) return weaponSlots.Count < weaponSlotsSize;
+        if (item.itemData is AttachmentData attachment) return FindWeaponFor(attachment) >= 0;
+
+        return HasRoom(inventory, inventorySize, item.itemData);
+    }
+
+    // True if all of it was equipped.
+    public bool Equip(int stashIndex)
+    {
+        if (!CanEquip(stashIndex)) return false;
+
+        InventoryItem item = stash[stashIndex];
+
+        if (item.itemData is AttachmentData attachment)
+        {
+            int weaponIndex = FindWeaponFor(attachment);
+
+            FitAttachment(InventorySlotType.Stash, stashIndex, weaponIndex);
+
+            return weaponSlots[weaponIndex].GetAttachment(attachment.slot) == attachment;
+        }
+
+        return TakeFromStash(stashIndex);
+    }
+
+    public bool HasRoomInStash(ItemData itemData)
+    {
+        return HasRoom(stash, stashSize, itemData);
+    }
+
+    // The first weapon that can take it, -1 when there is none.
+    private int FindWeaponFor(AttachmentData attachment)
+    {
+        return weaponSlots.FindIndex(weapon => CanFit(weapon, attachment));
+    }
+
+    // For at least a part of a stack.
+    private static bool HasRoom(List<InventoryItem> items, int size, ItemData itemData)
+    {
+        return items.Count < size || items.Exists(item => item.itemData == itemData && item.amount < itemData.stackSize);
+    }
+
     // Into the other player's stash. What does not fit stays. True if all of it was given.
     public bool GiveTo(InventoryUISlot slot, InventoryManager receiver)
     {

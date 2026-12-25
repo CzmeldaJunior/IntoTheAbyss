@@ -29,15 +29,10 @@ public class StashInput
         }
     }
 
-    // G / Y.
-    public bool Give
+    // Y. The keyboard player right clicks the item instead.
+    public bool ItemMenu
     {
-        get
-        {
-            if (IsKeyboard) return _keyboard.gKey.wasPressedThisFrame;
-
-            return _gamepad.buttonNorth.wasPressedThisFrame;
-        }
+        get { return !IsKeyboard && _gamepad.buttonNorth.wasPressedThisFrame; }
     }
 
     // Space / Start, held.

@@ -83,6 +83,10 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     [SerializeField]
     private float _readyHoldTime = 0.5f;
 
+    // GDD 6.7: Equip, Repair, Give and Recycle.
+    [SerializeField]
+    private StashItemMenu _itemMenu;
+
     [Header("--BACK--")]
 
     // Takes the place of the whole half while the player waits for the other one to go back too.
@@ -138,10 +142,10 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     // The player asked to go back to the character creator. StashMenu waits until everyone does.
     public bool WantsBack { get; private set; }
 
-    // Ready or going back: items cannot be moved.
+    // Ready, going back or choosing in the item menu: items cannot be moved.
     private bool IsLocked
     {
-        get { return IsReady || WantsBack; }
+        get { return IsReady || WantsBack || _itemMenu.IsOpen; }
     }
 
     public bool HasUnsavedChanges { get; private set; }
@@ -168,6 +172,9 @@ public class StashUI : MonoBehaviour, IInventoryScreen
         {
             tab.OnClicked += SetFilter;
         }
+
+        _itemMenu.OnChosen += ChooseAction;
+        _itemMenu.OnClickedOutside += CloseItemMenu;
 
         _inventoryManager.OnInventoryChange += OnItemsChanged;
         _inventoryManager.OnHeldItemChange += UpdateBlockedSlots;
@@ -276,6 +283,16 @@ public class StashUI : MonoBehaviour, IInventoryScreen
     {
         UpdateMessage();
 
+        if (_itemMenu.IsOpen)
+        {
+            if (_input.Back || _input.ItemMenu)
+            {
+                CloseItemMenu();
+            }
+
+            return;
+        }
+
         if (_input.Back)
         {
             if (IsReady)
@@ -305,10 +322,11 @@ public class StashUI : MonoBehaviour, IInventoryScreen
             StoreAll();
         }
 
-        if (_input.Give)
+        if (_input.ItemMenu && HasSelectedSlot())
         {
-            _inventoryManager.CancelPick();
-            _menu.Give(this, _selectedSlot);
+            OpenItemMenu(_selectedSlot);
+
+            return;
         }
 
         // An item in hand is placed or put back first.
@@ -473,6 +491,94 @@ public class StashUI : MonoBehaviour, IInventoryScreen
         if (!_inventoryManager.StoreAllInStash())
         {
             ShowMessage("No room in your stash");
+        }
+    }
+
+    /*---Item menu---*/
+
+    public void OpenItemMenu(InventoryUISlot slot)
+    {
+        if (IsLocked || slot.Item == null) return;
+
+        SelectSlot(slot);
+
+        _itemMenu.Open(slot);
+
+        ShowState();
+
+        bool isInStash = slot.slotType == InventorySlotType.Stash;
+
+        if (isInStash)
+        {
+            _itemMenu.ShowOption(StashItemAction.Equip, "Equip", _inventoryManager.CanEquip(slot.slotIndex));
+        }
+        else
+        {
+            _itemMenu.ShowOption(StashItemAction.Equip, "Unequip", _inventoryManager.HasRoomInStash(slot.Item.itemData));
+        }
+
+        // Not in the game yet, see GDD 3.8.
+        if (slot.Item.itemData is WeaponData)
+        {
+            _itemMenu.ShowOption(StashItemAction.Repair, "Repair", false);
+        }
+
+        if (_partnerName != string.Empty)
+        {
+            // A fitted attachment goes with its weapon.
+            _itemMenu.ShowOption(StashItemAction.Give, "Give to " + _partnerName, slot.slotType != InventorySlotType.Attachment);
+        }
+
+        // Not in the game yet.
+        _itemMenu.ShowOption(StashItemAction.Recycle, "Recycle", false);
+
+        _itemMenu.Finish(_eventSystem);
+
+        // The item the menu belongs to stays marked.
+        slot.SetSelected(true);
+    }
+
+    private void CloseItemMenu()
+    {
+        if (!_itemMenu.IsOpen) return;
+
+        _itemMenu.Slot.SetSelected(false);
+        _itemMenu.Close();
+
+        ShowState();
+    }
+
+    private void ChooseAction(StashItemAction action)
+    {
+        InventoryUISlot slot = _itemMenu.Slot;
+
+        CloseItemMenu();
+
+        if (slot == null || slot.Item == null) return;
+
+        switch (action)
+        {
+            case StashItemAction.Equip:
+                Equip(slot);
+                break;
+            case StashItemAction.Give:
+                _menu.Give(this, slot);
+                break;
+        }
+    }
+
+    private void Equip(InventoryUISlot slot)
+    {
+        if (slot.slotType != InventorySlotType.Stash)
+        {
+            MoveToOtherSide(slot);
+
+            return;
+        }
+
+        if (!_inventoryManager.Equip(slot.slotIndex))
+        {
+            ShowMessage("No room in your loadout");
         }
     }
 
@@ -936,10 +1042,7 @@ public class StashUI : MonoBehaviour, IInventoryScreen
             controls += GetControl(string.Empty, "LB/RB", "Filter");
         }
 
-        if (_partnerName != string.Empty)
-        {
-            controls += GetControl("G", "Y", "Give to " + _partnerName);
-        }
+        controls += GetControl("Right click", "Y", "Options");
 
         controls += GetControl("Hold Space", "Hold Start", "Ready") + GetControl("Esc", "B", "Back");
 

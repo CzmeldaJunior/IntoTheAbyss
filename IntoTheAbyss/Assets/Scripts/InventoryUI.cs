@@ -174,6 +174,11 @@ public class InventoryUI : MonoBehaviour, IInventoryScreen
         _inventoryManager.TakeFromContainer(slot.slotIndex);
     }
 
+    // GDD 6.7: only the stash has an item menu.
+    public void OpenItemMenu(InventoryUISlot slot)
+    {
+    }
+
     public void SubmitSlot(InventoryUISlot slot)
     {
         _inventoryManager.PickSlot(slot);

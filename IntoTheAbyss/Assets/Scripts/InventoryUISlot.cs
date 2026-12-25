@@ -413,11 +413,19 @@ public class InventoryUISlot : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     }
 
     // GDD 4.12, 6.7: a click takes the item out of a loot container or moves it in the stash.
+    // A right click opens the item menu of the stash.
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.dragging || eventData.button != PointerEventData.InputButton.Left) return;
+        if (eventData.dragging) return;
 
-        _screen.ClickSlot(this);
+        if (eventData.button == PointerEventData.InputButton.Left)
+        {
+            _screen.ClickSlot(this);
+        }
+        else if (eventData.button == PointerEventData.InputButton.Right)
+        {
+            _screen.OpenItemMenu(this);
+        }
     }
 
     public void OnSubmit(BaseEventData eventData)
