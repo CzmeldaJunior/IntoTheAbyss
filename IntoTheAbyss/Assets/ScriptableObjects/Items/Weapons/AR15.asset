@@ -19,7 +19,7 @@ MonoBehaviour:
   prefab: {fileID: 3746202654577899058, guid: 27793193c2774a84184d18f011fed356, type: 3}
   stackSize: 1
   itemType: 2
-  rarity: 2
+  rarity: 3
   canSpawnMultiple: 0
   hudIcon: {fileID: 21300000, guid: 8b903c05e3054454e8c0be6bc3150d04, type: 3}
   ammoType: 1
