@@ -916,6 +916,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 
 ### 6.6 Character creator [Partial]
 - Opens after Start in the main menu (`CharacterCreator.unity`). Each player has their own half of the screen, player 1 left and player 2 right, with their character standing next to the menu. Both halves work at the same time and each listens only to its own player's device.
+- **Background:** [Implemented]. The same dark metal wall as in the main menu (see 6.4), without the sparks. It is a still picture behind the characters (`Assets/UI/Menu/MenuMetalWall.png`). On screens that are not 16:9 it fills the screen and is cropped, never stretched.
 - **Steps of one player:** join (see 2.1), choose a saved character or create a new one, ready. When everyone who joined is ready, a 3 s countdown leads to the stash (see 6.7), not into the game. Going back cancels it.
 - **Choosing:** the last used character is first. After creating or editing a character, the selection is on that character. The two players cannot use the same character at once. Edit changes the name and look. Holding Delete for 1.5 s deletes the character for good.
 - **Name:** 1 to 12 characters: letters including Czech ones, digits, spaces and hyphens. Two characters cannot have the same name (upper and lower case do not matter). A keyboard player types it, a gamepad player picks letters on the screen.
@@ -1165,3 +1166,4 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-25:** Item menu in the stash (section 6.7): right click or Y opens Equip / Unequip, Repair, Give and Recycle. Repair and Recycle are gray for now. Giving moved from the G and Y buttons into the menu. Not playtested yet.
 - **2026-12-25:** Item type after the item name in the inventory and the stash, and bigger rarity triangles on their slots (sections 6.2, 6.7). Code: `InventoryUI.cs`, `StashUI.cs`. Not playtested yet.
 - **2026-12-25:** Main menu background (section 6.4): dark grey metal wall with a few slow white sparks rising from the bottom. Code: `MenuSparks.cs`. Not playtested yet.
+- **2026-12-25:** Character creator background (section 6.6): the metal wall from the main menu, without sparks. Not playtested yet.
