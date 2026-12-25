@@ -32,6 +32,9 @@ public class FittedPart
 
     // Point of the model that touches the weapon, in the model's own space.
     public Vector3 fitPoint;
+
+    // Turns the model around its front axis, in degrees. 180 for models with their clamp on top.
+    public float roll;
 }
 
 // GDD 3.7: one level of one weapon attachment.
@@ -63,6 +66,10 @@ public class AttachmentData : ItemData
     // Laser only: length of the aim line as a fraction of the weapon's range.
     [Range(0f, 1f)]
     public float laserLength;
+
+    // Flashlight only: full angle of the player's vision cone in degrees (GDD 7.1), 0 = no flashlight.
+    [Range(0f, 360f)]
+    public float flashlightConeAngle;
 
     [Header("--ON THE WEAPON (GDD 3.7)--")]
 

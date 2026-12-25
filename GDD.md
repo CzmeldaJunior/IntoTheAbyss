@@ -9,7 +9,7 @@
 > - **[Planned]**: agreed design, not in the code yet.
 > - **[Idea]**: under discussion, not agreed yet.
 
-_Last updated: 2026-12-21. First version written from the code at commit `cc542aa` on 2026-12-17._
+_Last updated: 2026-12-24. First version written from the code at commit `cc542aa` on 2026-12-17._
 
 ---
 
@@ -18,10 +18,10 @@ _Last updated: 2026-12-21. First version written from the code at commit `cc542a
 | | |
 |---|---|
 | **Genre** | Top-down extraction shooter |
-| **Players** | 1 to 2, local co-op (same screen) |
+| **Players** | 1 to 2, local co-op (same screen, splits when far apart) |
 | **Platform** | PC (keyboard + mouse, gamepads) |
 | **Engine** | Unity 6 (6000.6.2f1), URP |
-| **Camera** | Shared top-down camera that keeps all players in frame |
+| **Camera** | Shared top-down camera that splits into two views when the players are far apart (see 2.7) |
 
 **Pitch:** _TBD. To be written with the designer._
 
@@ -51,7 +51,7 @@ _Last updated: 2026-12-21. First version written from the code at commit `cc542a
 
 ### 2.2 Movement and aiming [Implemented]
 - Move on the ground plane with WASD / left stick at a fixed speed (set on the prefab). Walk speed is **7** (`_speed` on `Player1`/`Player2`), so Walkers (speed 5) are still slower than a walking player.
-- **Mouse:** the player turns to face the point under the cursor.
+- **Mouse:** the player turns to face the point under the cursor, in their own view while the screen is split (see 2.7).
 - **Gamepad:** the player turns toward the right-stick direction.
 - **Aim assist:** [Planned]. For both mouse and gamepad: aiming slows down around an enemy's collider.
 - **Sprint:** uses stamina, see 2.6. No dodge or jump.
@@ -103,6 +103,20 @@ Defined in `Assets/MultiplayerInput.inputactions`. Action maps: **Gameplay** and
 - **Later status effects** can change how fast stamina drains and regenerates (a drain multiplier and a regen multiplier), for example an injury or a heavy load. None exist yet.
 - **Data:** the values (max stamina, sprint multiplier, drain, regen, regen delay, exhausted delay, exhausted threshold, exhausted spread multiplier) live in `Assets/ScriptableObjects/Player/Stamina.asset` (`StaminaData`), not in the scripts.
 - Code: `PlayerStamina.cs` (stamina, sprint, Exhausted), `StaminaData.cs`, `PlayerInput.cs` (Sprint input, speed), `WeaponInput.cs` (no firing while sprinting), `Weapon.cs` (Exhausted spread), `ConsumableUser.cs` and `ConsumableData.cs` (adrenaline, effect `FreeSprint`), `PlayerHUD.cs` (stamina line), `StatusEffects.cs` and `StatusEffectRow.cs` (effects without a timer).
+
+### 2.7 Camera and split screen [Partial]
+- **One shared camera** while the players are close: it looks at the middle between them. Its height, angle and zoom never change. It moves smoothly, catching up in about 0.15 s.
+- **Split:** when the players get about half a screen apart (about 20 m side by side or 12 m up and down on a 16:9 screen), the picture splits into two views, one per player. Each player stays in the middle of their own half.
+- **No jump:** at the moment of the split both views show the same picture, and they only start to differ as the players get further apart. Coming back together works the same way in reverse.
+- **Dividing line:** goes through the middle of the screen and turns with the direction between the players, so it can be vertical, horizontal or diagonal. It is thin, amber on player 1's side and teal on player 2's. It fades in over the first 3 m past the split distance.
+- There is no arrow to the other player: both are always on screen, and the line shows the direction.
+- **Joining and dying:** when the second player joins, the camera widens to them (or splits) in 0.8 s. When a player dies, the other one gets the whole screen back in the same time. With nobody left the camera stays where it is.
+- **HUD and inventory** keep their fixed places (player 1 left, player 2 right, see 6), so they can lie over the other player's view when the line turns.
+- **Aiming and tooltips** use the player's own view. The mouse cursor is not kept inside it.
+- The world is drawn twice while the screen is split, so the game is heavier then.
+- **For new levels:** add `SplitScreenCamera` with the `SplitScreen` settings to the main camera, and do not move that camera with Cinemachine. A scene without it uses the main camera as it is.
+- **Data:** distance, angle, follow and join time, split position and the line are in `Assets/ScriptableObjects/Player/SplitScreen.asset` (`SplitScreenData`).
+- Code: `SplitScreenCamera.cs` (on the main camera; places both views), `SplitScreenFeature.cs` (URP renderer feature, on the PC and Mobile renderers), `Assets/Shaders/SplitScreen.shader`, `SplitScreenData.cs`; `PlayerInput.cs` (registers the player, mouse aim), `ItemTooltip.cs` (placement).
 
 ---
 
@@ -201,8 +215,8 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 
 **Attachments that change bloom** [Planned]: see 3.7.
 
-### 3.7 Weapon attachments [Partial] (roadmap: January)
-- **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Attachment items, fitting them in the inventory and their bonuses, attachments shown on the weapon and the Laser aim line are [Implemented]. The Flashlight is [Planned].
+### 3.7 Weapon attachments [Implemented] (roadmap: January)
+- **Status:** models, pickup prefabs and inventory icons exist for all attachments (see "Attachment models" below). Attachment items, fitting them in the inventory and their bonuses, attachments shown on the weapon, the Laser aim line and the Flashlight are [Implemented].
 - Four slots, one attachment in each: **magazine**, **barrel**, **optic**, **handguard**. Every attachment has 3 levels. Any attachment fits every weapon that has its slot, except magazines: each ammo type (light, medium, heavy, shotgun shells) has its own magazines, and they only fit weapons that use that ammo.
 - Attachments are fitted and removed in the inventory, and stay on the weapon when it is stored, dropped or picked up.
 - **Inventory screen:** on each weapon's line, between its icon and its name, is one small slot per attachment slot of the weapon in it (magazine, barrel, optic, handguard). A weapon without a slot simply shows one fewer. An empty slot shows a dim symbol of what goes there, a filled slot shows the attachment's icon with a white line under it. Only weapons in the weapon slots can be changed, not weapons in the backpack.
@@ -215,10 +229,11 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 **Attachments on the weapon**
 - A fitted attachment is shown on the weapon in the player's hands.
 - It hides the original part it replaces: the magazine, the muzzle device, the iron sights, or the folding foregrip of the MP7. Parts that are one piece with the weapon stay.
-- Optics sit on the top rail, grips under the handguard, the Laser on the right side of the handguard. On the Benelli M4 the shell tube sits at the front end of the original tube and the spare shells on the right side of the receiver.
+- Optics sit on the top rail, grips under the handguard, the Laser and the Flashlight on the right side of the handguard. On the Benelli M4 the shell tube sits at the front end of the original tube and the spare shells on the right side of the receiver.
 - Attachments can be a little bigger or smaller on each weapon, so they fit its size.
 - **Barrel attachments** move the muzzle to their tip: shots, bullet trails and noise start at the new tip. The blocked muzzle rule (3.1) uses the new tip too.
 - **Laser:** a thin red line from the muzzle straight ahead. It ends at the first thing it hits, or after 1/3, 2/3 or the full `range` of the weapon (with bonuses). It shows where the weapon points, not the spread. It is hidden while the muzzle is blocked.
+- **Flashlight:** makes the player's vision cone (see 7.1) wider: 60, 80 or 100 degrees by level, 45 without one. The length of the cone stays the same. It is always on while the weapon is in the player's hands and has no on/off key. Each player has their own cone. Enemies do not react to the light.
 - Weapons lying on the ground show no attachments, because weapons cannot be dropped yet (see 4.3).
 - Bonuses to the same stat add up. Ammo capacity rounds up. A bigger magazine is not filled by itself, the player has to reload.
 - Maximum spread bonuses only reduce the growth above the starting spread, so the Benelli M4's first shot stays as wide as today.
@@ -259,12 +274,12 @@ Data: bloom values are in `WeaponData`. Code: `Weapon.cs` (bloom), `SpreadIndica
 | Handguard | Vertical grip | Maximum spread | -15% | -22% | -30% |
 | Handguard | Horizontal grip | Maximum spread / move speed | -5% / +5% | -8% / +10% | -12% / +15% |
 | Handguard | Laser | Maximum spread / aim line from the muzzle | -5% / 1/3 of range | -8% / 2/3 of range | -12% / full range |
-| Handguard | Flashlight | Maximum spread / light cone | -5% / small | -8% / wider | -12% / widest |
+| Handguard | Flashlight | Maximum spread / vision cone angle (45° without) | -5% / 60° | -8% / 80° | -12% / 100° |
 | Optic | Red dot | Recovery per second | +30% | +60% | +100% |
 | Optic | Scope | Maximum spread | -10% | -15% | -20% |
 | Optic | Holographic | Recovery per second / maximum spread | +15% / -5% | +30% / -8% | +50% / -12% |
 
-Notes: the Flashlight is built last, together with the dark levels (February). The Laser numbers are a suggestion. Range, noise and move speed are the weapon's `range`, its noise (see 5.3) and the player's move speed (see 2.2).
+Notes: the Laser numbers are a suggestion. Range, noise and move speed are the weapon's `range`, its noise (see 5.3) and the player's move speed (see 2.2).
 
 **Attachment models** [Implemented]: all 66 models.
 - Every level of every attachment has its own model: stylized low-poly, dark metal and polymer, made in Blender, no real logos.
@@ -308,11 +323,11 @@ Notes: the Flashlight is built last, together with the dark levels (February). T
 
 - Files: models in `Assets/Models/Attachments/<Category>/`, shared materials in `Assets/Models/Attachments/Materials/`, pickups in `Assets/Prefabs/Attachments/<Category>/`, icons in `Assets/UI/InventorySprites/`. The categories are `Optics`, `Barrel`, `Handguard` and `Magazines`. Names follow `RedDotLvl1`; magazines are `LightMag`, `MediumMag`, `HeavyMag` or `ShellTube` plus `Extended`, `Fast` or `Hybrid`, e.g. `LightMagFastLvl2`.
 - 300 to 4,156 triangles each. The meshes are sized to match the weapons in the game. Pickups are single objects that lie on their side and are enlarged by the root scale (red dots 3.1, holographic 2.5, scopes 2.1, barrel attachments 2.7, handguard attachments 2.9, magazines 2.6) so they are easier to see.
-- The pickups have their item data, except the three Flashlights, which cannot be placed in a level yet.
+- The pickups have their item data.
 
-**Data and code:** one `AttachmentData` asset per attachment and level in `Assets/ScriptableObjects/Items/Attachments/<Category>/` (63 items), with its slot, level, bonuses and, for magazines, ammo type. Which slots a weapon has is `attachmentSlots` in its `WeaponData`. Fitted attachments are stored on the weapon's `InventoryItem`. Code: `AttachmentData.cs`, `WeaponData.cs`, `InventoryItem.cs` (attachments, ammo capacity), `InventoryManager.cs` (fitting, removing, extra rounds), `Weapon.cs` (bonuses), `WeaponController.cs`, `PlayerInput.cs` (move speed), `InventoryUI.cs` and `InventoryUISlot.cs` (slots, prefab `Assets/UI/AttachmentSlot.prefab`).
+**Data and code:** one `AttachmentData` asset per attachment and level in `Assets/ScriptableObjects/Items/Attachments/<Category>/` (66 items), with its slot, level, bonuses and, for magazines, ammo type. Which slots a weapon has is `attachmentSlots` in its `WeaponData`. Fitted attachments are stored on the weapon's `InventoryItem`. Code: `AttachmentData.cs`, `WeaponData.cs`, `InventoryItem.cs` (attachments, ammo capacity), `InventoryManager.cs` (fitting, removing, extra rounds), `Weapon.cs` (bonuses), `WeaponController.cs`, `PlayerInput.cs` (move speed), `InventoryUI.cs` and `InventoryUISlot.cs` (slots, prefab `Assets/UI/AttachmentSlot.prefab`).
 
-**On the weapon:** each weapon prefab has a `WeaponAttachmentView` with mount points (children of `AttachmentMounts`: position, angle and size of the attachment) and the original parts each one hides. The models to show, their mount and the point that touches the weapon are in `fittedParts` of each `AttachmentData`; the laser length is `laserLength`. The shotgun Hybrid is shown as two models (tube and shell holder, `Assets/Models/Attachments/Magazines/Fitted/`). The laser line is `LaserSight` on each player prefab. Code: `WeaponAttachmentView.cs`, `LaserSight.cs`, `Weapon.cs` (`TryGetLaserLine`).
+**On the weapon:** each weapon prefab has a `WeaponAttachmentView` with mount points (children of `AttachmentMounts`: position, angle and size of the attachment) and the original parts each one hides. The models to show, their mount, the point that touches the weapon and their roll (180 for the Flashlights, whose clamp is on top) are in `fittedParts` of each `AttachmentData`; the laser length is `laserLength`, the flashlight's cone is `flashlightConeAngle`. The shotgun Hybrid is shown as two models (tube and shell holder, `Assets/Models/Attachments/Magazines/Fitted/`). The laser line is `LaserSight` on each player prefab. Code: `WeaponAttachmentView.cs`, `LaserSight.cs`, `Weapon.cs` (`TryGetLaserLine`, `FlashlightConeAngle`), `PlayerVision.cs` (cone of the player).
 
 ### 3.8 Weapon durability [Partial]
 - **Status:** everything except repairs is [Implemented]. Repairs are [Planned], they need the stash.
@@ -362,7 +377,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 | Material | [Partial]: can be collected, nothing uses them yet (crafting planned, see 4.4) |
 | Consumable | [Implemented]: used from the consumable quick-use slot (see 4.5, 4.8). CPR machine not usable yet |
 | Throwable | [Implemented]: frag grenade, noise-maker, molotov (see 4.7) |
-| Attachment | [Partial]: can be picked up and fitted, bonuses work, shown on the weapon. No Flashlight yet (see 3.7) |
+| Attachment | [Implemented]: can be picked up and fitted, bonuses work, shown on the weapon (see 3.7) |
 | Backpack | [Planned]: three tiers, each adds 4 backpack slots (see 4.10) |
 | Artifact | [Planned]: rare legendary items, e.g. the Balance matrix used to calibrate weapons (see 3.9, 4.11) |
 
@@ -478,6 +493,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 ### 4.6 Picking up [Implemented]
 - The closest item within the interaction radius is highlighted with an outline.
 - Press Interact to pick it up.
+- An item hidden by the fog of war (for example behind a wall) cannot be highlighted or picked up (see 7.1).
 - **Can't pick up:** [Implemented]. If the highlighted item cannot be picked up, its outline turns red. For now "cannot be picked up" means the inventory has no room for any of the item (for a weapon: weapon slots and inventory both full; for anything else: inventory full and no unfilled stack of the same item).
 - **Item tooltip:** [Implemented]. The highlighted item also shows a tooltip next to it on screen, see 6.5.
 - Code: `InteractionManager.cs`, `WorldItem.cs`.
@@ -543,7 +559,7 @@ Defined in `ItemData.cs`: Consumable, Throwable, Weapon, Material, Ammo, Attachm
 - **Colours:** [Implemented]. Common `#9A9A9A`, uncommon `#4CAF50`, rare `#3D8BF2`, epic `#A64DF0`, legendary `#F28C28`. Kept in one asset, `Assets/ScriptableObjects/UI/RarityColors.asset`, used by all slots and tooltips.
 - **Data:** each item asset has a `rarity` field (`ItemData.rarity`). `None` means no rarity and no colour; nothing in the game is left on `None` now.
 
-**Rarity per item** [Implemented] for every item already in the game (weapons, ammo, consumables, throwables, all 63 attachments by their level, materials). Calibrated weapons, backpacks and artifacts do not exist yet.
+**Rarity per item** [Implemented] for every item already in the game (weapons, ammo, consumables, throwables, all 66 attachments by their level, materials). Calibrated weapons, backpacks and artifacts do not exist yet.
 
 | Items | Rarity |
 |---|---|
@@ -711,7 +727,7 @@ State machine with 3 states (`EnemyAI.cs`):
 - **Investigate:** walk at half speed to the place a noise was heard, wait `wanderCooldown` seconds there, then go back to wandering.
 - **Chase:** when a player enters the detection radius, run at the closest player and attack in melee range. The enemy keeps chasing a player until they are farther than `loseRange` (22 m for the Walker, 2 m more than its detection range), and returns to wandering when every player is that far away.
 - Detection is a sphere of `detectionRange` around the enemy: it notices players **through walls**, there is no line-of-sight check yet. The range stays the same when an enemy's prefab is scaled.
-- **Line of sight:** [Planned]. Enemies should only notice players they can see, to go with the fog of war and vision cones (see 7). Details are decided later.
+- **Line of sight:** [Planned]. Enemies should only notice players they can see, to go with the fog of war and vision cones (see 7.1). Details are decided later.
 - Enemies die (are destroyed) at 0 HP.
 - Loot drops: [Planned]. What an enemy drops depends on its type.
 
@@ -849,7 +865,7 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - **Rarity:** [Implemented]. The rarity word is written in its colour before the type, e.g. `RARE  ·  WEAPON` (types: Ammo, Weapon, Consumable, Throwable, Material, Attachment). An item without a rarity shows only the type. The tooltip **no longer shows the description** (its text object is turned off in `ItemTooltip.prefab`).
 - **Can't pick up:** when the outline is red (no room, see 4.6), the pickup line is red and says `Inventory full`.
 - **Look:** no panel. A thin line in the player's colour (player 1 amber, player 2 teal) runs down the left side, over the same soft dark fade as the inventory. The text uses the HUD font and colours.
-- **Placement:** player 1's tooltip opens to the left of the item, player 2's to the right, so two tooltips on one item do not cover each other. It follows the item while the camera moves and is kept inside the screen.
+- **Placement:** player 1's tooltip opens to the left of the item, player 2's to the right, so two tooltips on one item do not cover each other. It follows the item while the camera moves and is kept inside the screen. While the screen is split (see 2.7) it is placed in the player's own view.
 - **Animation:** when the item changes, the colour line grows in first (about 0.1 s), then each text line is written in letter by letter from left to right, each starting a moment after the one above. The whole tooltip is written in about 0.3 s. When the player walks away it disappears at once.
 - **Both players on one item:** the two tooltips merge into one. Player 1's tooltip shows it (on player 1's side) and player 2's hides. The colour line is split: the top half amber, the bottom half teal. Each player has their own pickup line in their colour (`[E] Pick up`, then `[A] Pick up`). A player with no room gets `Inventory full` in their own colour, not red, so it is clear whose it is. When the second player joins, only the line splits and their pickup line is written in; the rest is not written again. When one of them leaves, it goes back to a single tooltip. If player 1's inventory is open, player 2 gets their normal tooltip.
 - Hidden while the player's own inventory is open, together with the rest of their HUD.
@@ -863,7 +879,22 @@ Enemies bleed when they are hit, so players can see that they hit something. It 
 - Build settings: `MainMenu` (opens first, see 6.4) and `TestingArea`. `SampleScene` is in the list but disabled.
 - `PhotoRoom` is a scene for rendering item icons and model previews; it is not part of the game.
 - No real levels, level progression or win condition yet.
-- **Setting:** underground structures, dark, with a fog-of-war shader using vision cones.
+- **Setting:** underground structures, dark, with a fog-of-war shader using vision cones (see 7.1).
+
+### 7.1 Fog of war [Implemented] (roadmap: February)
+- **Sight:** each player sees in a cone in the direction they face (45 degrees wide, 20 m long; a Flashlight on the weapon in hand makes it 60, 80 or 100 degrees wide, see 3.7) and everything within 2 m around them. The edges are sharp, with only a thin fade.
+- **Shared:** the players share one screen, so what one of them sees is shown to both. This stays the same while the screen is split (see 2.7): each view shows the sight of both players.
+- **Walls block sight.** Only objects on the `Wall` layer do. Tables, barrels, boxes, enemies and players do not.
+- **Outside sight** the world stays slightly visible: darkened with a cold tint, everywhere, whether or not the players have been there.
+- **Hidden outside sight:** enemies (with their health bars and bodies, also the dummy targets), loot on the ground (including weapons and attachments) and loot boxes. They appear as soon as a part of them is in sight. A hidden item cannot be highlighted or picked up (see 4.6), so an item 2 to 4 m away can only be picked up while a player looks at it.
+- Everything else outside sight is only darkened, also flying acid, bullet trails, blood and fire.
+- The HUD, inventory and tooltips are never darkened.
+- There is no fog until the first player joins. A dead player no longer sees anything; when nobody is left, everything is dark.
+- Enemies do not use this sight yet, they still notice players through walls (see 5.2).
+- **For new levels:** put the walls on the `Wall` layer and make them at least 0.5 m thick (thinner ones let light through, or lower `wallDepth`), add a `FogOfWarManager` with the `FogOfWar` settings to the scene, and add `HiddenInFog` to loot boxes. Enemies and items on the ground get it by themselves. A scene without the manager has no fog.
+- **Data:** cone angle, distances, soft edges, ray count, darkness and tint are in `Assets/ScriptableObjects/Player/FogOfWar.asset` (`FogOfWarData`).
+- **How it works:** every frame each player casts 720 rays all around against the walls. The distances go into a small texture, and a full-screen HLSL shader darkens every pixel that no player can see. The same distances decide which enemies and items are hidden.
+- Code: `PlayerVision.cs` (on both player prefabs), `FogOfWarManager.cs`, `HiddenInFog.cs`, `FogOfWarData.cs`, `FogOfWarFeature.cs` (URP renderer feature, on the PC and Mobile renderers), `Assets/Shaders/FogOfWar.shader`; `EnemyBase.cs` and `WorldItem.cs` add `HiddenInFog`, `InteractionManager.cs` skips hidden items.
 
 ---
 
@@ -893,7 +924,7 @@ All items start as **[Planned]**. More features will be added later.
    - 1.2 Textures
    - 1.3 Scene lighting setup
 2. Fog-of-war shader
-   - 2.1 Implemented for both players
+   - 2.1 Implemented for both players (done, see 7.1)
 3. Main menu
    - 3.1 Start button
    - 3.2 Settings button
@@ -1015,3 +1046,7 @@ All items start as **[Planned]**. More features will be added later.
 - **2026-12-24:** Loot containers (section 4.12): they open at once and their slots are searched one by one, 1.5 s each in every container, with a loading circle on the slot. Weapon cases make their noise when first opened. The circle above the player is gone.
 - **2026-12-24:** Loot container models (4.12): the coloured placeholders are replaced by real models with moving lids, doors and drawers. The medical bag is now the small medical cabinet and the medical cabinet is the big medical cabinet, with the same loot.
 - **2026-12-24:** Loot containers (4.12): the ammo in a weapon case is a random kind and does not have to fit the weapon.
+- **2026-12-24:** Fog of war (new section 7.1, 4.6, 5.2): players see in a 100 degree cone and 4 m around them, walls block sight, the rest of the world is darkened, and enemies, loot and loot boxes outside sight are hidden. Items that are hidden cannot be picked up. Not playtested yet.
+- **2026-12-24:** Fog of war tuned after the first playtest (section 7.1): cone 100 -> 45 degrees and 25 -> 20 m, circle 4 -> 2 m, sharp edges instead of wide soft ones, and no dark notch where the circle meets the cone.
+- **2026-12-24:** Flashlight (sections 3.7, 4.1, 4.9, 7.1): three handguard attachments that widen the player's vision cone to 60, 80 or 100 degrees and lower the maximum spread by 5%, 8% or 12%. All attachments are done. Not playtested yet.
+- **2026-12-24:** Dynamic split screen (new section 2.7; 1, 2.2, 6.5, 7.1): the shared camera no longer zooms out when the players separate, the screen splits into two views with a turning line instead. Not playtested yet.

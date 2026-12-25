@@ -78,6 +78,9 @@ public class PlayerInput : MonoBehaviour, IDamageable
     private void Start()
     {
         _isGamepad = _inputSystemPlayerInput.currentControlScheme == "Gamepad";
+
+        // GDD 2.7
+        SplitScreenCamera.AddPlayer(_inputSystemPlayerInput.playerIndex, transform);
     }
     public void OnMove(InputAction.CallbackContext context)
     {
@@ -232,7 +235,9 @@ public class PlayerInput : MonoBehaviour, IDamageable
         _lookInput = Mouse.current.position.ReadValue();
 
         RaycastHit hit;
-        Ray ray = _mainCamera.ScreenPointToRay(_lookInput);
+        // GDD 2.7: while the screen is split, aim in the player's own view.
+        Camera view = SplitScreenCamera.GetView(_inputSystemPlayerInput.playerIndex, _mainCamera);
+        Ray ray = view.ScreenPointToRay(_lookInput);
 
         Debug.DrawRay(ray.origin, ray.direction * 100f, Color.red);
 

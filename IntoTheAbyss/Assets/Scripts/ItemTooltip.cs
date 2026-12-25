@@ -520,7 +520,9 @@ public class ItemTooltip : MonoBehaviour
 
     private void Place()
     {
-        Vector3 screenPoint = _camera.WorldToScreenPoint(TooltipTarget.transform.position + Vector3.up * _heightAboveItem);
+        // GDD 2.7: while the screen is split, the item is placed by the player's own view.
+        Camera view = SplitScreenCamera.GetView(PlayerNumber, _camera);
+        Vector3 screenPoint = view.WorldToScreenPoint(TooltipTarget.transform.position + Vector3.up * _heightAboveItem);
 
         // Behind the camera.
         if (screenPoint.z < 0f)

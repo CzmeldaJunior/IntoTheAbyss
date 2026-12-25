@@ -13,6 +13,9 @@ public class WorldItem : MonoBehaviour, IInteractable
 
     private void Awake()
     {
+        // GDD 7.1
+        HiddenInFog.AddTo(gameObject);
+
         if (itemData.canSpawnMultiple)
         {
             // GDD 4.2: a stack on the ground holds 1 up to the item's stack size.

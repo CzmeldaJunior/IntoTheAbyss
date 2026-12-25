@@ -30,6 +30,9 @@ public class EnemyBase : MonoBehaviour, IDamageable
         _attackDamage = _enemyData.attackDamage;
 
         _currentHp = _maxHp;
+
+        // GDD 7.1
+        HiddenInFog.AddTo(gameObject);
     }
 
     public void TakeDamage(float damageToTake)
